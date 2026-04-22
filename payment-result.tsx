@@ -1,0 +1,137 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { supabase } from './src/lib/supabase';
+import { useI18n, useT } from './i18n/I18nProvider';
+
+const BG = '#0A121D';
+const CARD = '#101827';
+const TEXT = '#fff';
+const SUB = '#9CA3AF';
+const ORANGE = '#f57c00';
+
+type PayRow = {
+  id: string;
+  status: string;
+  amount: number;
+  currency: string;
+  application_id: string | null;
+  metadata?: { ad_type?: string; ad_id?: string } | null;
+};
+
+export default function PaymentResult() {
+  const router = useRouter();
+  const t = useT();
+  const { dir } = useI18n();
+  const isRTL = dir === "rtl";
+  const { paymentId, status } = useLocalSearchParams<{ paymentId?: string; status?: string }>();
+
+  const [loading, setLoading] = useState(true);
+  const [pay, setPay] = useState<PayRow | null>(null);
+
+  const align = isRTL ? 'right' : 'left';
+
+  const statusKey = useMemo(() => {
+    const s = (status || '').toLowerCase();
+    if (s === 'paid') return 'paid';
+    if (s === 'canceled') return 'canceled';
+    return 'failed';
+  }, [status]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!paymentId) return;
+        const { data, error } = await supabase
+          .from('app_payments')
+          .select('id, status, amount, currency, application_id, metadata')
+          .eq('id', paymentId)
+          .single();
+        if (error) throw error;
+        if (!cancelled) setPay(data as any);
+      } catch (e) {
+        console.log('[payment-result] fetch error:', e);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [paymentId]);
+
+  const title =
+    statusKey === 'paid'
+      ? t('payment.result.titleSuccess')
+      : statusKey === 'canceled'
+      ? t('payment.result.titleCanceled')
+      : t('payment.result.titleFailed');
+
+  const body =
+    statusKey === 'paid'
+      ? t('payment.result.bodySuccess')
+      : statusKey === 'canceled'
+      ? t('payment.result.bodyCanceled')
+      : t('payment.result.bodyFailed');
+
+  return (
+    <View style={styles.container}>
+      <LinearGradient colors={['#0B1220', '#060A12']} style={StyleSheet.absoluteFillObject} />
+
+      <View style={styles.card}>
+        <Text style={[styles.title, { textAlign: align }]}>{title}</Text>
+        <Text style={[styles.sub, { textAlign: align }]}>{body}</Text>
+
+        {loading ? (
+          <View style={{ marginTop: 14, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color={ORANGE} />
+          </View>
+        ) : pay ? (
+          <View style={styles.info}>
+            <Text style={[styles.infoText, { textAlign: align }]}>
+              {t('payment.amount.label')} {pay.amount?.toFixed(3)} {pay.currency}
+            </Text>
+          </View>
+        ) : null}
+
+        {statusKey !== 'paid' && (
+          <TouchableOpacity
+            style={styles.btn}
+            onPress={() => {
+              if (pay?.application_id) {
+                router.replace({ pathname: '/jobs/payment' as any, params: { applicationId: pay.application_id } } as any);
+              } else if (String(pay?.metadata?.ad_type || "").toLowerCase() === "service" && pay?.metadata?.ad_id) {
+                router.replace({ pathname: '/services/payment' as any, params: { serviceId: pay.metadata.ad_id } } as any);
+              } else {
+                router.replace('/profile' as any);
+              }
+            }}
+          >
+            <Text style={styles.btnText}>{t('payment.result.retry')}</Text>
+          </TouchableOpacity>
+        )}
+
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#1f2937' }]} onPress={() => router.replace('/profile' as any)}>
+          <Text style={styles.btnText}>{t('payment.result.backHome')}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: BG, padding: 16, justifyContent: 'center' },
+  card: {
+    backgroundColor: CARD,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    padding: 16,
+  },
+  title: { color: TEXT, fontSize: 20, fontWeight: '900' },
+  sub: { color: SUB, fontSize: 13, marginTop: 10, lineHeight: 18 },
+  info: { marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#0b1324', borderWidth: 1, borderColor: '#1f2937' },
+  infoText: { color: TEXT, fontSize: 13, fontWeight: '700' },
+  btn: { marginTop: 12, backgroundColor: ORANGE, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
+  btnText: { color: '#fff', fontWeight: '900' },
+});

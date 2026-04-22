@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "Direct Jobs",
+    "slug": "direct-jobs",
+    "version": "1.0.21",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "directjobs",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fb8c00"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fawaz.directjobs",
+      "usesIcloudStorage": true,
+      "buildNumber": "21",
+      "statusBarStyle": "light",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
+        "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera",
+        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to access your microphone",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#fb8c00"
+      },
+      "package": "com.fawaz.directjobs",
+      "versionCode": 21,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "statusBar": {
+        "backgroundColor": "#f57c00",
+        "barStyle": "light-content"
+      },
+      "navigationBar": {
+        "backgroundColor": "#fb8c00"
+      }
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://tadabeer-amatran.app/"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you share them with your friends."
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": "https://tadabeer-amatran.app/"
+      },
+      "eas": {
+        "projectId": "7dd395cd-2cd1-4b50-8d92-ff9d3553659b"
+      }
+    },
+    "owner": "androemad080"
+  }
+}

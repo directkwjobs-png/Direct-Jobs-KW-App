@@ -1,0 +1,425 @@
+import createContextHook from "@nkzw/create-context-hook";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import type { User, UserRole, Sector } from "@/constants/types";
+import { supabase } from "../app/src/lib/supabase";
+
+const STORAGE_KEY = "@auth_user";
+const STORAGE_KEY_COMPAT = "@auth_user_compat";
+
+const PROFILE_TABLE = "app_profiles";
+const COL = {
+  id: "id",
+  role: "role",
+  fullName: "full_name",
+  phone: "phone",
+  username: "username",
+} as const;
+
+type AuthResult =
+  | { success: true; requiresTwoFactor: false }
+  | { success: false; requiresTwoFactor: false; errorKey: string; error: string };
+
+interface AuthState {
+  user: User | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+}
+
+type DbProfile = {
+  id: string;
+  role: UserRole | null;
+  full_name: string | null;
+  username: string | null;
+  phone: string | null;
+  is_banned?: boolean | null;
+};
+
+type UpdateProfilePayload = {
+  user_id?: string;
+  create_if_missing?: boolean;
+  role?: UserRole;
+  full_name?: string;
+  phone?: string | null;
+  username?: string | null;
+};
+
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+function normalizeName(name: string) {
+  return name.replace(/\s+/g, " ").trim();
+}
+
+function normalizeRole(r: any): UserRole {
+  return "job_seeker";
+}
+
+export const [AuthProvider, useAuth] = createContextHook(() => {
+  const [state, setState] = useState<AuthState>({
+    user: null,
+    isLoading: true,
+    isAuthenticated: false,
+  });
+
+  const bootedRef = useRef(false);
+
+  // ✅ قفل لمنع تشغيل loadUser أكثر من مرة بنفس الوقت
+  const loadUserLockRef = useRef(false);
+  // ✅ لتتبع إذا login عمل setState فعلياً
+  const loginJustSetRef = useRef(false);
+
+  const saveUserLocal = useCallback(async (user: User | null) => {
+    try {
+      if (!user) {
+        await AsyncStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    } catch (e) {
+      console.warn("[auth] saveUserLocal failed", e);
+    }
+  }, []);
+
+  const restoreLocalUser = useCallback(async () => {
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        setState((p) => ({ ...p, isLoading: false, user: null, isAuthenticated: false }));
+        return false;
+      }
+
+      const parsed = JSON.parse(raw) as User;
+
+      setState((p) => ({
+        ...p,
+        user: parsed,
+        isLoading: false,
+        isAuthenticated: true, // ✅ إذا عندنا بيانات محلية يعني مسجّل دخول
+      }));
+
+      return true;
+    } catch {
+      setState((p) => ({ ...p, isLoading: false }));
+      return false;
+    }
+  }, []);
+
+  const clearLogoutStorage = useCallback(async () => {
+    try {
+      const keysToRemove = [
+        STORAGE_KEY,
+        STORAGE_KEY_COMPAT,
+        "@settings_general",
+      ];
+      await AsyncStorage.multiRemove(keysToRemove);
+    } catch (e) {
+      console.warn("[logout] clearLogoutStorage error:", e);
+    }
+  }, []);
+
+  const setLoggedOut = useCallback(() => {
+    loginJustSetRef.current = false;
+    setState({ user: null, isLoading: false, isAuthenticated: false });
+    clearLogoutStorage().catch((e) => console.warn("[logout] clearLogoutStorage error:", e));
+  }, [clearLogoutStorage]);
+
+  const updateProfileViaEdge = useCallback(async (payload: UpdateProfilePayload) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("update_profile", {
+        body: payload,
+      });
+
+      if (error) {
+        console.warn("[edge:update_profile] error:", error.message);
+        return { ok: false, data: null as any };
+      }
+
+      return { ok: true, data };
+    } catch (e: any) {
+      console.warn("[edge:update_profile] exception:", e?.message || e);
+      return { ok: false, data: null as any };
+    }
+  }, []);
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    const { data, error } = await supabase
+      .from(PROFILE_TABLE)
+      .select(`${COL.id},${COL.role},${COL.fullName},${COL.phone},${COL.username},is_banned`)
+      .eq(COL.id, userId)
+      .maybeSingle();
+
+    if (error) {
+      console.warn("[auth] fetchProfile error:", error.message);
+      return null;
+    }
+    return (data as any) as DbProfile | null;
+  }, []);
+
+  const ensureProfileRow = useCallback(
+    async (userId: string, role: UserRole, fullName: string) => {
+      const payload: UpdateProfilePayload = {
+        user_id: userId,
+        create_if_missing: true,
+        role,
+        full_name: normalizeName(fullName),
+      };
+
+      const res = await updateProfileViaEdge(payload);
+      if (!res.ok) {
+        console.warn("[auth] ensureProfileRow via edge failed (no fallback).");
+      }
+    },
+    [updateProfileViaEdge]
+  );
+
+  const buildUserFromDb = useCallback(
+    (authUser: { id: string; email?: string | null; user_metadata?: any }, profile: DbProfile | null): User => {
+      const email = normalizeEmail(authUser.email || "");
+      const role: UserRole = "job_seeker";
+
+      const fullName = normalizeName(
+        profile?.full_name || authUser.user_metadata?.display_name || email.split("@")[0] || "User"
+      );
+
+      const baseUser: any = {
+        id: authUser.id,
+        email,
+        name: fullName,
+        fullName,
+        role,
+        twoFactorEnabled: false,
+        createdAt: new Date().toISOString(),
+        phone: profile?.phone || undefined,
+        username: profile?.username || undefined,
+        appliedJobs: [],
+      };
+
+      return baseUser as User;
+    },
+    []
+  );
+
+  // ✅ بناء user مبدئي بدون ما نستنى الـ profile من الداتابيز
+  const buildQuickUser = useCallback(
+    (authUser: { id: string; email?: string | null; user_metadata?: any }): User => {
+      const email = normalizeEmail(authUser.email || "");
+      const meta = authUser.user_metadata || {};
+      const fullName = normalizeName(
+        meta.display_name || meta.full_name || email.split("@")[0] || "User"
+      );
+
+      const baseUser: any = {
+        id: authUser.id,
+        email,
+        name: fullName,
+        fullName,
+        role: "job_seeker" as UserRole,
+        twoFactorEnabled: false,
+        createdAt: new Date().toISOString(),
+        appliedJobs: [],
+      };
+
+      return baseUser as User;
+    },
+    []
+  );
+
+  const loadUser = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      // ✅ قفل لمنع التشغيل المتزامن
+      if (loadUserLockRef.current) {
+        console.log("[auth] loadUser skipped - already running");
+        return;
+      }
+      loadUserLockRef.current = true;
+
+      try {
+        if (!opts?.silent) setState((p) => ({ ...p, isLoading: true }));
+
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+          // ✅ لا نعمل logout إذا login لسا حاطط الـ state
+          if (!loginJustSetRef.current) {
+            setLoggedOut();
+          }
+          return;
+        }
+
+        const session = data.session;
+        if (!session?.user?.id) {
+          if (!loginJustSetRef.current) {
+            setState({ user: null, isLoading: false, isAuthenticated: false });
+          }
+          return;
+        }
+
+        const authUser = session.user;
+
+        let profile = await fetchProfile(authUser.id);
+
+        if (!profile) {
+          const email = authUser.email || "";
+          const metaName = authUser.user_metadata?.display_name || email.split("@")[0] || "User";
+          await ensureProfileRow(authUser.id, "job_seeker", metaName);
+          profile = await fetchProfile(authUser.id);
+        }
+
+        if (profile?.is_banned) {
+          await supabase.auth.signOut({ scope: "local" });
+          setLoggedOut();
+          return;
+        }
+
+        const userObj = buildUserFromDb(
+          { id: authUser.id, email: authUser.email, user_metadata: authUser.user_metadata },
+          profile
+        );
+
+        await saveUserLocal(userObj);
+
+        setState({
+          user: userObj,
+          isLoading: false,
+          isAuthenticated: true,
+        });
+
+        loginJustSetRef.current = false;
+      } catch (e) {
+        console.warn("[auth] loadUser failed", e);
+        setState((p) => ({ ...p, isLoading: false }));
+      } finally {
+        // ✅ فتح القفل
+        loadUserLockRef.current = false;
+      }
+    },
+    [buildUserFromDb, ensureProfileRow, fetchProfile, saveUserLocal, setLoggedOut]
+  );
+
+  useEffect(() => {
+    restoreLocalUser()
+      .finally(() => {
+        loadUser({ silent: true }).finally(() => {
+          bootedRef.current = true;
+        });
+      });
+
+    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      // ✅ إذا login لسا حاطط الـ state، ما نعمل loadUser فوراً
+      if (loginJustSetRef.current) {
+        // ✅ نستنى شوي وبعدين نحمّل بالخلفية
+        setTimeout(() => {
+          loadUser({ silent: true });
+        }, 500);
+        return;
+      }
+      await loadUser({ silent: true });
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [loadUser, restoreLocalUser]);
+
+  const register = useCallback(
+    async (email: string, password: string, name: string): Promise<AuthResult> => {
+      try {
+        const normalizedEmail = normalizeEmail(email);
+        const fullName = normalizeName(name);
+
+        const { data, error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: {
+            data: {
+              role: "job_seeker",
+              display_name: fullName,
+              company_name: null,
+            },
+          },
+        });
+
+        if (error || !data.user?.id) {
+          const errorKey = "auth.errors.register_failed";
+          return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+        }
+
+        // ✅ حطّ الـ state فوراً
+        const quickUser = buildQuickUser(data.user);
+        loginJustSetRef.current = true;
+        setState({ user: quickUser, isLoading: false, isAuthenticated: true });
+        await saveUserLocal(quickUser);
+
+        // ✅ حمّل البروفايل الكامل بالخلفية
+        loadUser({ silent: true }).catch(console.warn);
+
+        return { success: true, requiresTwoFactor: false };
+      } catch {
+        const errorKey = "auth.errors.register_failed";
+        return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+      }
+    },
+    [buildQuickUser, loadUser, saveUserLocal]
+  );
+
+  // ✅ login محسّن - يحطّ الـ state فوراً بدون ما يستنى loadUser
+  const login = useCallback(
+    async (email: string, password: string): Promise<AuthResult> => {
+      try {
+        const normalizedEmail = normalizeEmail(email);
+
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
+
+        if (error || !data.user?.id) {
+          const errorKey = "auth.errors.invalid_credentials";
+          return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+        }
+
+        // ✅✅✅ الحل الأساسي: نحطّ authenticated = true فوراً بـ user مبدئي
+        const quickUser = buildQuickUser(data.user);
+        loginJustSetRef.current = true;
+
+        setState({
+          user: quickUser,
+          isLoading: false,
+          isAuthenticated: true,
+        });
+
+        await saveUserLocal(quickUser);
+
+        // ✅ نحمّل البروفايل الكامل بالخلفية (بدون await!)
+        loadUser({ silent: true }).catch(console.warn);
+
+        return { success: true, requiresTwoFactor: false };
+      } catch {
+        const errorKey = "auth.errors.login_failed";
+        return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+      }
+    },
+    [buildQuickUser, loadUser, saveUserLocal]
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      setLoggedOut();
+      await supabase.auth.signOut({ scope: "local" });
+    } catch (e) {
+      console.error("Error logging out:", e);
+    }
+  }, [setLoggedOut]);
+
+  return useMemo(
+    () => ({
+      ...state,
+      register,
+      login,
+      logout,
+      refreshSession: () => loadUser({ silent: true }),
+    }),
+    [state, register, login, logout, loadUser]
+  );
+});

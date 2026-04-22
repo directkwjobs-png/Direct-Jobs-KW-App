@@ -1,0 +1,6 @@
+name = "gateway-worker"
+main = "src/index.ts"
+compatibility_date = "2025-09-27"
+
+[vars]
+SUPABASE_FUNCTIONS_BASE ="https://lnwwrzydfpybsecrgiay.supabase.co/functions/v1"
