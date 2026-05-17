@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useServiceCategoriesQuery, useServiceSubcategoriesQuery } from "@/src/lib/servicesMarketplace";
 
 const ORANGE = "#f57c00";

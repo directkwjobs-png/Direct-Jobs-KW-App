@@ -1,5 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,11 +62,15 @@ Deno.serve(async (req) => {
     const userId = userRes.user.id;
 
     // 2) Parse body
-    const body = (await req.json().catch(() => ({}))) as Body;
-    const adId = String(body?.id || "").trim();
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    if (!adId) {
-      return json(400, { ok: false, error: "id is required" });
+    let adId: string;
+    try {
+      adId = vUuid(body!, "id")!;
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
 
     console.log(`[delete_my_ad] start userId=${userId} adId=${adId}`);
@@ -75,8 +86,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (ownerErr) {
-      console.log("[delete_my_ad] ownership check error:", ownerErr);
-      return json(400, { ok: false, error: ownerErr.message });
+      console.error("[delete_my_ad] ownership check error:", ownerErr);
+      return json(500, { ok: false, error: "OWNERSHIP_CHECK_FAILED" });
     }
 
     if (!ownerRow) {
@@ -91,8 +102,8 @@ Deno.serve(async (req) => {
       .eq("application_id", adId);
 
     if (attErr) {
-      console.log("[delete_my_ad] list attachments error:", attErr);
-      return json(400, { ok: false, error: attErr.message });
+      console.error("[delete_my_ad] list attachments error:", attErr);
+      return json(500, { ok: false, error: "ATTACHMENT_READ_FAILED" });
     }
 
     const attachments = (atts || []) as Array<{ id: string; storage_bucket: string | null; storage_path: string | null }>;
@@ -128,8 +139,8 @@ Deno.serve(async (req) => {
           .in("id", group);
 
         if (delAtt.error) {
-          console.log("[delete_my_ad] delete attachments error:", delAtt.error);
-          return json(400, { ok: false, error: delAtt.error.message });
+          console.error("[delete_my_ad] delete attachments error:", delAtt.error);
+          return json(500, { ok: false, error: "ATTACHMENT_DELETE_FAILED" });
         }
       }
     }
@@ -142,8 +153,8 @@ Deno.serve(async (req) => {
       .eq("applicant_user_id", userId);
 
     if (delApp.error) {
-      console.log("[delete_my_ad] delete application error:", delApp.error);
-      return json(400, { ok: false, error: delApp.error.message });
+      console.error("[delete_my_ad] delete application error:", delApp.error);
+      return json(500, { ok: false, error: "APPLICATION_DELETE_FAILED" });
     }
 
     console.log(`[delete_my_ad] OK deleted adId=${adId} attachments=${attachments.length}`);
@@ -154,7 +165,7 @@ Deno.serve(async (req) => {
       attachmentsDeleted: attachments.length,
     });
   } catch (e) {
-    console.log("[delete_my_ad] exception:", e);
-    return json(500, { ok: false, error: String(e) });
+    console.error("[delete_my_ad] exception:", e);
+    return json(500, { ok: false, error: "INTERNAL_ERROR" });
   }
 });

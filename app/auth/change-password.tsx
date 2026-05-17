@@ -19,8 +19,8 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || "";
@@ -124,9 +124,13 @@ export default function ChangePasswordScreen() {
     return true;
   };
 
-  // ✅ التحقق من كلمة المرور الحالية عبر REST API مباشرة
-  //    بدون signInWithPassword اللي يأثر على الـ session ويسبب re-render
-  const verifyCurrentPassword = async (email: string, password: string): Promise<boolean> => {
+  // التحقق من كلمة المرور الحالية عبر REST API مباشرة
+  // بدون signInWithPassword اللي يأثر على الـ session ويسبب re-render
+  // Returns: "ok" | "wrong" | "rate_limited"
+  const verifyCurrentPassword = async (
+    email: string,
+    password: string
+  ): Promise<"ok" | "wrong" | "rate_limited"> => {
     try {
       console.log("[change-password] verifying current password via REST...");
       const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
@@ -140,16 +144,26 @@ export default function ChangePasswordScreen() {
 
       if (res.ok) {
         console.log("[change-password] current password correct ✅");
-        return true;
+        return "ok";
+      }
+
+      if (res.status === 429) {
+        console.log("[change-password] rate limited ❌ (429)");
+        return "rate_limited";
       }
 
       console.log("[change-password] current password wrong ❌ status:", res.status);
-      return false;
+      return "wrong";
     } catch (err) {
       console.log("[change-password] REST verify error, trying signIn fallback:", err);
       // Fallback: لو REST فشل (مثلاً network issue)
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      return !error;
+      if (!error) return "ok";
+      const isRateLimited =
+        (error as any)?.status === 429 ||
+        error?.message?.toLowerCase().includes("rate limit") ||
+        (error as any)?.code === "over_request_rate_limit";
+      return isRateLimited ? "rate_limited" : "wrong";
     }
   };
 
@@ -189,10 +203,19 @@ export default function ChangePasswordScreen() {
     try {
       setLoading(true);
 
-      // ✅ 1) التحقق من كلمة المرور الحالية (REST بدون تغيير session)
-      const isValid = await verifyCurrentPassword(email, currentPassword);
+      // 1) التحقق من كلمة المرور الحالية (REST بدون تغيير session)
+      const verifyResult = await verifyCurrentPassword(email, currentPassword);
 
-      if (!isValid) {
+      if (verifyResult === "rate_limited") {
+        setLoading(false);
+        Alert.alert(
+          t("auth.rateLimit.title") || "محاولات كثيرة",
+          t("auth.rateLimit.msg") || "تجاوزت الحد الأقصى للمحاولات. الرجاء الانتظار 15 دقيقة."
+        );
+        return;
+      }
+
+      if (verifyResult === "wrong") {
         failAttempt();
         setLoading(false);
         Alert.alert(t("changePassword.alertErrorTitle"), t("changePassword.alertCurrentWrong"));
@@ -324,6 +347,7 @@ export default function ChangePasswordScreen() {
                   autoCorrect={false}
                   textContentType="password"
                   importantForAutofill="yes"
+                  maxLength={200}
                 />
                 <View style={[styles.inputIcon, isRTL ? { right: 10 } : { left: 10 }]}>
                   <Feather name="lock" size={18} color="#6b7280" />
@@ -345,6 +369,7 @@ export default function ChangePasswordScreen() {
                   autoCorrect={false}
                   textContentType="newPassword"
                   importantForAutofill="yes"
+                  maxLength={200}
                 />
                 <View style={[styles.inputIcon, isRTL ? { right: 10 } : { left: 10 }]}>
                   <Feather name="lock" size={18} color="#6b7280" />
@@ -366,6 +391,7 @@ export default function ChangePasswordScreen() {
                   autoCorrect={false}
                   textContentType="newPassword"
                   importantForAutofill="yes"
+                  maxLength={200}
                 />
                 <View style={[styles.inputIcon, isRTL ? { right: 10 } : { left: 10 }]}>
                   <Feather name="lock" size={18} color="#6b7280" />
@@ -519,3 +545,5 @@ const styles = StyleSheet.create({
     color: "#4b5563",
   },
 });
+
+

@@ -22,8 +22,9 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { useI18n, useT } from "./i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import VideoSplash from "@/src/components/VideoSplash";
 
 const { width, height } = Dimensions.get("window");
 const ONBOARDING_KEY = "@onboarding_done_v2";
@@ -35,7 +36,7 @@ type Slide = {
   id: number;
   titleKey: string;
   lineKeys: string[];
-  image: any | null;
+  image: any;
 };
 
 const SLIDES: Slide[] = [
@@ -43,19 +44,19 @@ const SLIDES: Slide[] = [
     id: 1,
     titleKey: "onboarding.slide1.title",
     lineKeys: ["onboarding.slide1.line1"],
-    image: null,
+    image: require("../assets/images/image/Direct Deals, No Hassle.png"),
   },
   {
     id: 2,
     titleKey: "onboarding.slide2.title",
     lineKeys: ["onboarding.slide2.line1"],
-    image: null,
+    image: require("../assets/images/image/Businesses_See_Contact_You.png"),
   },
   {
     id: 3,
     titleKey: "onboarding.slide3.title",
     lineKeys: ["onboarding.slide3.line1", "onboarding.slide3.line2"],
-    image: null,
+    image: require("../assets/images/image/Choose Your Account Type.png"),
   },
 ];
 
@@ -85,321 +86,13 @@ function useSinglePress(delay = 650) {
 
 function SplashScreen({
   onFinish,
-  durationMs = SPLASH_DURATION_MS,
 }: {
   onFinish: () => void;
-  durationMs?: number;
 }) {
-  const containerOpacity = useRef(new Animated.Value(1)).current;
-
-  const dScale = useRef(new Animated.Value(0)).current;
-  const dRotateY = useRef(new Animated.Value(90)).current;
-  const dOpacity = useRef(new Animated.Value(0)).current;
-
-  const directLetters = "DIRECT".split("");
-  const directAnims = useRef(
-    directLetters.map(() => ({
-      translateY: new Animated.Value(50),
-      opacity: new Animated.Value(0),
-      scale: new Animated.Value(0.3),
-    }))
-  ).current;
-
-  const jobsOpacity = useRef(new Animated.Value(0)).current;
-  const jobsTranslateY = useRef(new Animated.Value(30)).current;
-  const jobsScale = useRef(new Animated.Value(0.8)).current;
-
-  const underlineScaleX = useRef(new Animated.Value(0)).current;
-
-  const glowOpacity = useRef(new Animated.Value(0)).current;
-  const glowScale = useRef(new Animated.Value(0.8)).current;
-
-  const bgCircle1 = useRef(new Animated.Value(0)).current;
-  const bgCircle2 = useRef(new Animated.Value(0)).current;
-
-  const timersRef = useRef<any[]>([]);
-  const loopsRef = useRef<Animated.CompositeAnimation[]>([]);
-
-  useEffect(() => {
-    const pushTimer = (t: any) => timersRef.current.push(t);
-
-    const loop1 = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bgCircle1, {
-          toValue: 1,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(bgCircle1, {
-          toValue: 0,
-          duration: 2000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loopsRef.current.push(loop1);
-    loop1.start();
-
-    pushTimer(
-      setTimeout(() => {
-        const loop2 = Animated.loop(
-          Animated.sequence([
-            Animated.timing(bgCircle2, {
-              toValue: 1,
-              duration: 2500,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver: true,
-            }),
-            Animated.timing(bgCircle2, {
-              toValue: 0,
-              duration: 2500,
-              easing: Easing.inOut(Easing.sin),
-              useNativeDriver: true,
-            }),
-          ])
-        );
-        loopsRef.current.push(loop2);
-        loop2.start();
-      }, 500)
-    );
-
-    Animated.parallel([
-      Animated.spring(dScale, { toValue: 1, speed: 4, bounciness: 15, useNativeDriver: true }),
-      Animated.timing(dRotateY, {
-        toValue: 0,
-        duration: 800,
-        easing: Easing.out(Easing.back(1.5)),
-        useNativeDriver: true,
-      }),
-      Animated.timing(dOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
-    ]).start();
-
-    pushTimer(
-      setTimeout(() => {
-        const glowLoop = Animated.loop(
-          Animated.sequence([
-            Animated.parallel([
-              Animated.timing(glowOpacity, { toValue: 0.6, duration: 1000, useNativeDriver: true }),
-              Animated.timing(glowScale, { toValue: 1.1, duration: 1000, useNativeDriver: true }),
-            ]),
-            Animated.parallel([
-              Animated.timing(glowOpacity, { toValue: 0.2, duration: 1000, useNativeDriver: true }),
-              Animated.timing(glowScale, { toValue: 0.9, duration: 1000, useNativeDriver: true }),
-            ]),
-          ])
-        );
-        loopsRef.current.push(glowLoop);
-        glowLoop.start();
-      }, 400)
-    );
-
-    directAnims.forEach((anim, i) => {
-      pushTimer(
-        setTimeout(() => {
-          Animated.parallel([
-            Animated.spring(anim.translateY, { toValue: 0, speed: 12, bounciness: 14, useNativeDriver: true }),
-            Animated.timing(anim.opacity, { toValue: 1, duration: 200, useNativeDriver: true }),
-            Animated.spring(anim.scale, { toValue: 1, speed: 10, bounciness: 16, useNativeDriver: true }),
-          ]).start();
-        }, 500 + i * 100)
-      );
-    });
-
-    pushTimer(
-      setTimeout(() => {
-        Animated.parallel([
-          Animated.timing(jobsOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
-          Animated.spring(jobsTranslateY, { toValue: 0, speed: 10, bounciness: 12, useNativeDriver: true }),
-          Animated.spring(jobsScale, { toValue: 1, speed: 8, bounciness: 10, useNativeDriver: true }),
-        ]).start();
-      }, 1200)
-    );
-
-    pushTimer(
-      setTimeout(() => {
-        Animated.spring(underlineScaleX, { toValue: 1, speed: 6, bounciness: 8, useNativeDriver: true }).start();
-      }, 1500)
-    );
-
-    // ✅ يغلق بعد 5 ثواني
-    const fadeMs = 450;
-    const holdMs = Math.max(0, durationMs - fadeMs);
-    pushTimer(
-      setTimeout(() => {
-        Animated.timing(containerOpacity, {
-          toValue: 0,
-          duration: fadeMs,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start(() => onFinish());
-      }, holdMs)
-    );
-
-    return () => {
-      timersRef.current.forEach((t) => clearTimeout(t));
-      loopsRef.current.forEach((a) => a.stop());
-    };
-  }, []);
-
-  const dRotateYDeg = dRotateY.interpolate({ inputRange: [0, 90], outputRange: ["0deg", "90deg"] });
-  const bgCircle1Scale = bgCircle1.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] });
-  const bgCircle1Opacity = bgCircle1.interpolate({ inputRange: [0, 1], outputRange: [0.1, 0.25] });
-  const bgCircle2Scale = bgCircle2.interpolate({ inputRange: [0, 1], outputRange: [1, 1.4] });
-  const bgCircle2Opacity = bgCircle2.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.2] });
-
-  return (
-    <Animated.View style={[splashStyles.container, { opacity: containerOpacity }]}>
-      <LinearGradient
-        colors={["#FF9800", "#F57C00", "#EF6C00", "#E65100"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          splashStyles.bgCircle,
-          splashStyles.bgCircle1,
-          { transform: [{ scale: bgCircle1Scale }], opacity: bgCircle1Opacity },
-        ]}
-      />
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          splashStyles.bgCircle,
-          splashStyles.bgCircle2,
-          { transform: [{ scale: bgCircle2Scale }], opacity: bgCircle2Opacity },
-        ]}
-      />
-
-      <Animated.View pointerEvents="none" style={[splashStyles.glow, { opacity: glowOpacity, transform: [{ scale: glowScale }] }]} />
-
-      <View style={splashStyles.logoContainer}>
-        <Animated.View
-          style={[
-            splashStyles.dContainer,
-            { transform: [{ scale: dScale }, { rotateY: dRotateYDeg }], opacity: dOpacity },
-          ]}
-        >
-          <View style={splashStyles.dVerticalBar} />
-          <View style={splashStyles.dTopBar} />
-          <View style={splashStyles.dCurve} />
-          <View style={splashStyles.dBottomBar} />
-
-          <View style={splashStyles.directContainer}>
-            {directLetters.map((letter, i) => (
-              <Animated.Text
-                key={i}
-                style={[
-                  splashStyles.directLetter,
-                  {
-                    transform: [{ translateY: directAnims[i].translateY }, { scale: directAnims[i].scale }],
-                    opacity: directAnims[i].opacity,
-                  },
-                ]}
-              >
-                {letter}
-              </Animated.Text>
-            ))}
-          </View>
-        </Animated.View>
-
-        <Animated.View
-          style={[
-            splashStyles.jobsContainer,
-            { transform: [{ translateY: jobsTranslateY }, { scale: jobsScale }], opacity: jobsOpacity },
-          ]}
-        >
-          <Text style={splashStyles.jobsText}>JOBS KW</Text>
-          <Animated.View style={[splashStyles.underline, { transform: [{ scaleX: underlineScaleX }] }]} />
-        </Animated.View>
-      </View>
-    </Animated.View>
-  );
+  return <VideoSplash onFinish={onFinish} />;
 }
 
-const splashStyles = StyleSheet.create({
-  container: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", zIndex: 100 },
-  bgCircle: { position: "absolute", borderRadius: 9999, backgroundColor: "rgba(255, 255, 255, 0.1)" },
-  bgCircle1: { width: width * 1.2, height: width * 1.2, top: -width * 0.3, left: -width * 0.3 },
-  bgCircle2: { width: width * 0.9, height: width * 0.9, bottom: -width * 0.2, right: -width * 0.2 },
-  glow: {
-    position: "absolute",
-    width: width * 0.8,
-    height: width * 0.8,
-    borderRadius: width * 0.4,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-  },
-  logoContainer: { alignItems: "center", justifyContent: "center" },
-  dContainer: { width: width * 0.55, height: width * 0.65, position: "relative" },
-  dVerticalBar: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: width * 0.1,
-    height: "100%",
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 10,
-    borderBottomLeftRadius: 10,
-  },
-  dTopBar: {
-    position: "absolute",
-    top: 0,
-    left: width * 0.05,
-    width: width * 0.22,
-    height: width * 0.07,
-    backgroundColor: "#FFFFFF",
-  },
-  dCurve: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    width: width * 0.28,
-    height: "100%",
-    backgroundColor: "#FFFFFF",
-    borderTopRightRadius: width * 0.32,
-    borderBottomRightRadius: width * 0.32,
-  },
-  dBottomBar: {
-    position: "absolute",
-    bottom: 0,
-    left: width * 0.05,
-    width: width * 0.22,
-    height: width * 0.07,
-    backgroundColor: "#FFFFFF",
-  },
-  directContainer: {
-    position: "absolute",
-    left: width * 0.022,
-    top: width * 0.08,
-    height: width * 0.49,
-    width: width * 0.055,
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  directLetter: {
-    fontSize: width * 0.052,
-    fontWeight: "900",
-    color: "#FF9800",
-    textShadowColor: "rgba(0, 0, 0, 0.15)",
-    textShadowOffset: { width: 0.5, height: 0.5 },
-    textShadowRadius: 1,
-  },
-  jobsContainer: { marginTop: 10, alignItems: "center" },
-  jobsText: {
-    fontSize: width * 0.065,
-    fontWeight: "900",
-    color: "#FFFFFF",
-    letterSpacing: 2,
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
-  },
-  underline: { marginTop: 8, width: width * 0.45, height: 4, backgroundColor: "#FFFFFF", borderRadius: 2 },
-});
+const splashStyles = StyleSheet.create({}); // Empty as we moved styles to VideoSplash
 
 // ═══════════════════════════════════════════════════════════════
 // 📱 MAIN ONBOARDING SCREEN
@@ -658,12 +351,13 @@ export default function OnboardingScreen() {
   if (showSplash) {
     return (
       <SplashScreen
-        durationMs={SPLASH_DURATION_MS}
         onFinish={() => {
-          setShowSplash(false);
-          if (onboardingDone === true) {
-            router.replace("/" as any);
-          }
+          setTimeout(() => {
+            setShowSplash(false);
+            if (onboardingDone === true) {
+              router.replace("/" as any);
+            }
+          }, 300);
         }}
       />
     );
@@ -759,13 +453,7 @@ export default function OnboardingScreen() {
 
                 {/* Image */}
                 <View style={[styles.imageWrap, { height: slideImageH, marginBottom: slideImageMB }]}>
-                  {slide.image ? (
-                    <Image source={slide.image} resizeMode="cover" style={styles.image} />
-                  ) : (
-                    <View style={styles.imagePlaceholder}>
-                      <Feather name="image" size={34} color="rgba(255,255,255,0.9)" />
-                    </View>
-                  )}
+                  <Image source={slide.image} resizeMode="cover" style={styles.image} />
                 </View>
 
                 {/* Title */}
@@ -964,17 +652,6 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,183,77,0.8)",
     backgroundColor: "transparent",
   },
-  imagePlaceholder: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 28,
-    borderWidth: 3,
-    borderColor: "rgba(255,183,77,0.8)",
-    backgroundColor: "rgba(255,255,255,0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
   title: {
     fontWeight: "900",
     color: "#fff",
@@ -1063,3 +740,4 @@ const styles = StyleSheet.create({
 });
 
 export {};
+

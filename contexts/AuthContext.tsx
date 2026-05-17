@@ -2,7 +2,7 @@ import createContextHook from "@nkzw/create-context-hook";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { User, UserRole, Sector } from "@/constants/types";
-import { supabase } from "../app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 const STORAGE_KEY = "@auth_user";
 const STORAGE_KEY_COMPAT = "@auth_user_compat";
@@ -49,6 +49,30 @@ function normalizeEmail(email: string) {
 }
 function normalizeName(name: string) {
   return name.replace(/\s+/g, " ").trim();
+}
+
+function isRateLimitedAuthError(error: any): boolean {
+  const code = String(error?.code || "").toLowerCase();
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    error?.status === 429 ||
+    code === "over_request_rate_limit" ||
+    message.includes("rate limit")
+  );
+}
+
+function isAccountExistsAuthError(error: any): boolean {
+  const code = String(error?.code || "").toLowerCase();
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    code === "23505" ||
+    message.includes("already registered") ||
+    message.includes("already exists") ||
+    message.includes("user already") ||
+    message.includes("email already")
+  );
 }
 
 function normalizeRole(r: any): UserRole {
@@ -340,8 +364,23 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
           },
         });
 
+        // Supabase may return a user with empty identities when email already exists.
+        const identities = Array.isArray((data?.user as any)?.identities)
+          ? (data?.user as any).identities
+          : null;
+        const looksLikeExistingAccount = !error && !!data?.user?.id && identities?.length === 0;
+
+        if (looksLikeExistingAccount) {
+          const errorKey = "auth.errors.account_exists";
+          return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+        }
+
         if (error || !data.user?.id) {
-          const errorKey = "auth.errors.register_failed";
+          const errorKey = isRateLimitedAuthError(error)
+            ? "auth.errors.rate_limited"
+            : isAccountExistsAuthError(error)
+              ? "auth.errors.account_exists"
+              : "auth.errors.register_failed";
           return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
         }
 
@@ -375,7 +414,9 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         });
 
         if (error || !data.user?.id) {
-          const errorKey = "auth.errors.invalid_credentials";
+          const errorKey = isRateLimitedAuthError(error)
+            ? "auth.errors.rate_limited"
+            : "auth.errors.invalid_credentials";
           return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
         }
 

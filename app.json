@@ -2,14 +2,14 @@
   "expo": {
     "name": "Direct Jobs",
     "slug": "direct-jobs",
-    "version": "1.0.21",
+    "version": "1.0.23",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "directjobs",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
+      "image": "./assets/images/logo-color.png",
       "resizeMode": "contain",
       "backgroundColor": "#fb8c00"
     },
@@ -17,7 +17,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.fawaz.directjobs",
       "usesIcloudStorage": true,
-      "buildNumber": "21",
+      "buildNumber": "1",
       "statusBarStyle": "light",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
@@ -31,8 +31,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#fb8c00"
       },
-      "package": "com.fawaz.directjobs",
-      "versionCode": 21,
+      "package": "app.tadabeer.amatran",
+      "versionCode": 17,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -63,7 +63,9 @@
           "photosPermission": "The app accesses your photos to let you share them with your friends."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-video",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

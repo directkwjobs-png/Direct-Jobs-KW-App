@@ -1,4 +1,4 @@
-// app/i18n/en.ts
+// i18n/en.ts
 
 const en = {
   pin: {
@@ -64,6 +64,15 @@ const en = {
     logout_confirm_msg: "Are you sure you want to log out?",
     cancel: "Cancel",
     logout_confirm: "Logout",
+
+    walkthrough_section: "App tour",
+    replay_walkthrough: "Show app tour again",
+    replay_walkthrough_desc:
+      "Replay the spotlight guide from the home screen. You will be taken to Home first.",
+    replay_walkthrough_confirm_title: "Replay app tour?",
+    replay_walkthrough_confirm_msg:
+      "This clears your “tour completed” choice on this device and starts the guide after a short delay.",
+    replay_walkthrough_confirm: "Replay",
   },
 
 
@@ -389,6 +398,25 @@ shiftEvening: "Shift: Evening",
     ok:"ok",
     errorTitle: "Error",
     successTitle: "Success",
+    errors: {
+      generic: "Something went wrong. Please try again.",
+      unexpected: "An unexpected error occurred. Please try again.",
+      account_exists: "An account with this email already exists. Please log in instead.",
+      payment_init_failed: "Could not start payment. Please retry.",
+      payment_gateway_error: "Payment gateway is temporarily unavailable. Try again shortly.",
+      delete_account_failed: "We could not delete your account now. Please try again.",
+      wrong_password: "Incorrect current password. Please try again.",
+      invalid_password_format: "Password format is invalid.",
+      invalid_token: "Your session is invalid or expired. Please log in again.",
+      missing_auth: "You need to be logged in to continue.",
+      validation_error: "Please review your input and fix the highlighted fields.",
+      payload_too_large: "The submitted data is too large. Reduce attachments and retry.",
+      profile_update_failed: "Could not save profile updates. Please retry.",
+      method_not_allowed: "This action is not allowed.",
+      no_active_plan: "No active plan is available right now. Please try later.",
+      rate_limited: "Too many attempts. Please wait a few minutes and try again.",
+      internal_error: "Server error. Please try again later.",
+    },
 
     // merged: chooseProfession + currency/actions (was duplicated)
     chooseProfessionSubtitle: "Choose the right profession to view applicants",
@@ -1051,7 +1079,7 @@ shiftEvening: "Shift: Evening",
       },
     },
   },
-// app/i18n/en.ts  (ADD ONLY)
+// i18n/en.ts  (ADD ONLY)
 myAds: {
   applications: {
     headerTitle: "Available Ads",
@@ -1687,10 +1715,17 @@ applications: {
 },auth: {
   errors: {
     register_failed: "Registration failed",
+    account_exists: "An account with this email already exists. Please log in instead.",
     login_failed: "Login failed",
     invalid_credentials: "Invalid email or password",
     account_not_found: "Account data not found. Please register again.",
     two_factor_disabled: "Two-factor verification is disabled",
+    rate_limited: "Too many attempts. Please wait 15 minutes before trying again.",
+  },
+  rateLimit: {
+    title: "Too Many Attempts",
+    msg: "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
+    deleteAccountMsg: "Too many deletion attempts. Please wait 15 minutes and try again.",
   },
 },jobss: {
   errors: {
@@ -2309,3 +2344,4 @@ const sectorBrowse = {
     expired: "Expired",
   },
 };
+

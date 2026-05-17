@@ -1,4 +1,4 @@
-// app/i18n/I18nProvider.tsx
+// i18n/I18nProvider.tsx
 
 import React, {
   createContext,
@@ -25,6 +25,7 @@ interface I18nContextValue {
   dir: Direction;
   t: (key: string, vars?: Record<string, string | number>) => string;
   setLanguage: (lang: Language) => Promise<void>;
+  isReady: boolean;
 }
 
 const I18nContext = createContext<I18nContextValue | undefined>(undefined);
@@ -100,11 +101,10 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
       dir,
       t,
       setLanguage,
+      isReady: ready,
     }),
-    [lang, dir],
+    [lang, dir, ready],
   );
-
-  if (!ready) return null;
 
   return <I18nContext.Provider value={contextValue}>{children}</I18nContext.Provider>;
 };
@@ -121,3 +121,4 @@ export const useT = () => {
 };
 
 export default I18nProvider;
+

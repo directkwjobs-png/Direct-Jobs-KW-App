@@ -1,5 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,9 +37,16 @@ Deno.serve(async (req) => {
     const { data: userRes, error: userErr } = await authClient.auth.getUser();
     if (userErr || !userRes?.user?.id) return json({ ok: false, error: "Unauthorized" }, 401);
 
-    const body = (await req.json().catch(() => ({}))) as { id?: string };
-    const id = String(body.id || "").trim();
-    if (!id) return json({ ok: false, error: "id is required" }, 400);
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+
+    let id: string;
+    try {
+      id = vUuid(body!, "id")!;
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
     const { data: images } = await admin
@@ -56,10 +70,14 @@ Deno.serve(async (req) => {
       .select("id")
       .maybeSingle();
 
-    if (delErr) return json({ ok: false, error: delErr.message }, 400);
+    if (delErr) {
+      console.error("[delete_service_ad] delete error:", delErr);
+      return json({ ok: false, error: "DELETE_FAILED" }, 500);
+    }
     if (!del) return json({ ok: false, error: "Not found or no permission" }, 404);
     return json({ ok: true });
   } catch (e) {
-    return json({ ok: false, error: String(e) }, 500);
+    console.error("[delete_service_ad] exception:", e);
+    return json({ ok: false, error: "INTERNAL_ERROR" }, 500);
   }
 });

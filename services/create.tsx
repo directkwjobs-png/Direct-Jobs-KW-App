@@ -17,14 +17,14 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import {
   useCreateServiceAdMutation,
   useServiceCategoriesQuery,
   useServiceSubcategoriesQuery,
 } from "@/src/lib/servicesMarketplace";
-import { supabase } from "@/app/src/lib/supabase";
-import DialCodePicker from "@/app/components/DialCodePicker";
+import { supabase } from "@/src/lib/supabase";
+import DialCodePicker from "@/src/components/DialCodePicker";
 import { DEFAULT_DIAL_CODE, DialCode } from "@/src/constants/middleEastDialCodes";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
@@ -517,3 +517,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+

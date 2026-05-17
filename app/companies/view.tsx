@@ -15,9 +15,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useT, useI18n } from "../i18n/I18nProvider";
-import { useBannersQuery } from "../src/lib/banners";
-import ImageBannerCarousel from "../components/ImageBannerCarousel";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useBannersQuery } from "@/src/lib/banners";
+import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
 
 const ORANGE = "#f57c00";
 
@@ -259,3 +259,5 @@ const styles = StyleSheet.create({
   actionTitle: { fontSize: 15, fontWeight: "800", color: "#fff", marginBottom: 4 },
   actionText: { fontSize: 16, color: "#fff", opacity: 0.95, lineHeight: 20 },
 });
+
+

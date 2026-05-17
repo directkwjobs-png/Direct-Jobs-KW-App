@@ -20,14 +20,14 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useI18n } from "../../../i18n/I18nProvider";
-import { supabase } from "../../../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "../../../components/SmartFilterHeaderButton";
-import PinBadge from "../../../components/PinBadge";
-import { useBannersQuery } from "../../../src/lib/banners";
-import ImageBannerCarousel from "../../../components/ImageBannerCarousel";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import PinBadge from "@/src/components/PinBadge";
+import { useBannersQuery } from "@/src/lib/banners";
+import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
 
 /* ================== LAYOUT CONSTS ================== */
 const { width } = Dimensions.get("window");

@@ -1,5 +1,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vStr,
+  vEmail,
+  vNum,
+  sanitizeText,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -73,27 +84,55 @@ Deno.serve(async (req) => {
     const userId = userRes.user.id;
 
     // 2) Parse body
-    const body = (await req.json().catch(() => ({}))) as Body;
-    const adId = String(body?.id || "").trim();
-    const patch = (body?.patch || {}) as Patch;
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    console.log("[update_my_ad] userId:", userId, "adId:", adId, "patch keys:", Object.keys(patch));
+    let adId: string;
+    const safePatch: any = {};
 
-    if (!adId) {
-      return json({ error: "id is required" }, 400);
+    try {
+      adId = vUuid(body!, "id")!;
+      const patch = (body!.patch != null && typeof body!.patch === "object" && !Array.isArray(body!.patch))
+        ? body!.patch as Record<string, unknown>
+        : {};
+
+      if ("ad_title" in patch) {
+        const v = vStr(patch, "ad_title", { maxLen: 200 });
+        safePatch.ad_title = v ? sanitizeText(v) : null;
+      }
+      if ("full_name" in patch) {
+        const v = vStr(patch, "full_name", { maxLen: 100 });
+        safePatch.full_name = v ? sanitizeText(v) : null;
+      }
+      if ("phone" in patch) {
+        const v = vStr(patch, "phone", { maxLen: 30 });
+        safePatch.phone = v ? v.replace(/\D/g, "") || null : null;
+      }
+      if ("email" in patch) {
+        safePatch.email = patch.email != null ? vEmail(patch, "email", false) ?? null : null;
+      }
+      if ("age" in patch) {
+        safePatch.age = patch.age != null ? String(vNum(patch, "age", { min: 0, max: 120, integer: true }) ?? "") || null : null;
+      }
+      if ("nationality_code" in patch) {
+        const v = vStr(patch, "nationality_code", { maxLen: 5 });
+        safePatch.nationality_code = v ? v.toUpperCase() : null;
+      }
+      if ("experience_years" in patch) {
+        safePatch.experience_years = patch.experience_years != null
+          ? vNum(patch, "experience_years", { min: 0, max: 60, integer: true }) ?? null
+          : null;
+      }
+      if ("bio" in patch) {
+        const v = vStr(patch, "bio", { maxLen: 1000 });
+        safePatch.bio = v ? sanitizeText(v) : null;
+      }
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
 
-    // 3) Sanitize patch (allow only specific fields)
-    const safePatch: any = {};
-    if ("ad_title" in patch) safePatch.ad_title = patch.ad_title ?? null;
-    if ("full_name" in patch) safePatch.full_name = patch.full_name ?? null;
-    if ("phone" in patch) safePatch.phone = patch.phone ?? null;
-    if ("email" in patch) safePatch.email = patch.email ?? null;
-    if ("age" in patch) safePatch.age = patch.age ?? null;
-    if ("nationality_code" in patch)
-      safePatch.nationality_code = (patch.nationality_code ?? null)?.toString()?.toUpperCase?.() ?? null;
-    if ("experience_years" in patch) safePatch.experience_years = patch.experience_years ?? null;
-    if ("bio" in patch) safePatch.bio = patch.bio ?? null;
+    console.log("[update_my_ad] userId:", userId, "adId:", adId, "patch keys:", Object.keys(safePatch));
 
     console.log("[update_my_ad] safePatch:", JSON.stringify(safePatch));
 
@@ -109,8 +148,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (updErr) {
-      console.log("[update_my_ad] update error:", JSON.stringify(updErr));
-      return json({ error: updErr.message }, 400);
+      console.error("[update_my_ad] update error:", updErr);
+      return json({ error: "UPDATE_FAILED" }, 500);
     }
 
     if (!updated) {
@@ -122,7 +161,7 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, application: updated });
   } catch (e) {
-    console.log("[update_my_ad] exception:", e);
-    return json({ error: String(e) }, 500);
+    console.error("[update_my_ad] exception:", e);
+    return json({ error: "INTERNAL_ERROR" }, 500);
   }
 });

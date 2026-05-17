@@ -4,16 +4,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   useDeleteServiceAdMutation,
   useRenewServiceAdMutation,
   useServiceAdQuery,
 } from "@/src/lib/servicesMarketplace";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
+import {
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import PinBadge from "@/app/components/PinBadge";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 
@@ -21,6 +25,7 @@ export default function MyServiceDetailsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const { dir } = useI18n();
+  const t = useT();
   const { user } = useAuth();
   const isRTL = dir === "rtl";
 
@@ -43,7 +48,16 @@ export default function MyServiceDetailsScreen() {
               await del.mutateAsync(String(id));
               router.replace("/services/my-services" as any);
             } catch (e: any) {
-              Alert.alert("Error", String(e?.message || e));
+              const errInfo = normalizeThrownError(e);
+              Alert.alert(
+                t("common.alert.errorTitle") || "Error",
+                resolveUserErrorMessage(
+                  t,
+                  errInfo,
+                  "common.errors.generic",
+                  String(e?.message || e)
+                )
+              );
             }
           },
         },
@@ -56,7 +70,16 @@ export default function MyServiceDetailsScreen() {
       await renew.mutateAsync(String(id));
       router.push({ pathname: "/services/payment" as any, params: { serviceId: String(id) } } as any);
     } catch (e: any) {
-      Alert.alert("Error", String(e?.message || e));
+      const errInfo = normalizeThrownError(e);
+      Alert.alert(
+        t("common.alert.errorTitle") || "Error",
+        resolveUserErrorMessage(
+          t,
+          errInfo,
+          "common.errors.generic",
+          String(e?.message || e)
+        )
+      );
     }
   };
   const isPinActive =

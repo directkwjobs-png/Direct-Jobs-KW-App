@@ -10,12 +10,17 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useCommercialAdQuery, useUpdateCommercialAdMutation } from "@/src/lib/commercialAds";
-import DialCodePicker from "@/app/components/DialCodePicker";
+import {
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
+import DialCodePicker from "@/src/components/DialCodePicker";
 import { DEFAULT_DIAL_CODE, DialCode, MIDDLE_EAST_DIAL_CODES } from "@/src/constants/middleEastDialCodes";
 
 const ORANGE = "#f57c00";
@@ -80,7 +85,16 @@ export default function EditCommercialAdScreen() {
       Alert.alert(isRTL ? "تم" : "Done", isRTL ? "تم حفظ التعديلات" : "Changes saved");
       router.back();
     } catch (e: any) {
-      Alert.alert("Error", String(e?.message || e));
+      const errInfo = normalizeThrownError(e);
+      Alert.alert(
+        t("common.alert.errorTitle") || "Error",
+        resolveUserErrorMessage(
+          t,
+          errInfo,
+          "common.errors.generic",
+          String(e?.message || e)
+        )
+      );
     }
   };
 
@@ -91,14 +105,16 @@ export default function EditCommercialAdScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {ct("commercialAds.manage.editTitle")}
-        </Text>
-      </View>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
+        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
+            {ct("commercialAds.manage.editTitle")}
+          </Text>
+        </View>
+      </SafeAreaView>
 
       {isLoading ? (
         <Text style={styles.loading}>{ct("commercialAds.loading")}</Text>

@@ -18,11 +18,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useT, useI18n } from "./i18n/I18nProvider";
+import { useT, useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "./src/lib/supabase";
 import { useBannersQuery } from "./src/lib/banners";
-import ImageBannerCarousel from "./components/ImageBannerCarousel";
-import WalkthroughStep from "./components/WalkthroughStep";
+import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
+import WalkthroughStep from "@/src/components/WalkthroughStep";
 import { useWalkthrough } from "@/contexts/WalkthroughContext";
 
 const ORANGE = "#f57c00";

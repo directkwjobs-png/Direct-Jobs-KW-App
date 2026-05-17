@@ -147,8 +147,10 @@ interface WalkthroughContextValue {
   nextStep: () => void;
   /** Skip/dismiss the entire walkthrough */
   skip: () => void;
-  /** Start the walkthrough (called after splash finishes) */
-  startWalkthrough: () => void;
+  /** Start the walkthrough (called after splash finishes). Use `{ force: true }` after clearing completion (e.g. Settings replay). */
+  startWalkthrough: (opts?: { force?: boolean }) => void;
+  /** Clear the one-time "tour completed" flag locally (for replay from Settings). */
+  clearWalkthroughCompletion: () => Promise<void>;
   /** Global reference to the home screen FlatList for auto-scrolling */
   rootScrollRef?: any;
   /** Set the global scroll reference */
@@ -174,7 +176,9 @@ export function WalkthroughProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const done = await AsyncStorage.getItem(WALKTHROUGH_DONE_KEY);
-        if (!cancelled) setAlreadyCompleted(done === "1");
+        if (!cancelled) {
+          setAlreadyCompleted(done === "1");
+        }
       } catch {
         if (!cancelled) setAlreadyCompleted(false);
       }
@@ -235,9 +239,22 @@ export function WalkthroughProvider({ children }: { children: ReactNode }) {
     markComplete();
   }, [markComplete]);
 
+  // ── Clear completion (replay from Settings) ─────────────────
+  const clearWalkthroughCompletion = useCallback(async () => {
+    setIsActive(false);
+    setActiveStepIndex(-1);
+    try {
+      await AsyncStorage.removeItem(WALKTHROUGH_DONE_KEY);
+    } catch {
+      // ignore
+    }
+    setAlreadyCompleted(false);
+  }, []);
+
   // ── Start ───────────────────────────────────────────────────
-  const startWalkthrough = useCallback(() => {
-    if (alreadyCompleted) return;
+  const startWalkthrough = useCallback((opts?: { force?: boolean }) => {
+    const force = !!opts?.force;
+    if (!force && alreadyCompleted) return;
     startRequestedRef.current = true;
     // Small delay to let targets register on first render
     setTimeout(() => {
@@ -262,6 +279,7 @@ export function WalkthroughProvider({ children }: { children: ReactNode }) {
       nextStep,
       skip,
       startWalkthrough,
+      clearWalkthroughCompletion,
       rootScrollRef,
       setRootScrollRef,
     }),
@@ -274,6 +292,7 @@ export function WalkthroughProvider({ children }: { children: ReactNode }) {
       nextStep,
       skip,
       startWalkthrough,
+      clearWalkthroughCompletion,
       rootScrollRef,
     ]
   );

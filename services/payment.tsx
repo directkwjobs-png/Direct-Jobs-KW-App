@@ -3,7 +3,7 @@ import { View, ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { WebView } from "react-native-webview";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { supabase } from "@/app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 
 type InitRes = {
@@ -124,3 +124,4 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#0A121D" },
   loadingText: { color: "#9CA3AF", marginTop: 12, fontSize: 14 },
 });
+

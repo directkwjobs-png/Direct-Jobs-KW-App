@@ -19,11 +19,11 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { useI18n } from "./i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "@/app/components/SmartFilterHeaderButton";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
 import { supabase } from "./src/lib/supabase";
 
 const ORANGE = "#f57c00";

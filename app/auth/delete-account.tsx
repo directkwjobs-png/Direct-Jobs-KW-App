@@ -18,8 +18,13 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
+import {
+  normalizeInvokeError,
+  resolveUserErrorMessage,
+  type AppErrorInfo,
+} from "@/src/lib/errors/appError";
 
 const ORANGE = "#f57c00";
 const RED = "#dc2626";
@@ -119,9 +124,17 @@ export default function DeleteAccountScreen() {
       if (error) {
         console.log("[delete-account] invoke error:", error);
         setLoading(false);
+        const info = normalizeInvokeError(error, data);
         Alert.alert(
-          isRTL ? "خطأ" : "Error",
-          isRTL ? "حدث خطأ أثناء حذف الحساب. حاول مرة أخرى." : "An error occurred while deleting your account. Please try again."
+          t("common.alert.errorTitle") || (isRTL ? "خطأ" : "Error"),
+          resolveUserErrorMessage(
+            t,
+            info,
+            "common.errors.delete_account_failed",
+            isRTL
+              ? "حدث خطأ أثناء حذف الحساب. حاول مرة أخرى."
+              : "An error occurred while deleting your account. Please try again."
+          )
         );
         return;
       }
@@ -130,9 +143,32 @@ export default function DeleteAccountScreen() {
 
       if (result?.error === "WRONG_PASSWORD") {
         setLoading(false);
+        const info: AppErrorInfo = { code: "WRONG_PASSWORD", rawMessage: "" };
         Alert.alert(
-          isRTL ? "خطأ" : "Error",
-          isRTL ? "كلمة المرور غير صحيحة." : "Incorrect password."
+          t("common.alert.errorTitle") || (isRTL ? "خطأ" : "Error"),
+          resolveUserErrorMessage(
+            t,
+            info,
+            "common.errors.wrong_password",
+            isRTL ? "كلمة المرور غير صحيحة." : "Incorrect password."
+          )
+        );
+        return;
+      }
+
+      if (result?.error === "RATE_LIMITED") {
+        setLoading(false);
+        const info: AppErrorInfo = { code: "RATE_LIMITED", rawMessage: "" };
+        Alert.alert(
+          t("auth.rateLimit.title") || (isRTL ? "محاولات كثيرة" : "Too Many Attempts"),
+          resolveUserErrorMessage(
+            t,
+            info,
+            "auth.rateLimit.deleteAccountMsg",
+            isRTL
+              ? "محاولات حذف كثيرة جداً. الرجاء الانتظار 15 دقيقة والمحاولة مجدداً."
+              : "Too many deletion attempts. Please wait 15 minutes and try again."
+          )
         );
         return;
       }
@@ -140,9 +176,18 @@ export default function DeleteAccountScreen() {
       if (!result?.ok) {
         setLoading(false);
         console.log("[delete-account] failed:", result);
+        const info: AppErrorInfo = {
+          code: String(result?.error || "DELETE_ACCOUNT_FAILED").toUpperCase(),
+          rawMessage: String(result?.error || ""),
+        };
         Alert.alert(
-          isRTL ? "خطأ" : "Error",
-          isRTL ? "فشل حذف الحساب. حاول مرة أخرى." : "Failed to delete account. Please try again."
+          t("common.alert.errorTitle") || (isRTL ? "خطأ" : "Error"),
+          resolveUserErrorMessage(
+            t,
+            info,
+            "common.errors.delete_account_failed",
+            isRTL ? "فشل حذف الحساب. حاول مرة أخرى." : "Failed to delete account. Please try again."
+          )
         );
         return;
       }
@@ -174,8 +219,8 @@ export default function DeleteAccountScreen() {
       console.log("[delete-account] exception:", e);
       setLoading(false);
       Alert.alert(
-        isRTL ? "خطأ" : "Error",
-        isRTL ? "حدث خطأ غير متوقع." : "An unexpected error occurred."
+        t("common.alert.errorTitle") || (isRTL ? "خطأ" : "Error"),
+        t("common.errors.unexpected") || (isRTL ? "حدث خطأ غير متوقع." : "An unexpected error occurred.")
       );
     }
   };
@@ -232,6 +277,7 @@ export default function DeleteAccountScreen() {
                   secureTextEntry
                   autoCapitalize="none"
                   autoCorrect={false}
+                  maxLength={200}
                 />
                 <View style={[styles.inputIcon, isRTL ? { right: 10 } : { left: 10 }]}>
                   <Feather name="lock" size={18} color="#6b7280" />
@@ -255,6 +301,7 @@ export default function DeleteAccountScreen() {
                   placeholderTextColor="#9ca3af"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  maxLength={20}
                 />
                 <View style={[styles.inputIcon, isRTL ? { right: 10 } : { left: 10 }]}>
                   <Feather name="alert-circle" size={18} color={RED} />
@@ -437,3 +484,5 @@ const styles = StyleSheet.create({
     backgroundColor: "#f5f5f5",
   },
 });
+
+

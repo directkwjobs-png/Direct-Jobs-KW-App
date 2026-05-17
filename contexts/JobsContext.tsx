@@ -4,7 +4,7 @@ import createContextHook from "@nkzw/create-context-hook";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Job, Sector, Applicant } from "@/constants/types";
 import { useAuth } from "./AuthContext";
-import { supabase } from "../app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 /* ================== Application Types ================== */
 

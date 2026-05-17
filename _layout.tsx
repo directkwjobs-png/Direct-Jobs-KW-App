@@ -24,11 +24,11 @@ import { JobsProvider } from "@/contexts/JobsContext";
 import { GlobalCatalogFilterProvider } from "@/contexts/GlobalCatalogFilterContext";
 import { SmartFilterOverlayProvider } from "@/contexts/SmartFilterOverlayContext";
 import { WalkthroughProvider, useWalkthrough } from "@/contexts/WalkthroughContext";
-import GlobalSmartFilterHost from "@/app/components/GlobalSmartFilterHost";
-import GlobalBottomNav from "@/app/components/GlobalBottomNav";
-import SpotlightView from "@/app/components/SpotlightView";
+import GlobalSmartFilterHost from "@/src/components/GlobalSmartFilterHost";
+import GlobalBottomNav from "@/src/components/GlobalBottomNav";
+import SpotlightView from "@/src/components/SpotlightView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { I18nProvider } from "./i18n/I18nProvider";
+import { I18nProvider } from "@/i18n/I18nProvider";
 
 // ✅ keep native splash until we hide it
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -594,3 +594,4 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+

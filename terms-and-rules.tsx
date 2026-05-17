@@ -17,7 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n, useT } from "./i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "./src/lib/supabase";
 

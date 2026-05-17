@@ -18,8 +18,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n } from "../i18n/I18nProvider";
-import { useAuth } from "../../contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
+import { useI18n } from "@/i18n/I18nProvider";
+import { useAuth } from "@/contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
 
 const ORANGE = "#f57c00";
 
@@ -144,10 +144,10 @@ export default function RegisterScreen() {
       return;
     }
 
-    if (p.length < 6) {
+    if (p.length < 8) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        t("register.alertPasswordTooShort") || "كلمة المرور قصيرة جدًا."
+        t("register.alertPasswordTooShort") || "كلمة المرور قصيرة جدًا (8 أحرف على الأقل)."
       );
       return;
     }
@@ -244,6 +244,7 @@ export default function RegisterScreen() {
                     value={name}
                     onChangeText={setName}
                     autoCorrect={false}
+                    maxLength={100}
                   />
                 </View>
 
@@ -261,6 +262,7 @@ export default function RegisterScreen() {
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
+                    maxLength={254}
                   />
                 </View>
 
@@ -278,6 +280,7 @@ export default function RegisterScreen() {
                     secureTextEntry
                     autoCapitalize="none"
                     autoCorrect={false}
+                    maxLength={200}
                   />
                 </View>
 
@@ -295,6 +298,7 @@ export default function RegisterScreen() {
                     secureTextEntry
                     autoCapitalize="none"
                     autoCorrect={false}
+                    maxLength={200}
                   />
                 </View>
 
@@ -466,3 +470,4 @@ const styles = StyleSheet.create({
   backButton: { marginTop: 12, paddingVertical: 8, alignItems: "center" },
   backButtonText: { fontSize: 14, color: "#ffffff", textDecorationLine: "underline", textAlign: "center" },
 });
+

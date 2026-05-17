@@ -46,7 +46,31 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = await req.json().catch(() => ({}));
+    // Reject oversized payloads — search queries are tiny
+    const MAX_BODY = 4_096;
+    const cl = Number(req.headers.get("content-length") ?? "0");
+    if (cl > MAX_BODY) {
+      return new Response(JSON.stringify({ error: "PAYLOAD_TOO_LARGE" }), {
+        status: 413,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const bodyText = await req.text().catch(() => "");
+    if (bodyText.length > MAX_BODY) {
+      return new Response(JSON.stringify({ error: "PAYLOAD_TOO_LARGE" }), {
+        status: 413,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    let body: Record<string, unknown> = {};
+    try {
+      body = bodyText ? JSON.parse(bodyText) : {};
+    } catch {
+      return new Response(JSON.stringify({ error: "INVALID_JSON" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const rawQuery = String(body?.query ?? "");
     const q = clampStr(normalizeSpaces(rawQuery), 60);
 

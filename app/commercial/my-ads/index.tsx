@@ -6,11 +6,11 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useCommercialAdsQuery, CommercialAd } from "@/src/lib/commercialAds";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import PinBadge from "@/app/components/PinBadge";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 type Tab = "all" | "active" | "pending" | "expired";
@@ -199,3 +199,4 @@ const styles = StyleSheet.create({
   cardStatus: { marginTop: 4, color: "#6B7280", fontWeight: "700", fontSize: 12 },
   loading: { textAlign: "center", marginTop: 26, color: "#6B7280", fontWeight: "800" },
 });
+

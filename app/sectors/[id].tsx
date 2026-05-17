@@ -12,6 +12,7 @@ import {
   StatusBar,
   ScrollView,
   ActivityIndicator,
+  I18nManager,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -19,14 +20,14 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useT, useI18n } from "../i18n/I18nProvider";
-import { readJobSeekerProfessionsCache } from "../src/lib/catalogPrefetch";
-import { supabase } from "../src/lib/supabase";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import { readJobSeekerProfessionsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "../components/SmartFilterHeaderButton";
-import SectionNavStrip from "../components/SectionNavStrip";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "../components/UnifiedCard";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import SectionNavStrip from "@/src/components/SectionNavStrip";
+import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
 
 /* ========================= CONFIG ========================= */
 
@@ -61,6 +62,8 @@ type SectionBlock = {
 
 type RowItem = { left: Profession; right?: Profession };
 type RowSection = { navKey: string; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
+
+const isRTL_Static = I18nManager.isRTL;
 
 /* ========================= single-press ========================= */
 
@@ -815,8 +818,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { fontSize: 26, fontWeight: "900", color: "#fff" },
-  headerSubtitle: { fontSize: 18, color: "#ffffff", marginTop: 6, fontWeight: "700", fontFamily: "Calibri" },
+  headerTitle: { 
+    fontSize: 26, 
+    color: "#fff",
+    fontFamily: isRTL_Static ? 'Almarai-ExtraBold' : 'Inter-Black',
+    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+  },
+  headerSubtitle: { 
+    fontSize: 18, 
+    color: "#ffffff", 
+    marginTop: 6, 
+    fontFamily: isRTL_Static ? 'Almarai-Bold' : 'Inter-Bold',
+    fontWeight: Platform.OS === 'ios' ? undefined : '700',
+  },
 
   searchRow: {
     backgroundColor: "#fff",
@@ -831,7 +845,12 @@ const styles = StyleSheet.create({
 
   h3Wrap: { backgroundColor: "#f5f5f5", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6 },
   h3Box: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: ORANGE },
-  h3: { fontSize: 15, fontWeight: "900", color: "#ffffff" },
+  h3: { 
+    fontSize: 15, 
+    color: "#ffffff",
+    fontFamily: isRTL_Static ? 'Almarai-Bold' : 'Inter-Bold',
+    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+  },
 
   rowWrap: { justifyContent: "space-between", gap: GAP, marginBottom: GAP },
 

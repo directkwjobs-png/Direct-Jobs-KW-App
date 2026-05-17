@@ -1,5 +1,12 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,9 +43,16 @@ serve(async (req) => {
     if (userErr || !userData?.user?.id) return json(401, { ok: false, error: "Unauthorized" });
 
     const uid = userData.user.id;
-    const body = await req.json().catch(() => ({}));
-    const adId = String(body.id || "").trim();
-    if (!adId) return json(400, { ok: false, error: "id required" });
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+
+    let adId: string;
+    try {
+      adId = vUuid(body!, "id")!;
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
 
     const admin = createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"));
 
@@ -58,12 +72,15 @@ serve(async (req) => {
       .from("app_commercial_ads")
       .delete()
       .eq("id", adId);
-    if (delErr) return json(500, { ok: false, error: delErr.message });
+    if (delErr) {
+      console.error("[delete_commercial_ad] delete error:", delErr);
+      return json(500, { ok: false, error: "DELETE_FAILED" });
+    }
 
     console.log("[delete_commercial_ad] deleted:", adId);
     return json(200, { ok: true });
   } catch (e: any) {
-    console.log("[delete_commercial_ad] error:", e);
-    return json(500, { ok: false, error: String(e?.message || e) });
+    console.error("[delete_commercial_ad] exception:", e);
+    return json(500, { ok: false, error: "INTERNAL_ERROR" });
   }
 });

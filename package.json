@@ -1,12 +1,20 @@
 {
   "name": "direct-job-in-kuwait-app",
-  "version": "1.0.21",
+  "version": "1.0.23",
   "description": "Cross-platform jobs app for Kuwait built with Expo and React Native.",
   "main": "expo-router/entry",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "android": "expo run:android",
-    "ios": "expo run:ios"
+    "ios": "expo run:ios",
+    "seed:services:taxonomy": "node scripts/seed-service-taxonomy.mjs",
+    "generate:store-qr": "node scripts/generate-store-qrcodes.mjs",
+    "debug:android-build": "node scripts/debug-android-build.mjs",
+    "ndk:unblock-windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/unblock-ndk-windows.ps1",
+    "ndk:defender-exclusions": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/add-defender-ndk-exclusions.ps1",
+    "ndk:short-path": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-ndk-short-path.ps1",
+    "ndk:diagnose": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/diagnose-ldlld.ps1",
+    "postinstall": "patch-package"
   },
   "keywords": [],
   "author": "",
@@ -30,6 +38,7 @@
     "expo-constants": "~18.0.13",
     "expo-crypto": "~15.0.9",
     "expo-dev-client": "~6.0.21",
+    "expo-device": "~8.0.10",
     "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.22",
     "expo-font": "~14.0.11",
@@ -66,6 +75,10 @@
     "@types/react": "~19.1.10",
     "ajv": "^8.17.1",
     "ajv-keywords": "^5.1.0",
+    "patch-package": "^8.0.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.5",
+    "simple-icons": "^16.19.0",
     "typescript": "~5.9.2"
   }
 }

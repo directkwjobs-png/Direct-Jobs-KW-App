@@ -1,0 +1,44 @@
+[
+  {
+    "table_name": "app_applications",
+    "trigger_name": "trg_app_applications_updated_at",
+    "timing": "BEFORE",
+    "event": "UPDATE",
+    "trigger_logic": "EXECUTE FUNCTION set_updated_at()"
+  },
+  {
+    "table_name": "app_companies",
+    "trigger_name": "trg_app_companies_updated_at",
+    "timing": "BEFORE",
+    "event": "UPDATE",
+    "trigger_logic": "EXECUTE FUNCTION set_updated_at()"
+  },
+  {
+    "table_name": "app_jobs",
+    "trigger_name": "trg_app_jobs_updated_at",
+    "timing": "BEFORE",
+    "event": "UPDATE",
+    "trigger_logic": "EXECUTE FUNCTION set_updated_at()"
+  },
+  {
+    "table_name": "app_profiles",
+    "trigger_name": "trg_app_profiles_company_counter",
+    "timing": "AFTER",
+    "event": "INSERT",
+    "trigger_logic": "EXECUTE FUNCTION trg_app_profiles_company_counter()"
+  },
+  {
+    "table_name": "app_profiles",
+    "trigger_name": "trg_app_profiles_company_counter",
+    "timing": "AFTER",
+    "event": "UPDATE",
+    "trigger_logic": "EXECUTE FUNCTION trg_app_profiles_company_counter()"
+  },
+  {
+    "table_name": "app_profiles",
+    "trigger_name": "trg_app_profiles_updated_at",
+    "timing": "BEFORE",
+    "event": "UPDATE",
+    "trigger_logic": "EXECUTE FUNCTION set_updated_at()"
+  }
+]

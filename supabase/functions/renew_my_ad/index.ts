@@ -1,6 +1,12 @@
 // PATH: supabase/functions/renew_my_ad/index.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  vUuid,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 type Body = {
   id?: string;
@@ -59,14 +65,20 @@ Deno.serve(async (req) => {
     const userId = userRes.user.id;
 
     // 2) Parse body
-    const body = (await req.json().catch(() => ({}))) as Body;
-    const adId = String(body?.id || "").trim();
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY);
+    if (parseErr) return parseErr;
 
-    if (!adId) {
-      return new Response(JSON.stringify({ error: "id is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+    let adId: string;
+    try {
+      adId = vUuid(body!, "id")!;
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        return new Response(JSON.stringify({ error: e.message }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw e;
     }
 
     // 3) Admin client (bypass RLS) BUT enforce ownership in WHERE
@@ -82,7 +94,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (planErr) {
-      return new Response(JSON.stringify({ error: "Failed to fetch plan", details: planErr.message }), {
+      console.error("[renew_my_ad] plan fetch error:", planErr);
+      return new Response(JSON.stringify({ error: "PLAN_READ_FAILED" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
@@ -115,8 +128,9 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (curErr) {
-      return new Response(JSON.stringify({ error: curErr.message }), {
-        status: 400,
+      console.error("[renew_my_ad] fetch application error:", curErr);
+      return new Response(JSON.stringify({ error: "APPLICATION_READ_FAILED" }), {
+        status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -134,10 +148,12 @@ Deno.serve(async (req) => {
     const newExp = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
 
     const patch: any = {
-      expires_at: newExp,
-      status: "active",
-      ad_duration: "2w", // نحافظ على "2w" للتوافق مع الكود القديم
-      payment_amount: amount, // ✅ السعر من الخطة
+      // Do NOT set expires_at here — payzah_callback will set it after confirmed payment,
+      // extending from the current expires_at if still in the future.
+      // Do NOT set status: "active" before payment — use pending_renewal instead.
+      status: "pending_renewal",
+      ad_duration: "2w",
+      payment_amount: amount,
       currency: "KWD",
       payment_status: "pending",
       payment_id: null,
@@ -153,8 +169,9 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (updErr) {
-      return new Response(JSON.stringify({ error: updErr.message }), {
-        status: 400,
+      console.error("[renew_my_ad] update error:", updErr);
+      return new Response(JSON.stringify({ error: "UPDATE_FAILED" }), {
+        status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -175,7 +192,8 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("[renew_my_ad] exception:", e);
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

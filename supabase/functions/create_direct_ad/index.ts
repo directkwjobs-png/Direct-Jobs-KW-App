@@ -1,6 +1,18 @@
 // supabase/functions/create_direct_ad/index.ts
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vStr,
+  vEnum,
+  vEmail,
+  vNum,
+  vArray,
+  sanitizeText,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,29 +81,68 @@ serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    const body: ReqBody = await req.json();
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    const {
-      mode,
-      apply_case,
-      sector_code,
-      group_id,
-      profession_id,
-      profession_other_title,
-      ad_title,
-      ad_duration,
-      full_name,
-      phone,
-      email,
-      age,
-      nationality_code,
-      experience_years,
-      bio,
-      part_time_type,
-    } = body;
+    let mode: string,
+      apply_case: string | undefined,
+      sector_code: string,
+      group_id: number | undefined,
+      profession_id: number | undefined,
+      profession_other_title: string | undefined,
+      ad_title: string | undefined,
+      ad_duration: string | undefined,
+      full_name: string,
+      phone: string,
+      email: string | undefined,
+      age: string | undefined,
+      nationality_code: string | undefined,
+      experience_years: number | undefined,
+      bio: string | undefined,
+      part_time_type: string | undefined;
 
-    if (!sector_code || !full_name || !phone) {
-      return json(400, { ok: false, error: "Missing required fields" });
+    try {
+      mode = vEnum(body!, "mode", ["inside_kw", "outside_kw", "part_time_kw"] as const) ?? "inside_kw";
+      apply_case = vStr(body!, "apply_case", { maxLen: 32 });
+      sector_code = vStr(body!, "sector_code", { required: true, maxLen: 32 })!;
+      group_id = vNum(body!, "group_id", { integer: true, min: 0 });
+      profession_id = vNum(body!, "profession_id", { integer: true, min: 0 });
+      profession_other_title = vStr(body!, "profession_other_title", { maxLen: 200 });
+      if (profession_other_title) profession_other_title = sanitizeText(profession_other_title);
+      ad_title = vStr(body!, "ad_title", { maxLen: 200 });
+      if (ad_title) ad_title = sanitizeText(ad_title);
+      ad_duration = vStr(body!, "ad_duration", { maxLen: 16 });
+      full_name = vStr(body!, "full_name", { required: true, minLen: 2, maxLen: 100 })!;
+      full_name = sanitizeText(full_name);
+      phone = vStr(body!, "phone", { required: true, maxLen: 30 })!;
+      phone = phone.replace(/\D/g, "");
+      if (!phone) throw new ValidationError("phone must contain digits");
+      email = body!.email != null ? vEmail(body!, "email", false) : undefined;
+      age = vStr(body!, "age", { maxLen: 10 });
+      nationality_code = vStr(body!, "nationality_code", { maxLen: 5 });
+      if (nationality_code) nationality_code = nationality_code.toUpperCase();
+      experience_years = vNum(body!, "experience_years", { min: 0, max: 60, integer: true });
+      bio = vStr(body!, "bio", { maxLen: 1000 });
+      if (bio) bio = sanitizeText(bio);
+      part_time_type = vStr(body!, "part_time_type", { maxLen: 32 });
+
+      // Validate attachments array
+      const rawAtts = vArray(body!, "attachments", { maxItems: 10 });
+      if (rawAtts) {
+        for (let i = 0; i < rawAtts.length; i++) {
+          const att = rawAtts[i] as Record<string, unknown>;
+          if (typeof att !== "object" || att === null) throw new ValidationError(`attachments[${i}] must be an object`);
+          const attBody = att as Record<string, unknown>;
+          const kind = vEnum(attBody, "kind", ["photo", "cv", "certificate"] as const);
+          if (!kind) throw new ValidationError(`attachments[${i}].kind is required`);
+          vStr(attBody, "original_name", { required: true, maxLen: 200 });
+          if (attBody.mime_type != null) vStr(attBody, "mime_type", { maxLen: 100 });
+          if (attBody.size_bytes != null) vNum(attBody, "size_bytes", { min: 0, max: 52_428_800, integer: true });
+        }
+      }
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
 
     // Determine apply_case

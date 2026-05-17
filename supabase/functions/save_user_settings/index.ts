@@ -1,6 +1,12 @@
 // supabase/functions/save_user_settings/index.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  vObject,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 type Body = {
   notifications?: Record<string, any>; // نحن نخزن كل شيء داخل notifications
@@ -35,8 +41,21 @@ Deno.serve(async (req) => {
     const userId = userRes.user.id;
 
     // 2) Parse body
-    const body = (await req.json().catch(() => ({}))) as Body;
-    const notifications = body?.notifications ?? {};
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY);
+    if (parseErr) return parseErr;
+
+    let notifications: Record<string, unknown>;
+    try {
+      notifications = (vObject(body!, "notifications", { maxJsonBytes: 8_192 }) ?? {}) as Record<string, unknown>;
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        return new Response(JSON.stringify({ error: e.message }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw e;
+    }
 
     // 3) Admin upsert (bypass RLS safely)
     const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
@@ -52,8 +71,9 @@ Deno.serve(async (req) => {
       .upsert(payload, { onConflict: "user_id" });
 
     if (error) {
-      return new Response(JSON.stringify({ error: error.message }), {
-        status: 400,
+      console.error("[save_user_settings] upsert error:", error);
+      return new Response(JSON.stringify({ error: "SETTINGS_WRITE_FAILED" }), {
+        status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -63,7 +83,8 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("[save_user_settings] exception:", e);
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

@@ -19,8 +19,8 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "./src/lib/supabase";
-import { useI18n, useT } from "./i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 
 const ORANGE = "#f57c00";
 
@@ -449,3 +449,4 @@ const styles = StyleSheet.create({
   },
   saveButtonText: { color: "#fff", fontSize: 15, fontWeight: "800" },
 });
+

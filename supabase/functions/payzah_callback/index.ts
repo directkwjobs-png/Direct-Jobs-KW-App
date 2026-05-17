@@ -1,6 +1,12 @@
 // PATH: supabase/functions/payzah_callback/index.ts
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { UUID_RE } from "../_shared/validate.ts";
+
+/** Clamp a query-param string to a safe max length. */
+function clampParam(s: string, max = 200): string {
+  return s.slice(0, max);
+}
 
 function env(name: string): string {
   const v = Deno.env.get(name);
@@ -29,20 +35,26 @@ serve(async (req) => {
     const url = new URL(req.url);
     const params = url.searchParams;
 
-    // Our params (from success_url / error_url we set)
-    const applicationId = params.get("app_id") || "";
-    const paymentId = params.get("pay_id") || "";
-    const callbackType = params.get("type") || "";
-    const adTypeFromUrl = (params.get("ad_type") || "").toLowerCase();
-    const adIdFromUrl = params.get("ad_id") || applicationId || "";
+    // Our params (from success_url / error_url we set) — clamp all to safe lengths
+    const applicationId = clampParam(params.get("app_id") || "");
+    const paymentId = clampParam(params.get("pay_id") || "");
+    const callbackType = clampParam(params.get("type") || "", 16);
+    const adTypeFromUrl = clampParam((params.get("ad_type") || "").toLowerCase(), 32);
+    const adIdFromUrl = clampParam(params.get("ad_id") || applicationId || "");
 
-    // Payzah payment response params
-    const payzahReferenceCode = params.get("payzahReferenceCode") || "";
-    const trackId             = params.get("trackId") || params.get("trackid") || "";
-    const knetPaymentId       = params.get("knetPaymentId") || "";
-    const transactionNumber   = params.get("transactionNumber") || "";
-    const paymentStatus       = (params.get("paymentStatus") || "").toUpperCase();
-    const paymentDate         = params.get("paymentDate") || "";
+    // Payzah payment response params — clamp to safe lengths
+    const payzahReferenceCode = clampParam(params.get("payzahReferenceCode") || "");
+    const trackId             = clampParam(params.get("trackId") || params.get("trackid") || "");
+    const knetPaymentId       = clampParam(params.get("knetPaymentId") || "");
+    const transactionNumber   = clampParam(params.get("transactionNumber") || "");
+    const paymentStatus       = clampParam((params.get("paymentStatus") || "").toUpperCase(), 64);
+    const paymentDate         = clampParam(params.get("paymentDate") || "", 64);
+
+    // Validate that IDs we use in DB queries are valid UUIDs
+    if (paymentId && !UUID_RE.test(paymentId)) {
+      console.log("[payzah_callback] Invalid pay_id format:", paymentId);
+      return redirectToApp("error", "invalid_params");
+    }
 
     console.log("[payzah_callback] Received:", {
       applicationId, paymentId, callbackType,
@@ -109,6 +121,9 @@ serve(async (req) => {
     }
 
     // ── Map Payzah status to our status ─────────────────────────
+    // ONLY the verified status from Payzah's API determines "paid".
+    // The callbackType from the redirect URL is NOT trusted for success — it
+    // can be forged by anyone who knows the URL format.
     let ourStatus: string;
     if (verifiedStatus === "CAPTURED") {
       ourStatus = "paid";
@@ -116,13 +131,9 @@ serve(async (req) => {
       ourStatus = "canceled";
     } else if (verifiedStatus === "NOT CAPTURED" || verifiedStatus === "DENIED BY RISK" || verifiedStatus === "HOST TIMEOUT") {
       ourStatus = "failed";
-    } else if (callbackType === "success") {
-      // Payzah redirected to success_url but no paymentStatus param
-      // This means payment was successful
-      ourStatus = "paid";
-    } else if (callbackType === "error") {
-      ourStatus = "failed";
     } else {
+      // Unknown, empty, or unverifiable status — always fail closed.
+      // If the Payzah API was unreachable, we cannot confirm payment.
       ourStatus = "failed";
     }
 
@@ -165,7 +176,8 @@ serve(async (req) => {
           }).eq("id", resolvedAdId);
           if (cUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = cUpdateErr.message || "commercial_pin_update_failed";
+            adActivationError = "commercial_pin_update_failed";
+            console.error("[payzah_callback] commercial pin update error:", cUpdateErr);
           }
         } else if (resolvedAdType === "service") {
           const { error: serviceUpdateErr } = await admin.from("app_services").update({
@@ -176,7 +188,8 @@ serve(async (req) => {
           }).eq("id", resolvedAdId);
           if (serviceUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = serviceUpdateErr.message || "service_pin_update_failed";
+            adActivationError = "service_pin_update_failed";
+            console.error("[payzah_callback] service pin update error:", serviceUpdateErr);
           }
         } else {
           const { error: appUpdateErr } = await admin.from("app_applications").update({
@@ -187,7 +200,8 @@ serve(async (req) => {
           }).eq("id", resolvedAdId);
           if (appUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = appUpdateErr.message || "application_pin_update_failed";
+            adActivationError = "application_pin_update_failed";
+            console.error("[payzah_callback] application pin update error:", appUpdateErr);
           }
         }
       } else {
@@ -217,8 +231,8 @@ serve(async (req) => {
           }).eq("id", resolvedAdId);
           if (cUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = cUpdateErr.message || "commercial_update_failed";
-            console.log("[payzah_callback] ERROR updating app_commercial_ads:", JSON.stringify(cUpdateErr));
+            adActivationError = "commercial_update_failed";
+            console.error("[payzah_callback] commercial ad update error:", cUpdateErr);
           } else {
             console.log("[payzah_callback] app_commercial_ads updated OK -> active, expires:", cExpiresAt);
           }
@@ -231,24 +245,36 @@ serve(async (req) => {
 
           if (serviceUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = serviceUpdateErr.message || "service_update_failed";
-            console.log("[payzah_callback] ERROR updating app_services:", JSON.stringify(serviceUpdateErr));
+            adActivationError = "service_update_failed";
+            console.error("[payzah_callback] service ad update error:", serviceUpdateErr);
           } else {
             console.log("[payzah_callback] app_services updated OK -> active");
           }
         } else {
+          // For renewals: extend from current expires_at if still in the future.
+          // For new ads: extends from now (expires_at is null or in the past).
+          const { data: currApp } = await admin
+            .from("app_applications")
+            .select("expires_at, status")
+            .eq("id", resolvedAdId)
+            .maybeSingle();
+
+          const currExpMs = currApp?.expires_at ? new Date(currApp.expires_at).getTime() : 0;
+          const baseMs = currExpMs > Date.now() ? currExpMs : Date.now();
+          const appExpiresAt = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
+
           const { error: appUpdateErr } = await admin.from("app_applications").update({
             payment_status: "paid",
             status: "active",
-            expires_at: expiresAt,
+            expires_at: appExpiresAt,
           }).eq("id", resolvedAdId);
 
           if (appUpdateErr) {
             adActivationSucceeded = false;
-            adActivationError = appUpdateErr.message || "application_update_failed";
+            adActivationError = "application_update_failed";
             console.log("[payzah_callback] ERROR updating app_applications:", JSON.stringify(appUpdateErr));
           } else {
-            console.log("[payzah_callback] app_applications updated OK -> active");
+            console.log("[payzah_callback] app_applications updated OK -> active, expires:", appExpiresAt);
           }
         }
       }

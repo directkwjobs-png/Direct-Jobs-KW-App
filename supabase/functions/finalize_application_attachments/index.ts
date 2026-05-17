@@ -1,6 +1,16 @@
 // supabase/functions/finalize_application_attachments/index.ts
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vStr,
+  vEnum,
+  vNum,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,39 +64,73 @@ serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
-    const body = (await req.json()) as Body;
-    if (!body?.applicationId || !Array.isArray(body.attachments)) {
-      return json({ error: "Invalid body" }, 400);
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+
+    let applicationId: string;
+    let attachments: AttachmentRow[];
+
+    try {
+      applicationId = vUuid(body!, "applicationId")!;
+
+      const rawAtts = body!.attachments;
+      if (!Array.isArray(rawAtts)) throw new ValidationError("attachments must be an array");
+      if (rawAtts.length > 20) throw new ValidationError("attachments exceeds maximum of 20 items");
+
+      const BUCKET = "applications";
+      attachments = rawAtts.map((x: unknown, i: number) => {
+        if (typeof x !== "object" || x === null) throw new ValidationError(`attachments[${i}] must be an object`);
+        const a = x as Record<string, unknown>;
+        const storagePath = vStr(a, "storage_path", { required: true, maxLen: 500 })!;
+
+        // Enforce that every path belongs to this user — prevents cross-user file linking.
+        if (!storagePath.startsWith(user.id + "/")) {
+          throw new ValidationError(`attachments[${i}].storage_path must start with your user ID`);
+        }
+
+        return {
+          application_id: applicationId,
+          kind: vEnum(a, "kind", ["photo", "cv", "certificate", "other"] as const)!,
+          // Hard-code the bucket — never trust the client-supplied value.
+          storage_bucket: BUCKET,
+          storage_path: storagePath,
+          original_name: a.original_name != null ? vStr(a, "original_name", { maxLen: 200 }) ?? null : null,
+          mime_type: a.mime_type != null ? vStr(a, "mime_type", { maxLen: 100 }) ?? null : null,
+          size_bytes: a.size_bytes != null ? vNum(a, "size_bytes", { min: 0, max: 52_428_800, integer: true }) ?? null : null,
+        } as AttachmentRow;
+      });
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
 
     // تأكد الإعلان للـ user
     const { data: app, error: aErr } = await admin
       .from("app_applications")
       .select("id, applicant_user_id")
-      .eq("id", body.applicationId)
+      .eq("id", applicationId)
       .maybeSingle();
 
-    if (aErr) return json({ error: "Read application failed", details: aErr.message }, 500);
+    if (aErr) {
+      console.error("[finalize_attachments] read application error:", aErr);
+      return json({ error: "APPLICATION_READ_FAILED" }, 500);
+    }
     if (!app) return json({ error: "Application not found" }, 404);
     if (app.applicant_user_id !== user.id) return json({ error: "Not allowed" }, 403);
 
-    const rows = body.attachments.map((x) => ({
-      application_id: body.applicationId,
-      kind: x.kind,
-      storage_bucket: x.storage_bucket,
-      storage_path: x.storage_path,
-      original_name: x.original_name ?? null,
-      mime_type: x.mime_type ?? null,
-      size_bytes: x.size_bytes ?? null,
-    }));
+    const rows = attachments;
 
     if (!rows.length) return json({ ok: true, inserted: 0 });
 
     const { error: insErr } = await admin.from("app_application_attachments").insert(rows);
-    if (insErr) return json({ error: "Insert attachments failed", details: insErr.message }, 500);
+    if (insErr) {
+      console.error("[finalize_attachments] insert error:", insErr);
+      return json({ error: "ATTACHMENT_INSERT_FAILED" }, 500);
+    }
 
     return json({ ok: true, inserted: rows.length });
   } catch (e) {
-    return json({ error: "Unexpected error", details: String(e?.message || e) }, 500);
+    console.error("[finalize_attachments] exception:", e);
+    return json({ error: "INTERNAL_ERROR" }, 500);
   }
 });

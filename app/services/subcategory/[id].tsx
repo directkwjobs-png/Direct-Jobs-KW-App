@@ -1,16 +1,56 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Dimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image as ExpoImage } from "expo-image";
 
-import { useI18n } from "@/app/i18n/I18nProvider";
-import { useServiceAdsQuery, useServiceSubcategoriesQuery } from "@/src/lib/servicesMarketplace";
-import CommercialContactPills from "@/app/components/CommercialContactPills";
-import PinBadge from "@/app/components/PinBadge";
+import { useI18n } from "@/i18n/I18nProvider";
+import {
+  useServiceAdsQuery,
+  useServiceChildCategoriesQuery,
+  useServiceSubcategoriesQuery,
+} from "@/src/lib/servicesMarketplace";
+import CommercialContactPills from "@/src/components/CommercialContactPills";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
+const { width: SCREEN_W } = Dimensions.get("window");
+const AD_COL_GAP = 10;
+const AD_H_PAD = 14;
+const AD_CARD_W = Math.floor((SCREEN_W - AD_H_PAD * 2 - AD_COL_GAP) / 2);
+const AD_IMAGE_H = Math.floor(AD_CARD_W * 0.65);
+
+const CHILD_ICON_MAP: Record<string, string> = {
+  cleaning: "broom",
+  plumbing: "pipe",
+  electrical: "lightning-bolt-outline",
+  carpentry: "hammer-wrench",
+  painting: "format-paint",
+  moving: "truck-outline",
+  gardening: "flower-outline",
+  ac: "air-conditioner",
+  security: "shield-lock-outline",
+  cooking: "chef-hat",
+  delivery: "moped-outline",
+  tutoring: "school-outline",
+  design: "palette-outline",
+  photography: "camera-outline",
+  tailoring: "content-cut",
+  beauty: "face-woman-shimmer-outline",
+  health: "stethoscope",
+  tech: "laptop",
+  legal: "scale-balance",
+  accounting: "calculator-variant-outline",
+};
+
+function getChildIcon(slug: string | null): string {
+  if (!slug) return "tag-outline";
+  const key = slug.replace(/[\s_-]/g, "").toLowerCase();
+  return CHILD_ICON_MAP[key] || "tag-outline";
+}
+
+type ChildFilterItem = { id: string; name_ar: string; name_en: string | null; slug?: string | null; icon?: string | null };
 
 export default function ServiceSubcategoryScreen() {
   const router = useRouter();
@@ -19,10 +59,22 @@ export default function ServiceSubcategoryScreen() {
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
   const [q, setQ] = useState("");
+  const [selectedChildId, setSelectedChildId] = useState<string>("all");
 
   const { data: allSub = [] } = useServiceSubcategoriesQuery();
-  const { data = [], isLoading } = useServiceAdsQuery({ subcategoryId, q, status: "active" });
+  const { data: childCategories = [] } = useServiceChildCategoriesQuery(subcategoryId || undefined);
+  const { data = [], isLoading } = useServiceAdsQuery({
+    subcategoryId,
+    childCategoryId: selectedChildId === "all" ? undefined : selectedChildId,
+    q,
+    status: "active",
+  });
   const subcategory = useMemo(() => allSub.find((s) => s.id === subcategoryId), [allSub, subcategoryId]);
+
+  const filterItems: ChildFilterItem[] = useMemo(
+    () => [{ id: "all", name_ar: "الكل", name_en: "All", slug: null }, ...childCategories],
+    [childCategories]
+  );
 
   return (
     <View style={styles.container}>
@@ -39,6 +91,7 @@ export default function ServiceSubcategoryScreen() {
         </View>
       </SafeAreaView>
 
+      {/* Search bar */}
       <View style={[styles.searchRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
         <Feather name="search" size={16} color="#6B7280" />
         <TextInput
@@ -50,18 +103,69 @@ export default function ServiceSubcategoryScreen() {
         />
       </View>
 
+      {/* Child category icon-card filter grid */}
+      {childCategories.length > 0 && (
+        <View style={styles.filterWrap}>
+          <FlatList
+            data={filterItems}
+            keyExtractor={(item) => item.id}
+            numColumns={4}
+            scrollEnabled={false}
+            columnWrapperStyle={{ gap: 8 }}
+            contentContainerStyle={{ gap: 8 }}
+            renderItem={({ item }) => {
+              const isActive = selectedChildId === item.id;
+              const isIconUrl = !!item.icon && (item.icon.startsWith("http") || item.icon.startsWith("https"));
+              const iconName = item.id === "all"
+                ? "view-grid-outline"
+                : (item.icon && !isIconUrl
+                    ? (CHILD_ICON_MAP[item.icon.replace(/[\s_-]/g, "").toLowerCase()] || getChildIcon(item.slug ?? null))
+                    : getChildIcon(item.slug ?? null));
+              return (
+                <TouchableOpacity
+                  style={styles.filterCard}
+                  onPress={() => setSelectedChildId(item.id)}
+                  activeOpacity={0.85}
+                >
+                  <View style={[styles.filterIconBg, isActive && styles.filterIconBgActive]}>
+                    {isIconUrl ? (
+                      <ExpoImage source={{ uri: item.icon! }} style={styles.filterIconImg} contentFit="contain" />
+                    ) : (
+                      <MaterialCommunityIcons
+                        name={iconName as any}
+                        size={24}
+                        color={isActive ? ORANGE : "#6B7280"}
+                      />
+                    )}
+                  </View>
+                  <Text
+                    style={[styles.filterLabel, isActive && styles.filterLabelActive]}
+                    numberOfLines={2}
+                  >
+                    {isRTL ? item.name_ar : item.name_en || item.name_ar}
+                  </Text>
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
+      )}
+
+      {/* Ad grid */}
       {isLoading ? (
         <Text style={styles.loading}>{isRTL ? "جار التحميل..." : "Loading..."}</Text>
       ) : (
         <FlatList
           data={data}
           keyExtractor={(i) => i.id}
-          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 0 }}
+          numColumns={2}
+          columnWrapperStyle={{ gap: AD_COL_GAP }}
+          contentContainerStyle={{ paddingHorizontal: AD_H_PAD, paddingTop: 14, paddingBottom: 20, gap: AD_COL_GAP }}
           renderItem={({ item }) => {
             const cover = (item.images || []).find((x) => x.is_cover) || item.images?.[0];
             return (
               <TouchableOpacity
-                style={[styles.card, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+                style={styles.adCard}
                 activeOpacity={0.9}
                 onPress={() => router.push(`/services/ad/${item.id}` as any)}
               >
@@ -75,39 +179,41 @@ export default function ServiceSubcategoryScreen() {
                   compact
                   overlay
                 />
-                <View style={styles.thumbWrap}>
+                {/* Cover image */}
+                <View style={styles.adImageWrap}>
                   {cover?.public_url ? (
-                    <ExpoImage source={{ uri: cover.public_url }} style={styles.thumbImage} contentFit="cover" />
+                    <ExpoImage source={{ uri: cover.public_url }} style={styles.adImage} contentFit="cover" />
                   ) : (
-                    <View style={styles.thumbFallback}>
-                      <Text style={styles.thumbFallbackText}>{isRTL ? "بدون صورة" : "No image"}</Text>
+                    <View style={styles.adImageFallback}>
+                      <MaterialCommunityIcons name="image-outline" size={28} color="#fdba74" />
                     </View>
                   )}
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.cardTitle, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={1}>
+                {/* Info area */}
+                <View style={styles.adInfo}>
+                  <Text style={[styles.adTitle, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={2}>
                     {item.title}
                   </Text>
-                  <Text style={[styles.cardDesc, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={2}>
-                    {item.description || (isRTL ? "بدون وصف" : "No description")}
-                  </Text>
-                  <Text style={[styles.price, { textAlign: isRTL ? "right" : "left" }]}>
-                    {typeof item.price === "number" ? `${item.price} ${item.currency || "KWD"}` : "-"}
-                  </Text>
-
+                  {typeof item.price === "number" && (
+                    <Text style={[styles.adPrice, { textAlign: isRTL ? "right" : "left" }]}>
+                      {item.price} {item.currency || "KWD"}
+                    </Text>
+                  )}
                   <CommercialContactPills
                     whatsappCountryCode={item.whatsapp_country_code}
                     whatsappNumber={item.whatsapp_number}
                     callCountryCode={item.call_country_code}
                     callNumber={item.call_number}
-                    wide
+                    compact
                     isRTL={isRTL}
                   />
                 </View>
               </TouchableOpacity>
             );
           }}
-          ListEmptyComponent={<Text style={styles.loading}>{isRTL ? "لا توجد خدمات حالياً" : "No services available"}</Text>}
+          ListEmptyComponent={
+            <Text style={styles.loading}>{isRTL ? "لا توجد خدمات حالياً" : "No services available"}</Text>
+          }
         />
       )}
     </View>
@@ -137,44 +243,78 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   searchInput: { flex: 1, paddingVertical: 10, color: "#111827", fontWeight: "700" },
-  card: {
-    backgroundColor: "#fff",
-    position: "relative",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#fed7aa",
-    padding: 12,
-    marginBottom: 10,
-    gap: 10,
+
+  /* ── Child category filter icon cards ── */
+  filterWrap: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 2,
   },
-  thumbWrap: {
-    width: 76,
-    height: 76,
+  filterCard: {
+    flex: 1,
+    alignItems: "center",
+  },
+  filterIconBg: {
+    width: "100%",
+    aspectRatio: 1,
     borderRadius: 12,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filterIconBgActive: {
+    borderColor: ORANGE,
+    borderWidth: 2,
+    backgroundColor: "#fff7ed",
+  },
+  filterLabel: {
+    marginTop: 4,
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#6B7280",
+    textAlign: "center",
+  },
+  filterLabelActive: {
+    color: ORANGE,
+    fontWeight: "900",
+  },
+  filterIconImg: { width: 32, height: 32 },
+
+  /* ── Ad grid cards ── */
+  adCard: {
+    width: AD_CARD_W,
+    backgroundColor: "#fff",
+    borderRadius: 14,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "#fed7aa",
-    backgroundColor: "#fff7ed",
-    flexShrink: 0,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  thumbImage: {
+  adImageWrap: {
+    width: "100%",
+    height: AD_IMAGE_H,
+    backgroundColor: "#fff7ed",
+  },
+  adImage: {
     width: "100%",
     height: "100%",
   },
-  thumbFallback: {
+  adImageFallback: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 6,
   },
-  thumbFallbackText: {
-    color: "#9CA3AF",
-    fontWeight: "700",
-    fontSize: 10,
-    textAlign: "center",
+  adInfo: {
+    padding: 8,
+    gap: 4,
   },
-  cardTitle: { fontSize: 14, fontWeight: "900", color: "#111827" },
-  cardDesc: { marginTop: 4, fontSize: 12, color: "#6B7280", fontWeight: "700" },
-  price: { marginTop: 6, fontSize: 12, color: ORANGE, fontWeight: "900" },
+  adTitle: { fontSize: 12, fontWeight: "900", color: "#111827" },
+  adPrice: { fontSize: 11, color: ORANGE, fontWeight: "900" },
   loading: { textAlign: "center", marginTop: 22, color: "#6B7280", fontWeight: "800" },
 });

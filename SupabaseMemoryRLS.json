@@ -1,0 +1,874 @@
+[
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "Allow public read attachments",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attach_company_select_job_apply",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM ((app_applications a\n     JOIN app_jobs j ON ((j.id = a.job_id)))\n     JOIN app_company_members cm ON ((cm.company_id = j.company_id)))\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.mode = 'job_apply'::application_mode) AND (cm.user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attach_insert_own",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))"
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attach_select_own",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attachments_delete_own",
+    "operation": "DELETE",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attachments_insert_own",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))"
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attachments_select_own",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "attachments_update_own",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))",
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_applications a\n  WHERE ((a.id = app_application_attachments.application_id) AND (a.applicant_user_id = auth.uid()))))"
+  },
+  {
+    "table_name": "app_application_attachments",
+    "policy_name": "auth_read_attachments_tmp",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_application_views",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "app_applications_update_own",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(applicant_user_id = auth.uid())",
+    "check_condition": "(applicant_user_id = auth.uid())"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "applications_delete_owner",
+    "operation": "DELETE",
+    "roles": "{authenticated}",
+    "using_condition": "(applicant_user_id = auth.uid())",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "apps_company_read_direct_ads",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR ((mode = 'direct_ad'::application_mode) AND (sector_code IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM (app_companies c\n     JOIN app_company_members cm ON ((cm.company_id = c.id)))\n  WHERE ((cm.user_id = auth.uid()) AND (c.is_verified = true))))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "apps_company_read_job_apply",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR ((mode = 'job_apply'::application_mode) AND (EXISTS ( SELECT 1\n   FROM (app_jobs j\n     JOIN app_company_members cm ON ((cm.company_id = j.company_id)))\n  WHERE ((j.id = app_applications.job_id) AND (cm.user_id = auth.uid()))))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "apps_company_update_status",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR ((mode = 'job_apply'::application_mode) AND (EXISTS ( SELECT 1\n   FROM (app_jobs j\n     JOIN app_company_members cm ON ((cm.company_id = j.company_id)))\n  WHERE ((j.id = app_applications.job_id) AND (cm.user_id = auth.uid()))))))",
+    "check_condition": "(public.is_admin() OR ((mode = 'job_apply'::application_mode) AND (EXISTS ( SELECT 1\n   FROM (app_jobs j\n     JOIN app_company_members cm ON ((cm.company_id = j.company_id)))\n  WHERE ((j.id = app_applications.job_id) AND (cm.user_id = auth.uid()))))))"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "apps_insert_self",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(applicant_user_id = auth.uid())"
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "apps_select_own",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "((applicant_user_id = auth.uid()) OR public.is_admin())",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_applications",
+    "policy_name": "read_applications",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_audit_log",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_audit_log",
+    "policy_name": "audit_admin_only",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "public.is_admin()",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_commercial_ads",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_commercial_ads",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_commercial_categories",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_commercial_categories",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_companies",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_companies",
+    "policy_name": "companies_insert_owner",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "((owner_user_id = auth.uid()) OR public.is_admin())"
+  },
+  {
+    "table_name": "app_companies",
+    "policy_name": "companies_select_for_members",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_companies.id) AND (cm.user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_companies",
+    "policy_name": "companies_update_owner",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "((owner_user_id = auth.uid()) OR public.is_admin())",
+    "check_condition": "((owner_user_id = auth.uid()) OR public.is_admin())"
+  },
+  {
+    "table_name": "app_company_members",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_counters",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_counters",
+    "policy_name": "counters_read_all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_countries",
+    "policy_name": "Countries are publicly readable",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_group_professions",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_group_professions",
+    "policy_name": "catalog_group_prof_select_all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_group_professions",
+    "policy_name": "public read group professions links",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_group_professions",
+    "policy_name": "read_group_professions",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_jobs",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_jobs",
+    "policy_name": "jobs_delete_company_members",
+    "operation": "DELETE",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_jobs.company_id) AND (cm.user_id = auth.uid()) AND (cm.role = ANY (ARRAY['owner'::company_member_role, 'admin'::company_member_role]))))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_jobs",
+    "policy_name": "jobs_insert_company_members",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_jobs.company_id) AND (cm.user_id = auth.uid())))))"
+  },
+  {
+    "table_name": "app_jobs",
+    "policy_name": "jobs_select_published",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "((status = 'published'::job_status) OR public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_jobs.company_id) AND (cm.user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_jobs",
+    "policy_name": "jobs_update_company_members",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_jobs.company_id) AND (cm.user_id = auth.uid())))))",
+    "check_condition": "(public.is_admin() OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_jobs.company_id) AND (cm.user_id = auth.uid())))))"
+  },
+  {
+    "table_name": "app_legal_documents",
+    "policy_name": "admins can delete legal docs",
+    "operation": "DELETE",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_legal_documents",
+    "policy_name": "admins can insert legal docs",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true))))"
+  },
+  {
+    "table_name": "app_legal_documents",
+    "policy_name": "admins can update legal docs",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true))))",
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true))))"
+  },
+  {
+    "table_name": "app_legal_documents",
+    "policy_name": "public read active, admins read all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "((is_active = true) OR (EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true)))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_payments",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_payments",
+    "policy_name": "payments_insert_own",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(user_id = auth.uid())"
+  },
+  {
+    "table_name": "app_payments",
+    "policy_name": "payments_select_own",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "((user_id = auth.uid()) OR public.is_admin())",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_plans",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_plans",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "Allow all deletes on app_professions",
+    "operation": "DELETE",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "Allow all updates on app_professions",
+    "operation": "UPDATE",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "catalog_prof_select_all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "public read active professions",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(is_active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_professions",
+    "policy_name": "read_professions",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_profiles",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_profiles",
+    "policy_name": "profiles_insert_own",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(id = auth.uid())"
+  },
+  {
+    "table_name": "app_profiles",
+    "policy_name": "profiles_select_own",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(id = auth.uid())",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_profiles",
+    "policy_name": "profiles_update_own",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "(id = auth.uid())",
+    "check_condition": "(id = auth.uid())"
+  },
+  {
+    "table_name": "app_search_history",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_search_history",
+    "policy_name": "search_history_delete_own",
+    "operation": "DELETE",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_search_history",
+    "policy_name": "search_history_insert_own",
+    "operation": "INSERT",
+    "roles": "{public}",
+    "using_condition": null,
+    "check_condition": "(auth.uid() = user_id)"
+  },
+  {
+    "table_name": "app_search_history",
+    "policy_name": "search_history_select_own",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "catalog_groups_select_all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "public read active sector groups",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(is_active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sector_groups",
+    "policy_name": "read_sector_groups",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Allow all on app_sectors",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Allow delete on app_sectors",
+    "operation": "DELETE",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Allow update on app_sectors",
+    "operation": "UPDATE",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Public read active sectors",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "(is_active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "Public read sectors",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(is_active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "catalog_select_all",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "public read active sectors",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(is_active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_sectors",
+    "policy_name": "read_sectors",
+    "operation": "SELECT",
+    "roles": "{anon,authenticated}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_service_categories",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_service_categories",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_service_child_categories",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_service_child_categories",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_service_subcategories",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_service_subcategories",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_services",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_services",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_settings",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "app_settings",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_terms_acceptances",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_terms_acceptances",
+    "policy_name": "select own terms acceptance",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_terms_acceptances",
+    "policy_name": "update own terms acceptance",
+    "operation": "UPDATE",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": "(auth.uid() = user_id)"
+  },
+  {
+    "table_name": "app_terms_acceptances",
+    "policy_name": "upsert own terms acceptance",
+    "operation": "INSERT",
+    "roles": "{public}",
+    "using_condition": null,
+    "check_condition": "(auth.uid() = user_id)"
+  },
+  {
+    "table_name": "app_user_settings",
+    "policy_name": "admin_all",
+    "operation": "ALL",
+    "roles": "{authenticated}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": "is_admin(auth.uid())"
+  },
+  {
+    "table_name": "app_user_settings",
+    "policy_name": "insert_own_settings",
+    "operation": "INSERT",
+    "roles": "{public}",
+    "using_condition": null,
+    "check_condition": "(auth.uid() = user_id)"
+  },
+  {
+    "table_name": "app_user_settings",
+    "policy_name": "select_own_settings",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_user_settings",
+    "policy_name": "update_own_settings",
+    "operation": "UPDATE",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": "(auth.uid() = user_id)"
+  },
+  {
+    "table_name": "banners",
+    "policy_name": "Allow public read access to banners",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(active = true)",
+    "check_condition": null
+  },
+  {
+    "table_name": "banners",
+    "policy_name": "Enable management for all users",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": "true"
+  },
+  {
+    "table_name": "banners",
+    "policy_name": "Enable read access for all users",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "true",
+    "check_condition": null
+  },
+  {
+    "table_name": "employer_profiles",
+    "policy_name": "employer_self_access",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = id)",
+    "check_condition": "(auth.uid() = id)"
+  }
+]

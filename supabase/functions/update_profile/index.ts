@@ -63,16 +63,28 @@ serve(async (req) => {
   // ✅ تحقق JWT + احصل على المستخدم
   const { data: userData, error: userErr } = await admin.auth.getUser(token);
   if (userErr || !userData?.user) {
-    return json(401, { ok: false, error: "Invalid token", details: userErr?.message });
+    return json(401, { ok: false, error: "Invalid token" });
   }
 
   const user = userData.user;
   const uid = user.id;
 
-  // ✅ body
+  // ✅ body — reject oversized payloads (32 KB limit)
+  const MAX_BODY = 32_768;
+  const cl = Number(req.headers.get("content-length") ?? "0");
+  if (cl > MAX_BODY) return json(413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+
+  let bodyText: string;
+  try {
+    bodyText = await req.text();
+  } catch {
+    return json(400, { ok: false, error: "Invalid body" });
+  }
+  if (bodyText.length > MAX_BODY) return json(413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+
   let body: any = {};
   try {
-    body = await req.json();
+    body = bodyText ? JSON.parse(bodyText) : {};
   } catch {
     return json(400, { ok: false, error: "Invalid JSON body" });
   }
@@ -133,8 +145,9 @@ serve(async (req) => {
   const company = body?.company;
   let companyResult: any = null;
 
-  // فقط إذا المستخدم Company أو أرسل company object
-  const wantsCompanyUpdate = !!company && typeof company === "object";
+  // Only allow company updates for users whose profile role is "company".
+  // A job_seeker sending a company block is silently ignored.
+  const wantsCompanyUpdate = !!company && typeof company === "object" && finalRole === "company";
 
   // =============== 3) WRITE (transaction-like best effort) ===============
   // 3.1 upsert profile
@@ -145,7 +158,8 @@ serve(async (req) => {
     .maybeSingle();
 
   if (pErr) {
-    return json(500, { ok: false, error: "Failed updating profile", details: pErr.message });
+    console.error("[update_profile] profile upsert error:", pErr);
+    return json(500, { ok: false, error: "PROFILE_UPDATE_FAILED" });
   }
 
   // 3.2 update/insert company (best-effort)

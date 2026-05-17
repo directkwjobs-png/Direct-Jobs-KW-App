@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { supabase } from './src/lib/supabase';
-import { useI18n, useT } from './i18n/I18nProvider';
+import { supabase } from '@/src/lib/supabase';
+import { useI18n, useT } from '@/i18n/I18nProvider';
 
 const BG = '#0A121D';
 const CARD = '#101827';
@@ -135,3 +135,4 @@ const styles = StyleSheet.create({
   btn: { marginTop: 12, backgroundColor: ORANGE, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   btnText: { color: '#fff', fontWeight: '900' },
 });
+

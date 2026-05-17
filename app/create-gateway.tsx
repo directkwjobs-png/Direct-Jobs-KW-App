@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const { width } = Dimensions.get("window");
 
@@ -187,3 +187,4 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 });
+

@@ -32,10 +32,33 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files — never commit real values
 .env
+.env.local
+.env.development
+.env.development.local
+.env.staging
+.env.staging.local
+.env.production
+.env.production.local
+.env.test
+.env.test.local
 .env*.local
+
+# Supabase local secrets (supabase/functions/.env used by `supabase start`)
+supabase/.env
+supabase/.env.local
+
+# Cloudflare Workers local dev secrets (.dev.vars is the wrangler equivalent of .env)
+gateway-worker/.dev.vars
 
 # typescript
 *.tsbuildinfo
 .vercel
+
+# Local secrets (never commit)
+pc-api-key.json
+
+# IDE / tooling local
+.cursor/
+.idea/

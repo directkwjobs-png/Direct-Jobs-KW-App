@@ -2,21 +2,24 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, Dimensions, ScrollView } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
 
-
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   useCommercialAdQuery,
   useDeleteCommercialAdMutation,
   useRenewCommercialAdMutation,
 } from "@/src/lib/commercialAds";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
+import {
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import CommercialContactPills from "@/app/components/CommercialContactPills";
-import PinBadge from "@/app/components/PinBadge";
+import CommercialContactPills from "@/src/components/CommercialContactPills";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 const { width: SCREEN_W } = Dimensions.get("window");
@@ -63,7 +66,16 @@ export default function MyCommercialAdDetailsScreen() {
               await del.mutateAsync(String(id));
               router.replace("/commercial/my-ads" as any);
             } catch (e: any) {
-              Alert.alert("Error", String(e?.message || e));
+              const errInfo = normalizeThrownError(e);
+              Alert.alert(
+                t("common.alert.errorTitle") || "Error",
+                resolveUserErrorMessage(
+                  t,
+                  errInfo,
+                  "common.errors.generic",
+                  String(e?.message || e)
+                )
+              );
             }
           },
         },
@@ -77,7 +89,16 @@ export default function MyCommercialAdDetailsScreen() {
       await renew.mutateAsync({ id: String(id), weeks });
       router.push({ pathname: "/commercial/payment" as any, params: { adId: String(id) } } as any);
     } catch (e: any) {
-      Alert.alert("Error", String(e?.message || e));
+      const errInfo = normalizeThrownError(e);
+      Alert.alert(
+        t("common.alert.errorTitle") || "Error",
+        resolveUserErrorMessage(
+          t,
+          errInfo,
+          "common.errors.generic",
+          String(e?.message || e)
+        )
+      );
     }
   };
   const isPinActive =
@@ -105,18 +126,16 @@ export default function MyCommercialAdDetailsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
-            <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
-              {ct("commercialAds.manage.detail")}
-            </Text>
-          </View>
-        </SafeAreaView>
-      </View>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
+        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
+            {ct("commercialAds.manage.detail")}
+          </Text>
+        </View>
+      </SafeAreaView>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {isLoading || !data ? (
@@ -211,9 +230,7 @@ export default function MyCommercialAdDetailsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f5f5f5" },
   scrollContent: {},
-  header: { backgroundColor: ORANGE },
-  headerRow: { padding: 16, alignItems: "center", gap: 10 },
-
+  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
   backBtn: {
     width: 36,
     height: 36,

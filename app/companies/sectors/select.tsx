@@ -16,13 +16,13 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
+import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "../../components/SmartFilterHeaderButton";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "../../components/UnifiedCard";
-import { readCompanySectorsCache } from "../../src/lib/catalogPrefetch";
-import { supabase } from "../../src/lib/supabase";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
+import { readCompanySectorsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 import { Feather } from "@expo/vector-icons";
 import { Image as ExpoImage } from "expo-image";
 
@@ -68,6 +68,12 @@ type SectorRow = {
   image_url?: string | null;
   image_bucket?: string | null;
   image_path?: string | null;
+  image_url_ar?: string | null;
+  image_bucket_ar?: string | null;
+  image_path_ar?: string | null;
+  image_url_en?: string | null;
+  image_bucket_en?: string | null;
+  image_path_en?: string | null;
 };
 
 /* ========================= single-press hook ========================= */
@@ -96,12 +102,14 @@ function useSinglePress(delay = 420) {
  * - لو bucket/path -> يستخدم supabase getPublicUrl مع transform (thumbnail)
  * - fallback لو transform ما اشتغل
  */
-function buildSectorImageUrl(row: SectorRow): string {
-  const direct = (typeof row.image_url === "string" ? row.image_url : "")?.trim();
+function buildSectorImageUrl(row: SectorRow, isRTL: boolean = false): string {
+  const urlField = isRTL ? row.image_url_ar : row.image_url_en;
+  const bucketField = isRTL ? row.image_bucket_ar : row.image_bucket_en;
+  const pathField = isRTL ? row.image_path_ar : row.image_path_en;
+
+  const direct = (typeof urlField === "string" ? urlField : typeof row.image_url === "string" ? row.image_url : "")?.trim();
 
   if (direct && direct.startsWith("http")) {
-    // محاولة تحويل روابط object/public إلى render/image/public للحصول على thumbnail
-    // (يشتغل عادة عندما يكون التحويل متاح)
     if (direct.includes("/storage/v1/object/public/")) {
       const base = direct.replace(
         "/storage/v1/object/public/",
@@ -113,18 +121,16 @@ function buildSectorImageUrl(row: SectorRow): string {
     return direct;
   }
 
-  const bucket = (typeof row.image_bucket === "string" ? row.image_bucket : "")?.trim();
-  const path = (typeof row.image_path === "string" ? row.image_path : "")?.trim();
+  const bucket = (typeof bucketField === "string" ? bucketField : typeof row.image_bucket === "string" ? row.image_bucket : "")?.trim();
+  const path = (typeof pathField === "string" ? pathField : typeof row.image_path === "string" ? row.image_path : "")?.trim();
 
   if (bucket && path) {
-    // ✅ try transform
     try {
       const pubT = supabase.storage.from(bucket).getPublicUrl(path, { transform: IMG_TRANSFORM });
       const urlT = pubT?.data?.publicUrl || "";
       if (urlT) return urlT;
     } catch {}
 
-    // ✅ fallback normal public url
     try {
       const pub = supabase.storage.from(bucket).getPublicUrl(path);
       return pub?.data?.publicUrl || "";
@@ -193,7 +199,7 @@ export default function CompaniesSelectSector() {
         name_ar: r.name_ar ?? null,
         name_en: r.name_en ?? null,
         sort_order: r.sort_order ?? 0,
-        imageUri: buildSectorImageUrl(r),
+        imageUri: buildSectorImageUrl(r, isRTL),
       }));
 
     setSectors(mapped);
@@ -211,7 +217,7 @@ export default function CompaniesSelectSector() {
 
       if (firstUris.length) ExpoImage.prefetch(firstUris).catch(() => {});
     });
-  }, []);
+  }, [isRTL]);
 
   const goBack = useCallback(() => {
     single(() => {
@@ -237,7 +243,7 @@ export default function CompaniesSelectSector() {
 
       const { data, error } = await supabase
         .from("app_sectors")
-        .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path")
+        .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
 
@@ -326,6 +332,7 @@ export default function CompaniesSelectSector() {
         cardWidth={CARD_W}
         blurhash={BLURHASH}
         cachePolicy="memory-disk"
+        imageOnly={true}
       />
     ),
     [goSector, pickDbName, isRTL]
@@ -448,3 +455,5 @@ const styles = StyleSheet.create({
 }) as any;
 
 export {};
+
+

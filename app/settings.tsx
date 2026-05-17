@@ -16,9 +16,10 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { useWalkthrough } from "@/contexts/WalkthroughContext";
 import { UserRole } from "@/constants/types";
-import { useI18n } from "./i18n/I18nProvider";
-import { supabase } from "./src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
 const ORANGE = "#f57c00";
 
@@ -56,6 +57,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { t, lang, dir, setLanguage } = useI18n();
+  const { clearWalkthroughCompletion, startWalkthrough } = useWalkthrough();
 
   const isRTL = dir === "rtl";
   const singlePress = useSinglePress();
@@ -302,6 +304,45 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* App tour replay */}
+        <View style={styles.sectionCard}>
+          <View style={[styles.sectionHeaderRow, dirRow]}>
+            <Feather name="map" size={18} color={ORANGE} />
+            <Text style={[styles.sectionTitle, dirText]}>{t("settings.walkthrough_section")}</Text>
+          </View>
+          <Text style={[styles.sectionHint, dirText]}>{t("settings.replay_walkthrough_desc")}</Text>
+          <TouchableOpacity
+            style={[styles.settingsItem, dirRow]}
+            activeOpacity={0.8}
+            onPress={() =>
+              Alert.alert(
+                t("settings.replay_walkthrough_confirm_title"),
+                t("settings.replay_walkthrough_confirm_msg"),
+                [
+                  { text: t("settings.cancel"), style: "cancel" },
+                  {
+                    text: t("settings.replay_walkthrough_confirm"),
+                    onPress: () =>
+                      void singlePress(async () => {
+                        await clearWalkthroughCompletion();
+                        router.replace("/" as any);
+                        setTimeout(() => startWalkthrough({ force: true }), 2500);
+                      }),
+                  },
+                ]
+              )
+            }
+          >
+            <Text style={[styles.settingsItemText, dirText]}>{t("settings.replay_walkthrough")}</Text>
+            <Feather
+              name="chevron-left"
+              size={18}
+              color="#6b7280"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
+          </TouchableOpacity>
+        </View>
+
         {/* Support + Change password + Logout */}
         <View style={styles.sectionCard}>
           <View style={[styles.sectionHeaderRow, dirRow]}>
@@ -511,3 +552,4 @@ const styles = StyleSheet.create({
 });
 
 export {};
+

@@ -1,6 +1,15 @@
 // PATH: supabase/functions/payzah_init/index.ts
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vStr,
+  vEnum,
+  UUID_RE,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,13 +38,23 @@ serve(async (req: Request) => {
     const authHeader = req.headers.get("authorization") || "";
     if (!authHeader.toLowerCase().startsWith("bearer ")) return json(401, { ok: false, error: "Missing bearer token" });
 
-    const { applicationId, ad_type, ad_id, language, payment_kind } = await req.json().catch(() => ({}));
-    const adType = String(ad_type || (ad_id ? "service" : "application")).toLowerCase();
-    const adId = String(ad_id || applicationId || "").trim();
-    const paymentKind = String(payment_kind || "direct_ad").toLowerCase();
-    if (!adId) return json(400, { ok: false, error: "ad_id/applicationId is required" });
-    if (!["direct_ad", "pin_upgrade"].includes(paymentKind)) {
-      return json(400, { ok: false, error: "Invalid payment_kind" });
+    const [rawBody, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+
+    let adType: string, adId: string, paymentKind: string, language: string | undefined;
+    try {
+      const rawAdId = vStr(rawBody!, "ad_id", { maxLen: 36 });
+      const rawAppId = vStr(rawBody!, "applicationId", { maxLen: 36 });
+      adId = (rawAdId || rawAppId || "").trim();
+      if (!adId) throw new ValidationError("ad_id/applicationId is required");
+      if (!UUID_RE.test(adId)) throw new ValidationError("ad_id must be a valid UUID");
+
+      adType = String(rawBody!.ad_type || (rawAdId ? "service" : "application")).toLowerCase().slice(0, 32);
+      paymentKind = vEnum(rawBody!, "payment_kind", ["direct_ad", "pin_upgrade"] as const, false) ?? "direct_ad";
+      language = vStr(rawBody!, "language", { maxLen: 8 });
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
 
     const userClient = createClient(SUPABASE_URL, env("SUPABASE_ANON_KEY"), {
@@ -174,11 +193,12 @@ serve(async (req: Request) => {
     // Production URL from Payzah docs
     const PAYZAH_URL = "https://payzah.net/production770/ws/paymentgateway/index";
 
-    // Callback URLs - Payzah redirects customer here after payment
-    const ANON_KEY = env("SUPABASE_ANON_KEY");
+    // Callback URLs - Payzah redirects customer here after payment.
+    // payzah_callback has verify_jwt=false in config.toml so no apikey is needed in the URL.
+    // Do NOT put the anon key in URLs — it ends up in Payzah server logs and browser history.
     const callbackBase = `${SUPABASE_URL}/functions/v1/payzah_callback`;
-    const successUrl = `${callbackBase}?apikey=${ANON_KEY}&app_id=${adId}&pay_id=${paymentId}&type=success&ad_type=${adType}&ad_id=${adId}`;
-    const errorUrl = `${callbackBase}?apikey=${ANON_KEY}&app_id=${adId}&pay_id=${paymentId}&type=error&ad_type=${adType}&ad_id=${adId}`;
+    const successUrl = `${callbackBase}?app_id=${adId}&pay_id=${paymentId}&type=success&ad_type=${adType}&ad_id=${adId}`;
+    const errorUrl = `${callbackBase}?app_id=${adId}&pay_id=${paymentId}&type=error&ad_type=${adType}&ad_id=${adId}`;
 
     // Language: ENG or ARA per Payzah docs
     const lang = (language || "ar").toString().toLowerCase() === "ar" ? "ARA" : "ENG";
@@ -260,7 +280,8 @@ serve(async (req: Request) => {
     try {
       payzahData = JSON.parse(payzahText);
     } catch {
-      return json(500, { ok: false, error: "Invalid response from Payzah: " + payzahText });
+      console.error("[payzah_init] non-JSON response from Payzah, status:", payzahRes?.status);
+      return json(500, { ok: false, error: "PAYMENT_GATEWAY_ERROR" });
     }
 
     // Check for Payzah error response
@@ -307,7 +328,7 @@ serve(async (req: Request) => {
       currency: currency || "KWD",
     });
   } catch (e: any) {
-    console.log("[payzah_init] error:", e);
-    return json(500, { ok: false, error: String(e?.message || e) });
+    console.error("[payzah_init] exception:", e);
+    return json(500, { ok: false, error: "INTERNAL_ERROR" });
   }
 });

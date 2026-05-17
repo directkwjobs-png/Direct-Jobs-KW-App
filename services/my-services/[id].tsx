@@ -4,16 +4,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   useDeleteServiceAdMutation,
   useRenewServiceAdMutation,
   useServiceAdQuery,
 } from "@/src/lib/servicesMarketplace";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import PinBadge from "@/app/components/PinBadge";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 

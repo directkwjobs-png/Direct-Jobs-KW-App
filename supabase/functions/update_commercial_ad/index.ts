@@ -1,5 +1,13 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vStr,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,11 +44,20 @@ serve(async (req) => {
     if (userErr || !userData?.user?.id) return json(401, { ok: false, error: "Unauthorized" });
 
     const uid = userData.user.id;
-    const body = await req.json().catch(() => ({}));
-    const adId = String(body.id || "").trim();
-    const patch = body.patch || {};
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    if (!adId) return json(400, { ok: false, error: "id required" });
+    let adId: string;
+    let patch: Record<string, unknown>;
+    try {
+      adId = vUuid(body!, "id")!;
+      patch = (body!.patch != null && typeof body!.patch === "object" && !Array.isArray(body!.patch))
+        ? body!.patch as Record<string, unknown>
+        : {};
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
 
     const admin = createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"));
 
@@ -53,17 +70,32 @@ serve(async (req) => {
     if (existing.advertiser_user_id !== uid) return json(403, { ok: false, error: "Not your ad" });
 
     const allowed: Record<string, unknown> = {};
-    if (patch.description !== undefined) allowed.description = patch.description;
-    if (patch.external_url !== undefined) allowed.external_url = patch.external_url;
-    if (patch.whatsapp_country_code !== undefined) allowed.whatsapp_country_code = patch.whatsapp_country_code;
-    if (patch.whatsapp_number !== undefined) {
-      const n = String(patch.whatsapp_number || "").replace(/\D/g, "").trim();
-      allowed.whatsapp_number = n || null;
-    }
-    if (patch.call_country_code !== undefined) allowed.call_country_code = patch.call_country_code;
-    if (patch.call_number !== undefined) {
-      const n = String(patch.call_number || "").replace(/\D/g, "").trim();
-      allowed.call_number = n || null;
+    try {
+      if (patch.description !== undefined) {
+        allowed.description = vStr(patch, "description", { maxLen: 2000 }) ?? null;
+      }
+      if (patch.external_url !== undefined) {
+        allowed.external_url = vStr(patch, "external_url", { maxLen: 500 }) ?? null;
+      }
+      if (patch.whatsapp_country_code !== undefined) {
+        allowed.whatsapp_country_code = vStr(patch, "whatsapp_country_code", { maxLen: 8 }) ?? null;
+      }
+      if (patch.whatsapp_number !== undefined) {
+        const n = String(patch.whatsapp_number || "").replace(/\D/g, "").trim();
+        if (n.length > 20) throw new ValidationError("whatsapp_number too long");
+        allowed.whatsapp_number = n || null;
+      }
+      if (patch.call_country_code !== undefined) {
+        allowed.call_country_code = vStr(patch, "call_country_code", { maxLen: 8 }) ?? null;
+      }
+      if (patch.call_number !== undefined) {
+        const n = String(patch.call_number || "").replace(/\D/g, "").trim();
+        if (n.length > 20) throw new ValidationError("call_number too long");
+        allowed.call_number = n || null;
+      }
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
     }
     allowed.updated_at = new Date().toISOString();
 
@@ -71,7 +103,10 @@ serve(async (req) => {
       .from("app_commercial_ads")
       .update(allowed)
       .eq("id", adId);
-    if (updateErr) return json(500, { ok: false, error: updateErr.message });
+    if (updateErr) {
+      console.error("[update_commercial_ad] update error:", updateErr);
+      return json(500, { ok: false, error: "UPDATE_FAILED" });
+    }
 
     return json(200, { ok: true });
   } catch (e: any) {

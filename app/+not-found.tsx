@@ -1,7 +1,7 @@
 import { Link, Stack } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useT } from "./i18n/I18nProvider";
+import { useT } from "@/i18n/I18nProvider";
 
 export default function NotFoundScreen() {
   const t = useT();
@@ -52,3 +52,4 @@ const styles = StyleSheet.create({
     color: "#1a237e",
   },
 });
+

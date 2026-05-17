@@ -15,7 +15,7 @@ import { useRouter } from "expo-router";
 import { Image as ExpoImage } from "expo-image";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useServiceCategoriesQuery } from "@/src/lib/servicesMarketplace";
 
 const ORANGE = "#f57c00";
@@ -259,4 +259,5 @@ const styles = StyleSheet.create({
   },
   secondaryText: { color: ORANGE, fontWeight: "900" },
 });
+
 

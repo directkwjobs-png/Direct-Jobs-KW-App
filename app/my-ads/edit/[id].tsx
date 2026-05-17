@@ -26,9 +26,9 @@ import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImageManipulator from "expo-image-manipulator";
 
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
+import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "../../src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 const ORANGE = "#f57c00";
 const UPDATE_MY_AD_FN = "update_my_ad";

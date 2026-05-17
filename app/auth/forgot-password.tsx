@@ -19,8 +19,8 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 
-import { useI18n } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
 const ORANGE = "#f57c00";
 const REQUEST_COOLDOWN_MS = 25_000;
@@ -87,6 +87,10 @@ export default function ForgotPasswordScreen() {
 
         if (error) {
           console.log("[forgot-password] setSession error:", error);
+          Alert.alert(
+            t("forgotPassword.alertErrorTitle") || "خطأ",
+            t("forgotPassword.recoveryLinkInvalid") || "رابط الاستعادة غير صالح أو منتهي الصلاحية. يرجى طلب رابط جديد."
+          );
           return;
         }
 
@@ -152,6 +156,18 @@ export default function ForgotPasswordScreen() {
 
       if (error) {
         console.log("[forgot-password] resetPasswordForEmail error:", error);
+        const isRateLimited =
+          (error as any)?.status === 429 ||
+          error?.message?.toLowerCase().includes("rate limit") ||
+          (error as any)?.code === "over_request_rate_limit";
+        if (isRateLimited) {
+          setLoading(false);
+          Alert.alert(
+            t("auth.rateLimit.title") || "محاولات كثيرة",
+            t("auth.rateLimit.msg") || "تجاوزت الحد الأقصى للمحاولات. الرجاء الانتظار 15 دقيقة."
+          );
+          return;
+        }
       }
 
       setInfoMsg(safeSuccessMessage);
@@ -177,10 +193,10 @@ export default function ForgotPasswordScreen() {
       return;
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       Alert.alert(
         t("forgotPassword.alertWarningTitle") || "تنبيه",
-        t("forgotPassword.alertNewTooShort") || "كلمة المرور قصيرة جدًا."
+        t("forgotPassword.alertNewTooShort") || "كلمة المرور قصيرة جدًا (يجب أن تكون 8 أحرف على الأقل)."
       );
       return;
     }
@@ -219,6 +235,16 @@ export default function ForgotPasswordScreen() {
 
         // signOut بدون await
         supabase.auth.signOut().catch(() => {});
+
+        // ✅ Audit log (fire and forget)
+        supabase.functions.invoke("audit_log", {
+          body: {
+            action: "forgot_password_reset",
+            entity: "auth",
+            entity_id: sess.session?.user?.id ?? null,
+            meta: { screen: "forgot-password" },
+          },
+        }).catch(() => {});
 
         Alert.alert(
           t("forgotPassword.alertSuccessTitle") || "تم",
@@ -543,3 +569,5 @@ const styles = StyleSheet.create({
   linkBtn: { marginTop: 12, alignItems: "center" },
   linkText: { color: ORANGE, fontWeight: "900" },
 });
+
+

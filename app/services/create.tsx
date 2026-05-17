@@ -17,18 +17,38 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import {
   useCreateServiceAdMutation,
   useServiceCategoriesQuery,
+  useServiceChildCategoriesQuery,
   useServiceSubcategoriesQuery,
 } from "@/src/lib/servicesMarketplace";
-import { supabase } from "@/app/src/lib/supabase";
-import DialCodePicker from "@/app/components/DialCodePicker";
+import { supabase } from "@/src/lib/supabase";
+import {
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
+import {
+  invalidFieldMessage,
+  missingFieldsMessage,
+  requiredFieldMessage,
+} from "@/src/lib/errors/fieldMessages";
+import DialCodePicker from "@/src/components/DialCodePicker";
 import { DEFAULT_DIAL_CODE, DialCode } from "@/src/constants/middleEastDialCodes";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 const ORANGE = "#f57c00";
+const ROOT_ICON_MAP: Record<string, string> = {
+  truck: "truck-outline",
+  home: "home-outline",
+  briefcase: "briefcase-outline",
+  stethoscope: "stethoscope",
+  scissors: "content-cut",
+  graduationcap: "school-outline",
+  calendar: "calendar-outline",
+  morehorizontal: "dots-horizontal-circle-outline",
+};
 
 const SERVICE_SUBCATEGORY_ICON_MAP: Record<string, string> = {
   electrical: "lightning-bolt-outline",
@@ -88,7 +108,8 @@ export default function CreateServiceScreen() {
   const isRTL = dir === "rtl";
 
   const [categoryId, setCategoryId] = useState("");
-  const [subcategoryId, setSubcategoryId] = useState("");
+  const [parentCategoryId, setParentCategoryId] = useState("");
+  const [childCategoryId, setChildCategoryId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -97,18 +118,28 @@ export default function CreateServiceScreen() {
   const [callDialCode, setCallDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
   const [callNumber, setCallNumber] = useState("");
   const [images, setImages] = useState<LocalImg[]>([]);
-  const [step, setStep] = useState(1); // Wizard step
+  const [step, setStep] = useState(1); // 1-root, 2-parent, 3-child, 4-form
 
   const { data: categories = [] } = useServiceCategoriesQuery();
   const { data: subs = [], isLoading: subsLoading } = useServiceSubcategoriesQuery(categoryId || undefined);
+  const { data: childCategories = [], isLoading: childLoading } = useServiceChildCategoriesQuery(
+    parentCategoryId || undefined
+  );
   const createMutation = useCreateServiceAdMutation();
 
-  // Automatically skip step 2 if the selected category has no subcategories
+  // Skip parent selection when no active parents under selected root.
   useEffect(() => {
     if (step === 2 && categoryId && !subsLoading && subs.length === 0) {
-      setStep(3);
+      setStep(4);
     }
   }, [step, categoryId, subsLoading, subs.length]);
+
+  // Skip child selection when no active children under selected parent.
+  useEffect(() => {
+    if (step === 3 && parentCategoryId && !childLoading && childCategories.length === 0) {
+      setStep(4);
+    }
+  }, [step, parentCategoryId, childLoading, childCategories.length]);
 
   useEffect(() => {
     if (!user?.id) {
@@ -122,14 +153,22 @@ export default function CreateServiceScreen() {
     return isRTL ? c.name_ar : c.name_en || c.name_ar;
   }, [categories, categoryId, isRTL]);
 
-  const needsSubcategory = subs.length > 0;
+  const needsParentCategory = subs.length > 0;
+  const needsChildCategory = childCategories.length > 0;
 
-  const subcategoryLabel = useMemo(() => {
-    if (!needsSubcategory) return isRTL ? "لا يوجد قسم فرعي لهذه الفئة" : "No subcategory for this category";
-    const s = subs.find((x) => x.id === subcategoryId);
-    if (!s) return isRTL ? "اختر قسم فرعي" : "Select Subcategory";
+  const parentCategoryLabel = useMemo(() => {
+    if (!needsParentCategory) return isRTL ? "لا يوجد تصنيف أب لهذا القطاع" : "No parent category for this vertical";
+    const s = subs.find((x) => x.id === parentCategoryId);
+    if (!s) return isRTL ? "اختر التصنيف الأب" : "Select Parent Category";
     return isRTL ? s.name_ar : s.name_en || s.name_ar;
-  }, [subs, subcategoryId, isRTL, needsSubcategory]);
+  }, [subs, parentCategoryId, isRTL, needsParentCategory]);
+
+  const childCategoryLabel = useMemo(() => {
+    if (!needsChildCategory) return isRTL ? "لا يوجد تصنيف فرعي لهذا التخصص" : "No child category for this parent";
+    const c = childCategories.find((x) => x.id === childCategoryId);
+    if (!c) return isRTL ? "اختر الخدمة التنفيذية" : "Select Child Category";
+    return isRTL ? c.name_ar : c.name_en || c.name_ar;
+  }, [childCategories, childCategoryId, isRTL, needsChildCategory]);
 
   const getServiceSubcategoryIcon = (slug?: string | null) => {
     const key = (slug || "").trim().toLowerCase();
@@ -199,30 +238,52 @@ export default function CreateServiceScreen() {
   const ct = (key: string) => (t as any)(key);
 
   const submit = () => {
-    if (!categoryId || (needsSubcategory && !subcategoryId) || !title.trim() || !description.trim() || !price.trim()) {
-      Alert.alert(ct("commercialAds.create.notice"), isRTL ? "يرجى إكمال كل الحقول المطلوبة" : "Please complete all required fields");
+    const missing: string[] = [];
+    if (!categoryId) missing.push(isRTL ? "الفئة" : "Category");
+    if (needsParentCategory && !parentCategoryId) missing.push(isRTL ? "التصنيف الأب" : "Parent Category");
+    if (needsChildCategory && !childCategoryId) missing.push(isRTL ? "الخدمة التنفيذية" : "Child Category");
+    if (!title.trim()) missing.push(isRTL ? "العنوان" : "Title");
+    if (!description.trim()) missing.push(isRTL ? "الوصف" : "Description");
+    if (!price.trim()) missing.push(isRTL ? "السعر" : "Price");
+    if (missing.length > 0) {
+      Alert.alert(ct("commercialAds.create.notice"), missingFieldsMessage(missing, isRTL));
       return;
     }
     const numPrice = Number(price);
     if (!Number.isFinite(numPrice) || numPrice <= 0) {
-      Alert.alert(ct("commercialAds.create.notice"), isRTL ? "السعر غير صالح" : "Invalid price");
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        invalidFieldMessage(isRTL ? "السعر" : "Price", isRTL)
+      );
       return;
     }
     if (!waNumber.trim()) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.waRequired"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(ct("commercialAds.create.whatsappNumber"), isRTL)
+      );
       return;
     }
     if (!callNumber.trim()) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.callRequired"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(ct("commercialAds.create.callNumber"), isRTL)
+      );
       return;
     }
     const onlyDigits = /^\d+$/;
     if (!onlyDigits.test(waNumber.trim())) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.invalidNumber"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        invalidFieldMessage(ct("commercialAds.create.whatsappNumber"), isRTL)
+      );
       return;
     }
     if (!onlyDigits.test(callNumber.trim())) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.invalidNumber"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        invalidFieldMessage(ct("commercialAds.create.callNumber"), isRTL)
+      );
       return;
     }
     if (waNumber.trim().length < waDialCode.digits - 1) {
@@ -240,7 +301,8 @@ export default function CreateServiceScreen() {
       const uploaded = await uploadImages();
       const res = await createMutation.mutateAsync({
         category_id: categoryId,
-        subcategory_id: needsSubcategory ? subcategoryId : null,
+        subcategory_id: needsParentCategory ? parentCategoryId : null,
+        child_category_id: needsChildCategory ? childCategoryId : null,
         title: title.trim(),
         description: description.trim(),
         price: numPrice,
@@ -253,7 +315,16 @@ export default function CreateServiceScreen() {
       if (!res?.serviceId) throw new Error("Missing service id");
       router.replace({ pathname: "/services/payment" as any, params: { serviceId: res.serviceId } } as any);
     } catch (e: any) {
-      Alert.alert(isRTL ? "خطأ" : "Error", String(e?.message || e));
+      const errInfo = normalizeThrownError(e);
+      Alert.alert(
+        t("common.alert.errorTitle") || (isRTL ? "خطأ" : "Error"),
+        resolveUserErrorMessage(
+          t,
+          errInfo,
+          "common.errors.generic",
+          String(e?.message || e)
+        )
+      );
     }
   };
 
@@ -265,7 +336,10 @@ export default function CreateServiceScreen() {
             style={styles.back}
             onPress={() => {
               if (step === 3) {
-                if (needsSubcategory) setStep(2);
+                setStep(2);
+              } else if (step === 4) {
+                if (needsChildCategory) setStep(3);
+                else if (needsParentCategory) setStep(2);
                 else setStep(1);
               } else if (step === 2) {
                 setStep(1);
@@ -277,9 +351,10 @@ export default function CreateServiceScreen() {
            <Text style={styles.backText}>{isRTL ? "رجوع" : "Back"}</Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
-            {step === 1 && (isRTL ? "اختر الفئة" : "Select Category")}
-            {step === 2 && (isRTL ? "اختر القسم الفرعي" : "Select Subcategory")}
-            {step === 3 && (isRTL ? "إضافة إعلان" : "Post Ad")}
+            {step === 1 && (isRTL ? "اختر القطاع" : "Select Industry Vertical")}
+            {step === 2 && (isRTL ? "اختر التخصص" : "Select Service Discipline")}
+            {step === 3 && (isRTL ? "اختر الخدمة التنفيذية" : "Select Actionable Service")}
+            {step === 4 && (isRTL ? "إضافة إعلان" : "Post Ad")}
           </Text>
         </View>
       </SafeAreaView>
@@ -289,6 +364,7 @@ export default function CreateServiceScreen() {
           <View style={styles.wizardGrid}>
             {categories.map((c) => {
               const isIconUrl = !!c.icon && (c.icon.startsWith("http") || c.icon.startsWith("https"));
+              const mappedRootIcon = ROOT_ICON_MAP[String(c.icon || "").replace(/[\s_-]/g, "").toLowerCase()];
               return (
                 <TouchableOpacity
                   key={c.id}
@@ -296,7 +372,8 @@ export default function CreateServiceScreen() {
                   activeOpacity={0.8}
                   onPress={() => {
                     setCategoryId(c.id);
-                    setSubcategoryId("");
+                    setParentCategoryId("");
+                    setChildCategoryId("");
                     setStep(2);
                   }}
                 >
@@ -309,7 +386,7 @@ export default function CreateServiceScreen() {
                       />
                     ) : (
                       <MaterialCommunityIcons 
-                        name={(c.icon && !c.icon.includes(" ") && !/[\uD800-\uDBFF\uDC00-\uDFFF]/.test(c.icon)) ? (c.icon as any) : "briefcase-outline"} 
+                        name={(mappedRootIcon || "briefcase-outline") as any}
                         size={32} 
                         color="#f57c00" 
                       />
@@ -335,7 +412,8 @@ export default function CreateServiceScreen() {
                   style={styles.wizardCard}
                   activeOpacity={0.8}
                   onPress={() => {
-                    setSubcategoryId(s.id);
+                    setParentCategoryId(s.id);
+                    setChildCategoryId("");
                     setStep(3);
                   }}
                 >
@@ -356,9 +434,38 @@ export default function CreateServiceScreen() {
         )}
 
         {step === 3 && (
+          <View style={styles.wizardGrid}>
+            {childLoading ? (
+              <ActivityIndicator color={ORANGE} style={{ margin: 20, alignSelf: "center" }} />
+            ) : (
+              childCategories.map((c) => (
+                <TouchableOpacity
+                  key={c.id}
+                  style={styles.wizardCard}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    setChildCategoryId(c.id);
+                    setStep(4);
+                  }}
+                >
+                  <View style={styles.wizardIconWrap}>
+                    <Feather name="tag" size={28} color={ORANGE} />
+                  </View>
+                  <Text style={styles.wizardCardText} numberOfLines={2}>
+                    {isRTL ? c.name_ar : c.name_en || c.name_ar}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            )}
+          </View>
+        )}
+
+        {step === 4 && (
           <>
             <Text style={[styles.standaloneHint, { textAlign: isRTL ? "right" : "left", marginTop: 0 }]}>
-              {categoryLabel} {needsSubcategory ? `> ${subcategoryLabel}` : ""}
+              {categoryLabel}
+              {needsParentCategory ? ` > ${parentCategoryLabel}` : ""}
+              {needsChildCategory ? ` > ${childCategoryLabel}` : ""}
             </Text>
 
             <Text style={[styles.label, { textAlign: isRTL ? "right" : "left", marginTop: 16 }]}>
@@ -517,3 +624,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+
+

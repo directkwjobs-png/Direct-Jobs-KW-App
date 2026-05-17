@@ -3,8 +3,14 @@ import { View, ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { WebView } from "react-native-webview";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { supabase } from "@/app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n/I18nProvider";
+import {
+  normalizeInvokeError,
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
 
 type InitRes = {
   ok: boolean;
@@ -14,28 +20,11 @@ type InitRes = {
 
 const APP_SCHEME = "directjobs://";
 
-function getInvokeErrorMessage(error: any, data: any) {
-  if (typeof data?.error === "string" && data.error.trim()) return data.error;
-
-  const raw = error?.context;
-  if (typeof raw === "string" && raw.trim()) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed?.error === "string" && parsed.error.trim()) return parsed.error;
-      if (typeof parsed?.message === "string" && parsed.message.trim()) return parsed.message;
-    } catch {
-      return raw;
-    }
-  }
-
-  if (typeof error?.message === "string" && error.message.trim()) return error.message;
-  return "Failed to initialize payment";
-}
-
 export default function ServicesPaymentScreen() {
   const router = useRouter();
   const { serviceId, paymentKind } = useLocalSearchParams<{ serviceId?: string; paymentKind?: string }>();
   const { user } = useAuth();
+  const { t } = useI18n();
   const [init, setInit] = useState<InitRes | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -53,12 +42,31 @@ export default function ServicesPaymentScreen() {
           body: { ad_type: "service", ad_id: serviceId, payment_kind: paymentKind || "direct_ad" },
         });
         console.log("[services][payment] payzah_init response", { data, error });
-        if (error) throw new Error(getInvokeErrorMessage(error, data));
+        if (error) {
+          const normalized = normalizeInvokeError(error, data);
+          throw new Error(
+            resolveUserErrorMessage(
+              t,
+              normalized,
+              "common.errors.payment_init_failed",
+              "Failed to initialize payment"
+            )
+          );
+        }
         if (!data?.ok || !data?.checkoutUrl) throw new Error(data?.error || "Failed to init payment");
         if (!cancelled) setInit(data as InitRes);
       } catch (e: any) {
         console.log("[services][payment] error", e);
-        Alert.alert("Error", String(e?.message || e));
+        const errInfo = normalizeThrownError(e);
+        Alert.alert(
+          t("common.alert.errorTitle") || "Error",
+          resolveUserErrorMessage(
+            t,
+            errInfo,
+            "common.errors.payment_init_failed",
+            String(e?.message || e)
+          )
+        );
         if (!cancelled) router.back();
       } finally {
         if (!cancelled) setLoading(false);
@@ -124,3 +132,4 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#0A121D" },
   loadingText: { color: "#9CA3AF", marginTop: 12, fontSize: 14 },
 });
+

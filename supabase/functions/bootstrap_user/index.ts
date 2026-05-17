@@ -1,6 +1,15 @@
 // supabase/functions/bootstrap_user/index.ts
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vStr,
+  vEmail,
+  vEnum,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -41,21 +50,28 @@ serve(async (req) => {
       return json(401, { ok: false, error: "NO_JWT" });
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body) return json(400, { ok: false, error: "INVALID_JSON" });
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    const role: Role = body.role === "company" ? "company" : "job_seeker";
-    const full_name = String(body.full_name || "").trim();
-    const email = String(body.email || "").trim().toLowerCase();
-    const company_name = body.company_name ? String(body.company_name).trim() : null;
-    const terms_version = String(body.terms_version || "v1").trim();
+    let role: Role, full_name: string, company_name: string | null, terms_version: string;
+    try {
+      role = (vEnum(body!, "role", ["company", "job_seeker"] as const, false) ?? "job_seeker") as Role;
+      full_name = vStr(body!, "full_name", { required: true, minLen: 2, maxLen: 100 })!;
+      // Intentionally ignore body email — we use the verified email from the JWT below.
+      company_name = body!.company_name != null
+        ? vStr(body!, "company_name", { minLen: 2, maxLen: 100 }) ?? null
+        : null;
+      terms_version = vStr(body!, "terms_version", { required: true, maxLen: 20, pattern: /^v\d+(\.\d+)*$/i }) ?? "v1";
 
-    if (!full_name) return json(400, { ok: false, error: "FULL_NAME_REQUIRED" });
-    if (!email.includes("@")) return json(400, { ok: false, error: "EMAIL_REQUIRED" });
-    if (!terms_version) return json(400, { ok: false, error: "TERMS_VERSION_REQUIRED" });
-
-    if (role === "company" && (!company_name || company_name.length < 2)) {
-      return json(400, { ok: false, error: "COMPANY_NAME_REQUIRED" });
+      if (role === "company" && !company_name) {
+        throw new ValidationError("company_name is required for company role");
+      }
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        const code = e.message.toUpperCase().replace(/\s+/g, "_");
+        return json(400, { ok: false, error: code });
+      }
+      throw e;
     }
 
     // ✅ Client للتحقق من التوكن وجلب user.id الحقيقي
@@ -69,6 +85,8 @@ serve(async (req) => {
     }
 
     const uid = userData.user.id;
+    // Use the verified email from the JWT — never trust email from the request body.
+    const email = userData.user.email ?? "";
 
     // ✅ Service client للكتابة على DB
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {
@@ -90,7 +108,10 @@ serve(async (req) => {
         { onConflict: "id" }
       );
 
-    if (pErr) return json(500, { ok: false, step: "profiles", details: pErr.message });
+    if (pErr) {
+      console.error("[bootstrap_user] profile upsert error:", pErr);
+      return json(500, { ok: false, error: "PROFILE_WRITE_FAILED" });
+    }
 
     // 2) app_companies (idempotent بدون unique: نتحقق أولًا)
     let company_id: string | null = null;
@@ -104,7 +125,8 @@ serve(async (req) => {
         .maybeSingle();
 
       if (exErr) {
-        return json(500, { ok: false, step: "companies_check", details: exErr.message });
+        console.error("[bootstrap_user] company check error:", exErr);
+        return json(500, { ok: false, error: "COMPANY_READ_FAILED" });
       }
 
       if (existing?.id) {
@@ -126,7 +148,10 @@ serve(async (req) => {
           .select("id")
           .single();
 
-        if (cErr) return json(500, { ok: false, step: "companies_insert", details: cErr.message });
+        if (cErr) {
+          console.error("[bootstrap_user] company insert error:", cErr);
+          return json(500, { ok: false, error: "COMPANY_WRITE_FAILED" });
+        }
         company_id = cRow?.id ?? null;
       }
     }
@@ -143,7 +168,10 @@ serve(async (req) => {
         { onConflict: "user_id,terms_version" }
       );
 
-    if (tErr) return json(500, { ok: false, step: "terms", details: tErr.message });
+    if (tErr) {
+      console.error("[bootstrap_user] terms upsert error:", tErr);
+      return json(500, { ok: false, error: "TERMS_WRITE_FAILED" });
+    }
 
     // 4) app_user_settings upsert
     const { error: sErr } = await admin
@@ -156,10 +184,14 @@ serve(async (req) => {
         { onConflict: "user_id" }
       );
 
-    if (sErr) return json(500, { ok: false, step: "settings", details: sErr.message });
+    if (sErr) {
+      console.error("[bootstrap_user] settings upsert error:", sErr);
+      return json(500, { ok: false, error: "SETTINGS_WRITE_FAILED" });
+    }
 
     return json(200, { ok: true, user_id: uid, company_id });
   } catch (e) {
-    return json(500, { ok: false, error: "UNEXPECTED", details: String(e?.message || e) });
+    console.error("[bootstrap_user] unexpected error:", e);
+    return json(500, { ok: false, error: "UNEXPECTED" });
   }
 });

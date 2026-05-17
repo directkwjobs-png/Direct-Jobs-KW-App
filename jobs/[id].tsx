@@ -34,8 +34,8 @@ import { Buffer } from "buffer";
 import * as ImageManipulator from "expo-image-manipulator";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n, useT } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
 /* ========================= EDGE FUNCTIONS NAMES ========================= */
 const FN_CREATE_DIRECT_AD = "create_direct_ad";

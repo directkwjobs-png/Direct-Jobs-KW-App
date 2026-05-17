@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { readJobSeekerSectorsCache } from "../app/src/lib/catalogPrefetch";
-import { supabase } from "../app/src/lib/supabase";
+import { readJobSeekerSectorsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 
 type SectorOption = {
   code: string;
@@ -236,4 +236,5 @@ export function useGlobalCatalogFilter() {
   if (!ctx) throw new Error("useGlobalCatalogFilter must be used inside GlobalCatalogFilterProvider");
   return ctx;
 }
+
 

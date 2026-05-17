@@ -3,7 +3,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { View, ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { WebView } from "react-native-webview";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { supabase } from "../src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 type InitRes = {
   ok: boolean;

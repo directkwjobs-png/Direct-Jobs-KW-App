@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as FileSystem from "expo-file-system/legacy";
@@ -19,10 +20,14 @@ import { Buffer } from "buffer";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useCommercialCategoriesQuery, useCreateCommercialAdMutation } from "@/src/lib/commercialAds";
-import { supabase } from "@/app/src/lib/supabase";
-import DialCodePicker from "@/app/components/DialCodePicker";
+import { supabase } from "@/src/lib/supabase";
+import {
+  invalidFieldMessage,
+  requiredFieldMessage,
+} from "@/src/lib/errors/fieldMessages";
+import DialCodePicker from "@/src/components/DialCodePicker";
 import { DEFAULT_DIAL_CODE, DialCode } from "@/src/constants/middleEastDialCodes";
 
 const ORANGE = "#f57c00";
@@ -136,28 +141,46 @@ export default function CreateCommercialAdScreen() {
   const submit = async () => {
     const ct = (t as any);
     if (!categoryId) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.fillRequired"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(isRTL ? "الفئة" : "Category", isRTL)
+      );
       return;
     }
     if (!image) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.invalidImage"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(isRTL ? "صورة البنر" : "Banner image", isRTL)
+      );
       return;
     }
     if (!waNumber.trim()) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.waRequired"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(ct("commercialAds.create.whatsappNumber"), isRTL)
+      );
       return;
     }
     if (!callNumber.trim()) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.callRequired"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        requiredFieldMessage(ct("commercialAds.create.callNumber"), isRTL)
+      );
       return;
     }
     const onlyDigits = /^\d+$/;
     if (!onlyDigits.test(waNumber.trim())) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.invalidNumber"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        invalidFieldMessage(ct("commercialAds.create.whatsappNumber"), isRTL)
+      );
       return;
     }
     if (!onlyDigits.test(callNumber.trim())) {
-      Alert.alert(ct("commercialAds.create.notice"), ct("commercialAds.create.invalidNumber"));
+      Alert.alert(
+        ct("commercialAds.create.notice"),
+        invalidFieldMessage(ct("commercialAds.create.callNumber"), isRTL)
+      );
       return;
     }
     // soft warning: check expected digit count
@@ -222,20 +245,22 @@ export default function CreateCommercialAdScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-        <TouchableOpacity 
-          onPress={() => {
-            if (step === 2) setStep(1);
-            else router.back();
-          }} 
-          style={styles.back}
-        >
-          <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
-          {step === 1 ? (isRTL ? "اختر الفئة" : "Select Category") : (t as any)("commercialAds.create.title")}
-        </Text>
-      </View>
+      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
+        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity 
+            onPress={() => {
+              if (step === 2) setStep(1);
+              else router.back();
+            }} 
+            style={styles.back}
+          >
+            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
+            {step === 1 ? (isRTL ? "اختر الفئة" : "Select Category") : (t as any)("commercialAds.create.title")}
+          </Text>
+        </View>
+      </SafeAreaView>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 14, paddingBottom: 40 }}>
         {step === 1 && (
@@ -534,3 +559,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 });
+
+

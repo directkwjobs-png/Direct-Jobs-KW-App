@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 export type CommercialCategory = {
   id: string;
@@ -236,3 +236,4 @@ export function useRenewCommercialAdMutation() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["commercial"] }),
   });
 }
+

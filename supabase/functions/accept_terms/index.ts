@@ -1,5 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  vStr,
+  TERMS_VERSION_RE,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 type Body = {
   terms_version?: string;
@@ -35,13 +42,24 @@ Deno.serve(async (req) => {
     const userId = userRes.user.id;
 
     // 2) parse body
-    const body = (await req.json().catch(() => ({}))) as Body;
-    const termsVersion = String(body?.terms_version || "").trim();
-    if (!termsVersion) {
-      return new Response(JSON.stringify({ error: "terms_version is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY);
+    if (parseErr) return parseErr;
+
+    let termsVersion: string;
+    try {
+      termsVersion = vStr(body!, "terms_version", {
+        required: true,
+        maxLen: 20,
+        pattern: TERMS_VERSION_RE,
+      })!;
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        return new Response(JSON.stringify({ error: e.message }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw e;
     }
 
     // 3) admin upsert (bypass RLS safely)
@@ -58,8 +76,9 @@ Deno.serve(async (req) => {
       .upsert(payload, { onConflict: "user_id,terms_version" });
 
     if (error) {
-      return new Response(JSON.stringify({ error: error.message }), {
-        status: 400,
+      console.error("[accept_terms] upsert error:", error);
+      return new Response(JSON.stringify({ error: "TERMS_WRITE_FAILED" }), {
+        status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -69,7 +88,8 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+    console.error("[accept_terms] exception:", e);
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

@@ -11,6 +11,7 @@ import {
   StatusBar,
   Platform,
   ActivityIndicator,
+  I18nManager,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -22,11 +23,11 @@ import { InteractionManager } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
-import SmartFilterHeaderButton from "../components/SmartFilterHeaderButton";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "../components/UnifiedCard";
-import { readJobSeekerSectorsCache } from "../src/lib/catalogPrefetch";
-import { supabase } from "../src/lib/supabase";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
+import { readJobSeekerSectorsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 
 /* ========================= CONFIG ========================= */
 
@@ -49,6 +50,12 @@ type DbSector = {
   image_url: string | null;
   image_bucket?: string | null;
   image_path?: string | null;
+  image_url_ar?: string | null;
+  image_bucket_ar?: string | null;
+  image_path_ar?: string | null;
+  image_url_en?: string | null;
+  image_bucket_en?: string | null;
+  image_path_en?: string | null;
 };
 
 type UiSector = {
@@ -59,7 +66,13 @@ type UiSector = {
 
   imageThumbUri: string;
   imageOriginalUri: string;
+  imageThumbUri_ar?: string;
+  imageOriginalUri_ar?: string;
+  imageThumbUri_en?: string;
+  imageOriginalUri_en?: string;
 };
+
+const isRTL_Static = I18nManager.isRTL;
 
 /* ========================= IMAGE HELPERS ========================= */
 
@@ -178,6 +191,9 @@ export default function JobSeekerSelectSector() {
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map<UiSector>((r) => {
         const urls = buildImageUrls(r.image_url ?? null, r.image_bucket ?? null, r.image_path ?? null);
+        const urlsAr = buildImageUrls(r.image_url_ar ?? null, r.image_bucket_ar ?? null, r.image_path_ar ?? null);
+        const urlsEn = buildImageUrls(r.image_url_en ?? null, r.image_bucket_en ?? null, r.image_path_en ?? null);
+        
         return {
           code: r.code,
           name_ar: r.name_ar ?? null,
@@ -185,6 +201,10 @@ export default function JobSeekerSelectSector() {
           sort_order: r.sort_order ?? 0,
           imageThumbUri: urls.thumb || "",
           imageOriginalUri: urls.original || "",
+          imageThumbUri_ar: urlsAr.thumb || "",
+          imageOriginalUri_ar: urlsAr.original || "",
+          imageThumbUri_en: urlsEn.thumb || "",
+          imageOriginalUri_en: urlsEn.original || "",
         };
       });
 
@@ -199,7 +219,7 @@ export default function JobSeekerSelectSector() {
       try {
         const { data, error } = await supabase
           .from("app_sectors")
-          .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path")
+          .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
           .eq("is_active", true)
           .order("sort_order", { ascending: true });
 
@@ -241,10 +261,19 @@ export default function JobSeekerSelectSector() {
     const task = InteractionManager.runAfterInteractions(() => {
       const firstUris: string[] = [];
       for (const s of items) {
+        // Prefetch logic: Try to get localized first, then fallback
+        const originalAr = s.imageOriginalUri_ar || s.imageOriginalUri || "";
+        const thumbAr = s.imageThumbUri_ar || s.imageThumbUri || "";
+        const originalEn = s.imageOriginalUri_en || s.imageOriginalUri || "";
+        const thumbEn = s.imageThumbUri_en || s.imageThumbUri || "";
+        
+        const currentOriginal = isRTL ? originalAr : originalEn;
+        const currentThumb = isRTL ? thumbAr : thumbEn;
+
         const pick =
           thumbsEnabled === false
-            ? (s.imageOriginalUri || "").trim()
-            : ((s.imageThumbUri || s.imageOriginalUri || "").trim());
+            ? currentOriginal.trim()
+            : ((currentThumb || currentOriginal).trim());
 
         if (pick) firstUris.push(pick);
         if (firstUris.length >= 8) break; // ✅ أقل = أسرع
@@ -336,8 +365,13 @@ export default function JobSeekerSelectSector() {
 
   const renderCard = useCallback(
     ({ item }: { item: UiSector }) => {
-      const original = (item.imageOriginalUri || "").trim();
-      const thumb = (item.imageThumbUri || "").trim();
+      const originalAr = (item.imageOriginalUri_ar || item.imageOriginalUri || "").trim();
+      const thumbAr = (item.imageThumbUri_ar || item.imageThumbUri || "").trim();
+      const originalEn = (item.imageOriginalUri_en || item.imageOriginalUri || "").trim();
+      const thumbEn = (item.imageThumbUri_en || item.imageThumbUri || "").trim();
+      
+      const original = isRTL ? originalAr : originalEn;
+      const thumb = isRTL ? thumbAr : thumbEn;
 
       // ✅ إذا thumbsEnabled=false → استخدم original مباشرة (أسرع من طلبين)
       const uri =
@@ -352,6 +386,7 @@ export default function JobSeekerSelectSector() {
           onPress={() => goSector(item.code)}
           isRTL={isRTL}
           cardWidth={CARD_W}
+          imageOnly={true}
         />
       );
     },
@@ -470,8 +505,19 @@ const styles = StyleSheet.create({
   },
 
   headerRow: { paddingHorizontal: 16, paddingTop: 6 },
-  headerTitle: { fontSize: 26, fontWeight: "900", color: "#fff" },
-  headerSubtitle: { fontSize: 18, color: "#fff", marginTop: 6, fontWeight: "700", fontFamily: "Calibri" },
+  headerTitle: { 
+    fontSize: 26, 
+    color: "#fff",
+    fontFamily: isRTL_Static ? 'Almarai-ExtraBold' : 'Inter-Black',
+    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+  },
+  headerSubtitle: { 
+    fontSize: 18, 
+    color: "#fff", 
+    marginTop: 6, 
+    fontFamily: isRTL_Static ? 'Almarai-Bold' : 'Inter-Bold',
+    fontWeight: Platform.OS === 'ios' ? undefined : '700',
+  },
 
   h3Wrap: {
     backgroundColor: "#eeeeee",
@@ -481,7 +527,13 @@ const styles = StyleSheet.create({
     borderBottomColor: "rgba(0,0,0,0.08)",
     alignItems: "flex-end",
   },
-  h3: { fontSize: 18, fontWeight: "900", color: ORANGE, textAlign: "right" },
+  h3: { 
+    fontSize: 18, 
+    color: ORANGE, 
+    textAlign: "right",
+    fontFamily: isRTL_Static ? 'Almarai-ExtraBold' : 'Inter-Black',
+    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+  },
 
   listContent: { paddingHorizontal: H_PADDING, paddingTop: 14, paddingBottom: 0 },
 
@@ -490,3 +542,5 @@ const styles = StyleSheet.create({
 }) as any;
 
 export {};
+
+

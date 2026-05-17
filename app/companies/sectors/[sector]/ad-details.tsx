@@ -24,8 +24,8 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
-import { useI18n } from "../../../i18n/I18nProvider";
-import { supabase } from "../../../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
 const { width } = Dimensions.get("window");
 const IMG_H = 260;

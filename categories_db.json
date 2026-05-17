@@ -1,0 +1,1168 @@
+{
+  "roots": [
+    {
+      "slug": "transportation-moving-delivery",
+      "name_ar": "النقل والتحميل والتوصيل",
+      "name_en": "Transportation, Moving & Delivery",
+      "icon": "Truck",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "slug": "home-maintenance-construction",
+      "name_ar": "صيانة المنزل والمقاولات",
+      "name_en": "Home Maintenance & Construction",
+      "icon": "Home",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "slug": "business-professional-services",
+      "name_ar": "خدمات الأعمال والخدمات المهنية",
+      "name_en": "Business & Professional Services",
+      "icon": "Briefcase",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "slug": "medical-health-services",
+      "name_ar": "الخدمات الطبية والصحية",
+      "name_en": "Medical & Health Services",
+      "icon": "Stethoscope",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "slug": "beauty-personal-care",
+      "name_ar": "التجميل والعناية الشخصية",
+      "name_en": "Beauty & Personal Care",
+      "icon": "Scissors",
+      "sort_order": 5,
+      "is_active": true
+    },
+    {
+      "slug": "educational-training-services",
+      "name_ar": "خدمات التعليم والتدريب",
+      "name_en": "Educational & Training Services",
+      "icon": "GraduationCap",
+      "sort_order": 6,
+      "is_active": true
+    },
+    {
+      "slug": "events-tech-services",
+      "name_ar": "الفعاليات وخدمات التقنية",
+      "name_en": "Events & Tech Services",
+      "icon": "Calendar",
+      "sort_order": 7,
+      "is_active": true
+    },
+    {
+      "slug": "other-services",
+      "name_ar": "خدمات أخرى",
+      "name_en": "Other Services",
+      "icon": "MoreHorizontal",
+      "sort_order": 8,
+      "is_active": true
+    }
+  ],
+  "parents": [
+    {
+      "root_slug": "transportation-moving-delivery",
+      "slug": "movers-and-packers",
+      "name_ar": "نقل وتغليف العفش",
+      "name_en": "Movers and Packers",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "transportation-moving-delivery",
+      "slug": "towing",
+      "name_ar": "ونش",
+      "name_en": "Towing",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "transportation-moving-delivery",
+      "slug": "transportation-and-delivery",
+      "name_ar": "نقل وتوصيل",
+      "name_en": "Transportation and Delivery",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "transportation-moving-delivery",
+      "slug": "tourism-and-travel",
+      "name_ar": "سياحة وسفر",
+      "name_en": "Tourism and Travel",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "cleaning-services",
+      "name_ar": "خدمات تنظيف",
+      "name_en": "Cleaning Services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "electrician",
+      "name_ar": "كهربائي",
+      "name_en": "Electrician",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "plumbing",
+      "name_ar": "سباكة",
+      "name_en": "Plumbing",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "water-tanks",
+      "name_ar": "خزانات مياه",
+      "name_en": "Water Tanks",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "small-appliances-repair",
+      "name_ar": "إصلاح أجهزة صغيرة",
+      "name_en": "Small Appliances Repair",
+      "sort_order": 5,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "large-kitchen-appliances-repair",
+      "name_ar": "إصلاح أجهزة المطبخ الكبيرة",
+      "name_en": "Large Kitchen Appliances Repair",
+      "sort_order": 6,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "carpentry-and-furniture-maintenance",
+      "name_ar": "نجارة وصيانة أثاث",
+      "name_en": "Carpentry and Furniture Maintenance",
+      "sort_order": 7,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "upholstery",
+      "name_ar": "تنجيد",
+      "name_en": "Upholstery",
+      "sort_order": 8,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "facade-works-sigma",
+      "name_ar": "أعمال واجهات (سيجما)",
+      "name_en": "Facade Works (Sigma)",
+      "sort_order": 9,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "home-construction",
+      "name_ar": "مقاولات بناء",
+      "name_en": "Home Construction",
+      "sort_order": 10,
+      "is_active": true
+    },
+    {
+      "root_slug": "home-maintenance-construction",
+      "slug": "kitchen-installation",
+      "name_ar": "تركيب مطابخ",
+      "name_en": "Kitchen Installation",
+      "sort_order": 11,
+      "is_active": true
+    },
+    {
+      "root_slug": "business-professional-services",
+      "slug": "legal-services",
+      "name_ar": "خدمات قانونية",
+      "name_en": "Legal Services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "business-professional-services",
+      "slug": "transactions-clearance",
+      "name_ar": "تخليص معاملات",
+      "name_en": "Transactions Clearance",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "business-professional-services",
+      "slug": "business-consulting",
+      "name_ar": "استشارات أعمال",
+      "name_en": "Business Consulting",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "business-professional-services",
+      "slug": "corporates-incorporation",
+      "name_ar": "تأسيس شركات",
+      "name_en": "Corporates Incorporation",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "root_slug": "business-professional-services",
+      "slug": "marketing-advertising",
+      "name_ar": "تسويق وإعلان",
+      "name_en": "Marketing & Advertising",
+      "sort_order": 5,
+      "is_active": true
+    },
+    {
+      "root_slug": "medical-health-services",
+      "slug": "home-care",
+      "name_ar": "رعاية منزلية",
+      "name_en": "Home Care",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "medical-health-services",
+      "slug": "physiotherapy",
+      "name_ar": "علاج طبيعي",
+      "name_en": "Physiotherapy",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "medical-health-services",
+      "slug": "medical-equipment",
+      "name_ar": "معدات طبية",
+      "name_en": "Medical Equipment",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "beauty-personal-care",
+      "slug": "ladies-beauty",
+      "name_ar": "تجميل نسائي",
+      "name_en": "Ladies Beauty",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "beauty-personal-care",
+      "slug": "barber",
+      "name_ar": "حلاق",
+      "name_en": "Barber",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "beauty-personal-care",
+      "slug": "massage-spa",
+      "name_ar": "مساج وسبا",
+      "name_en": "Massage & Spa",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "educational-training-services",
+      "slug": "tutoring",
+      "name_ar": "تدريس خصوصي",
+      "name_en": "Tutoring",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "educational-training-services",
+      "slug": "language-courses",
+      "name_ar": "دورات لغات",
+      "name_en": "Language Courses",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "educational-training-services",
+      "slug": "skills-training",
+      "name_ar": "تدريب مهارات",
+      "name_en": "Skills Training",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "events-tech-services",
+      "slug": "photography-videography",
+      "name_ar": "تصوير فوتوغرافي وفيديو",
+      "name_en": "Photography & Videography",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "events-tech-services",
+      "slug": "catering",
+      "name_ar": "تجهيزات غذائية",
+      "name_en": "Catering",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "events-tech-services",
+      "slug": "satellite-dish",
+      "name_ar": "ستالايت ودش",
+      "name_en": "Satellite & Dish",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "root_slug": "events-tech-services",
+      "slug": "motor-wash",
+      "name_ar": "غسيل سيارات",
+      "name_en": "Motor Wash",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "root_slug": "other-services",
+      "slug": "pet-services",
+      "name_ar": "خدمات الحيوانات الأليفة",
+      "name_en": "Pet Services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "root_slug": "other-services",
+      "slug": "pest-control",
+      "name_ar": "مكافحة حشرات",
+      "name_en": "Pest Control",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "root_slug": "other-services",
+      "slug": "handyman-services",
+      "name_ar": "عامل فني",
+      "name_en": "Handyman Services",
+      "sort_order": 3,
+      "is_active": true
+    }
+  ],
+  "children": [
+    {
+      "parent_slug": "movers-and-packers",
+      "slug": "local-furniture-moving",
+      "name_ar": "نقل أثاث محلي",
+      "name_en": "Local furniture moving",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "movers-and-packers",
+      "slug": "packing",
+      "name_ar": "تغليف",
+      "name_en": "Packing",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "movers-and-packers",
+      "slug": "unpacking",
+      "name_ar": "تفريغ",
+      "name_en": "Unpacking",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "movers-and-packers",
+      "slug": "dismantling",
+      "name_ar": "فك",
+      "name_en": "Dismantling",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "parent_slug": "movers-and-packers",
+      "slug": "re-assembling",
+      "name_ar": "تركيب",
+      "name_en": "Re-assembling",
+      "sort_order": 5,
+      "is_active": true
+    },
+    {
+      "parent_slug": "towing",
+      "slug": "24-7-roadside-assistance",
+      "name_ar": "مساعدة على الطريق 24/7",
+      "name_en": "24/7 roadside assistance",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "towing",
+      "slug": "winch-services",
+      "name_ar": "خدمات ونش",
+      "name_en": "Winch services",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "towing",
+      "slug": "car-recovery",
+      "name_ar": "سحب سيارات",
+      "name_en": "Car recovery",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transportation-and-delivery",
+      "slug": "delivery-of-small-goods",
+      "name_ar": "توصيل بضائع صغيرة",
+      "name_en": "Delivery of small goods",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transportation-and-delivery",
+      "slug": "documents-delivery",
+      "name_ar": "توصيل مستندات",
+      "name_en": "Documents delivery",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transportation-and-delivery",
+      "slug": "private-transport-for-employees",
+      "name_ar": "نقل خاص للموظفين",
+      "name_en": "Private transport for employees",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transportation-and-delivery",
+      "slug": "private-transport-for-students",
+      "name_ar": "نقل خاص للطلاب",
+      "name_en": "Private transport for students",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tourism-and-travel",
+      "slug": "airport-transfers",
+      "name_ar": "توصيل للمطار",
+      "name_en": "Airport transfers",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tourism-and-travel",
+      "slug": "private-tours",
+      "name_ar": "جولات خاصة",
+      "name_en": "Private tours",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tourism-and-travel",
+      "slug": "travel-agency-services",
+      "name_ar": "خدمات وكالات السفر",
+      "name_en": "Travel agency services",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "cleaning-services",
+      "slug": "building-cleaning",
+      "name_ar": "تنظيف مباني",
+      "name_en": "Building cleaning",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "cleaning-services",
+      "slug": "house-cleaning",
+      "name_ar": "تنظيف منازل",
+      "name_en": "House cleaning",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "cleaning-services",
+      "slug": "carpet-washing",
+      "name_ar": "غسيل سجاد",
+      "name_en": "Carpet washing",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "cleaning-services",
+      "slug": "sofa-washing",
+      "name_ar": "غسيل كنب",
+      "name_en": "Sofa washing",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "parent_slug": "cleaning-services",
+      "slug": "sterilization",
+      "name_ar": "تعقيم",
+      "name_en": "Sterilization",
+      "sort_order": 5,
+      "is_active": true
+    },
+    {
+      "parent_slug": "electrician",
+      "slug": "electrical-wiring",
+      "name_ar": "تمديدات كهربائية",
+      "name_en": "Electrical wiring",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "electrician",
+      "slug": "electrical-repair",
+      "name_ar": "إصلاح أعطال كهربائية",
+      "name_en": "Electrical repair",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "electrician",
+      "slug": "fixture-installation",
+      "name_ar": "تركيب إضاءة",
+      "name_en": "Fixture installation",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "plumbing",
+      "slug": "general-plumbing",
+      "name_ar": "سباكة عامة",
+      "name_en": "General plumbing",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "plumbing",
+      "slug": "leak-detection",
+      "name_ar": "كشف تسربات",
+      "name_en": "Leak detection",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "plumbing",
+      "slug": "water-pump-repair",
+      "name_ar": "إصلاح مضخات المياه",
+      "name_en": "Water pump repair",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "water-tanks",
+      "slug": "tank-cleaning",
+      "name_ar": "تنظيف خزانات",
+      "name_en": "Tank cleaning",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "water-tanks",
+      "slug": "tank-installation",
+      "name_ar": "تركيب خزانات",
+      "name_en": "Tank installation",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "water-tanks",
+      "slug": "water-supply",
+      "name_ar": "توريد مياه",
+      "name_en": "Water supply",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "small-appliances-repair",
+      "slug": "microwaves",
+      "name_ar": "ميكروويف",
+      "name_en": "Microwaves",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "small-appliances-repair",
+      "slug": "blenders",
+      "name_ar": "خلاطات",
+      "name_en": "Blenders",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "small-appliances-repair",
+      "slug": "other-small-household-electronics",
+      "name_ar": "أجهزة إلكترونية منزلية أخرى",
+      "name_en": "Other small household electronics",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "large-kitchen-appliances-repair",
+      "slug": "refrigerators",
+      "name_ar": "ثلاجات",
+      "name_en": "Refrigerators",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "large-kitchen-appliances-repair",
+      "slug": "washing-machines",
+      "name_ar": "غسالات",
+      "name_en": "Washing machines",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "large-kitchen-appliances-repair",
+      "slug": "ovens",
+      "name_ar": "أفران",
+      "name_en": "Ovens",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "carpentry-and-furniture-maintenance",
+      "slug": "woodwork",
+      "name_ar": "أعمال خشبية",
+      "name_en": "Woodwork",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "carpentry-and-furniture-maintenance",
+      "slug": "lock-opening",
+      "name_ar": "فتح أقفال",
+      "name_en": "Lock opening",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "carpentry-and-furniture-maintenance",
+      "slug": "lock-repair",
+      "name_ar": "إصلاح أقفال",
+      "name_en": "Lock repair",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "carpentry-and-furniture-maintenance",
+      "slug": "furniture-restoration",
+      "name_ar": "تجديد أثاث",
+      "name_en": "Furniture restoration",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "parent_slug": "upholstery",
+      "slug": "re-covering-sofas",
+      "name_ar": "تنجيد كنب",
+      "name_en": "Re-covering sofas",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "upholstery",
+      "slug": "re-covering-chairs",
+      "name_ar": "تنجيد كراسي",
+      "name_en": "Re-covering chairs",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "upholstery",
+      "slug": "custom-upholstery-work",
+      "name_ar": "أعمال تنجيد مخصصة",
+      "name_en": "Custom upholstery work",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "facade-works-sigma",
+      "slug": "exterior-painting",
+      "name_ar": "أصباغ خارجية",
+      "name_en": "Exterior painting",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "facade-works-sigma",
+      "slug": "stone-works",
+      "name_ar": "أعمال حجر",
+      "name_en": "Stone works",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "facade-works-sigma",
+      "slug": "renovation",
+      "name_ar": "ترميم",
+      "name_en": "Renovation",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-construction",
+      "slug": "general-contracting",
+      "name_ar": "مقاولات عامة",
+      "name_en": "General contracting",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-construction",
+      "slug": "engineering",
+      "name_ar": "هندسة",
+      "name_en": "Engineering",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-construction",
+      "slug": "handover-construction-services",
+      "name_ar": "تسليم مفتاح",
+      "name_en": "Handover construction services",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "kitchen-installation",
+      "slug": "specialized-cabinet-installation",
+      "name_ar": "تركيب خزائن متخصصة",
+      "name_en": "Specialized cabinet installation",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "kitchen-installation",
+      "slug": "countertop-installation",
+      "name_ar": "تركيب أسطح مطابخ",
+      "name_en": "Countertop installation",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "legal-services",
+      "slug": "legal-consultations",
+      "name_ar": "استشارات قانونية",
+      "name_en": "Legal consultations",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "legal-services",
+      "slug": "lawyer-services",
+      "name_ar": "خدمات محاماة",
+      "name_en": "Lawyer services",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transactions-clearance",
+      "slug": "mandoub-services",
+      "name_ar": "خدمات مندوب",
+      "name_en": "Mandoub services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transactions-clearance",
+      "slug": "government-paperwork",
+      "name_ar": "معاملات حكومية",
+      "name_en": "Government paperwork",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "transactions-clearance",
+      "slug": "visa-processing",
+      "name_ar": "تخليص فيز",
+      "name_en": "Visa processing",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "business-consulting",
+      "slug": "strategic-advice",
+      "name_ar": "نصائح استراتيجية",
+      "name_en": "Strategic advice",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "business-consulting",
+      "slug": "financial-planning",
+      "name_ar": "تخطيط مالي",
+      "name_en": "Financial planning",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "business-consulting",
+      "slug": "business-analysis",
+      "name_ar": "تحليل أعمال",
+      "name_en": "Business analysis",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "corporates-incorporation",
+      "slug": "company-formation",
+      "name_ar": "تأسيس شركات",
+      "name_en": "Company formation",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "corporates-incorporation",
+      "slug": "licensing-assistance",
+      "name_ar": "المساعدة في التراخيص",
+      "name_en": "Licensing assistance",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "marketing-advertising",
+      "slug": "digital-marketing",
+      "name_ar": "تسويق رقمي",
+      "name_en": "Digital marketing",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "marketing-advertising",
+      "slug": "social-media-management",
+      "name_ar": "إدارة وسائل التواصل الاجتماعي",
+      "name_en": "Social media management",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "marketing-advertising",
+      "slug": "branding",
+      "name_ar": "بناء العلامة التجارية",
+      "name_en": "Branding",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-care",
+      "slug": "home-nursing",
+      "name_ar": "تمريض منزلي",
+      "name_en": "Home nursing",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-care",
+      "slug": "elderly-care",
+      "name_ar": "رعاية كبار السن",
+      "name_en": "Elderly care",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "home-care",
+      "slug": "medical-assistance-for-newborns",
+      "name_ar": "مساعدة طبية لحديثي الولادة",
+      "name_en": "Medical assistance for newborns",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "physiotherapy",
+      "slug": "mobile-physical-therapy-sessions",
+      "name_ar": "جلسات علاج طبيعي متنقلة",
+      "name_en": "Mobile physical therapy sessions",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "medical-equipment",
+      "slug": "maintenance-of-medical-devices",
+      "name_ar": "صيانة الأجهزة الطبية",
+      "name_en": "Maintenance of medical devices",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "medical-equipment",
+      "slug": "rental-of-medical-devices",
+      "name_ar": "تأجير أجهزة طبية",
+      "name_en": "Rental of medical devices",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "ladies-beauty",
+      "slug": "mobile-salon-services",
+      "name_ar": "خدمات صالون متنقلة",
+      "name_en": "Mobile salon services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "ladies-beauty",
+      "slug": "makeup",
+      "name_ar": "مكياج",
+      "name_en": "Makeup",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "ladies-beauty",
+      "slug": "hair-styling",
+      "name_ar": "تصفيف شعر",
+      "name_en": "Hair styling",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "ladies-beauty",
+      "slug": "henna",
+      "name_ar": "حناء",
+      "name_en": "Henna",
+      "sort_order": 4,
+      "is_active": true
+    },
+    {
+      "parent_slug": "barber",
+      "slug": "professional-men-s-grooming",
+      "name_ar": "عناية للرجال",
+      "name_en": "Professional men's grooming",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "barber",
+      "slug": "home-visit-haircuts",
+      "name_ar": "حلاقة منزلية",
+      "name_en": "Home-visit haircuts",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "massage-spa",
+      "slug": "personal-relaxation",
+      "name_ar": "استرخاء شخصي",
+      "name_en": "Personal relaxation",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "massage-spa",
+      "slug": "therapy-services",
+      "name_ar": "خدمات علاجية",
+      "name_en": "Therapy services",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tutoring",
+      "slug": "private-lessons-for-elementary",
+      "name_ar": "دروس خصوصية للابتدائي",
+      "name_en": "Private lessons for elementary",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tutoring",
+      "slug": "private-lessons-for-high-school",
+      "name_ar": "دروس خصوصية للثانوي",
+      "name_en": "Private lessons for high school",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "tutoring",
+      "slug": "university-subjects-tutoring",
+      "name_ar": "تدريس مواد جامعية",
+      "name_en": "University subjects tutoring",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "language-courses",
+      "slug": "specialized-training-for-english",
+      "name_ar": "تدريب متخصص للغة الإنجليزية",
+      "name_en": "Specialized training for English",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "language-courses",
+      "slug": "other-language-courses",
+      "name_ar": "دورات لغات أخرى",
+      "name_en": "Other language courses",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "skills-training",
+      "slug": "photography-training",
+      "name_ar": "تدريب تصوير",
+      "name_en": "Photography training",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "skills-training",
+      "slug": "graphic-design-training",
+      "name_ar": "تدريب تصميم جرافيك",
+      "name_en": "Graphic design training",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "skills-training",
+      "slug": "computer-programming-training",
+      "name_ar": "تدريب برمجة حاسوب",
+      "name_en": "Computer programming training",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "photography-videography",
+      "slug": "professional-event-coverage",
+      "name_ar": "تغطية احترافية للفعاليات",
+      "name_en": "Professional event coverage",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "photography-videography",
+      "slug": "commercial-media",
+      "name_ar": "وسائط إعلامية تجارية",
+      "name_en": "Commercial media",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "catering",
+      "slug": "food-and-beverage-services",
+      "name_ar": "خدمات طعام ومشروبات",
+      "name_en": "Food and beverage services",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "catering",
+      "slug": "event-and-party-catering",
+      "name_ar": "تموين الفعاليات والحفلات",
+      "name_en": "Event and party catering",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "satellite-dish",
+      "slug": "installation-of-satellite-receivers",
+      "name_ar": "تركيب أجهزة ستالايت",
+      "name_en": "Installation of satellite receivers",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "satellite-dish",
+      "slug": "maintenance-of-satellite-receivers",
+      "name_ar": "صيانة أجهزة ستالايت",
+      "name_en": "Maintenance of satellite receivers",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "satellite-dish",
+      "slug": "wi-fi-networks-setup",
+      "name_ar": "إعداد شبكات واي فاي",
+      "name_en": "Wi-Fi networks setup",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "motor-wash",
+      "slug": "mobile-car-washing",
+      "name_ar": "غسيل سيارات متنقل",
+      "name_en": "Mobile car washing",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "motor-wash",
+      "slug": "detailing-at-your-location",
+      "name_ar": "تلميع سيارات في موقعك",
+      "name_en": "Detailing at your location",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "pet-services",
+      "slug": "pet-grooming",
+      "name_ar": "تنظيف وعناية بالحيوانات",
+      "name_en": "Pet grooming",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "pet-services",
+      "slug": "pet-training",
+      "name_ar": "تدريب الحيوانات",
+      "name_en": "Pet training",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "pet-services",
+      "slug": "vet-visits",
+      "name_ar": "زيارات بيطرية",
+      "name_en": "Vet visits",
+      "sort_order": 3,
+      "is_active": true
+    },
+    {
+      "parent_slug": "pest-control",
+      "slug": "specialized-bug-extermination",
+      "name_ar": "إبادة حشرات متخصصة",
+      "name_en": "Specialized bug extermination",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "pest-control",
+      "slug": "rodent-extermination",
+      "name_ar": "مكافحة قوارض",
+      "name_en": "Rodent extermination",
+      "sort_order": 2,
+      "is_active": true
+    },
+    {
+      "parent_slug": "handyman-services",
+      "slug": "general-odd-jobs",
+      "name_ar": "أعمال يدوية عامة",
+      "name_en": "General odd jobs",
+      "sort_order": 1,
+      "is_active": true
+    },
+    {
+      "parent_slug": "handyman-services",
+      "slug": "miscellaneous-repairs",
+      "name_ar": "إصلاحات متفرقة",
+      "name_en": "Miscellaneous repairs",
+      "sort_order": 2,
+      "is_active": true
+    }
+  ]
+}

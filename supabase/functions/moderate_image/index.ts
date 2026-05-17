@@ -1,5 +1,8 @@
 // supabase/functions/moderate_image/index.ts
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { safeJson, IMAGE_MAX_BODY } from "../_shared/validate.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -78,19 +81,61 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, flagged: false, reason: "method_not_allowed" });
 
   try {
+    // ── Auth: require a valid user JWT ──────────────────────────────────────
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    const authHeader = req.headers.get("Authorization") || "";
+    if (!authHeader.toLowerCase().startsWith("bearer ")) {
+      return json({ ok: false, flagged: false, reason: "unauthorized" });
+    }
+
+    const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData?.user?.id) {
+      return json({ ok: false, flagged: false, reason: "unauthorized" });
+    }
+    const userId = userData.user.id;
+
+    // ── Rate limit: 20 moderations per 15 min per user ──────────────────────
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const rl = await checkRateLimit(admin, `moderate_image:${userId}`, 20, 900);
+    if (!rl.allowed) {
+      return json({ ok: false, flagged: false, reason: "rate_limited" });
+    }
+
     const key = Deno.env.get("OPENAI_API_KEY");
     if (!key) return json({ ok: false, flagged: false, reason: "missing_openai_key" });
 
-    const body = await req.json().catch(() => ({}));
+    const [body, parseErr] = await safeJson(req, IMAGE_MAX_BODY);
+    if (parseErr) return json({ ok: false, flagged: false, reason: "payload_too_large" });
+
     const image = body?.image;
 
     if (!image || typeof image !== "string") {
       return json({ ok: false, flagged: false, reason: "missing_image_string" });
     }
 
-    // ✅ حماية من dataURL كبير جداً (اختياري)
-    if (image.startsWith("data:") && image.length > 1_500_000) {
+    if (image.length > IMAGE_MAX_BODY) {
       return json({ ok: false, flagged: false, reason: "image_too_large" });
+    }
+
+    // Only allow data: URLs or HTTPS URLs from your own Supabase storage.
+    // This prevents SSRF via arbitrary third-party URLs.
+    const isDataUrl = image.startsWith("data:");
+    const isOwnStorageUrl = (() => {
+      if (!image.startsWith("https://")) return false;
+      try {
+        const u = new URL(image);
+        // Allow only *.supabase.co (project storage CDN)
+        return u.hostname.endsWith(".supabase.co") || u.hostname === "supabase.co";
+      } catch { return false; }
+    })();
+    if (!isDataUrl && !isOwnStorageUrl) {
+      return json({ ok: false, flagged: false, reason: "invalid_image_host" });
     }
 
     console.log("[moderate_image] start", {

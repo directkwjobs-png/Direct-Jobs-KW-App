@@ -18,11 +18,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useT, useI18n } from "./i18n/I18nProvider";
-import { supabase } from "./src/lib/supabase";
-import { useBannersQuery } from "./src/lib/banners";
-import ImageBannerCarousel from "./components/ImageBannerCarousel";
-import WalkthroughStep from "./components/WalkthroughStep";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
+import { useBannersQuery } from "@/src/lib/banners";
+import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
+import WalkthroughStep from "@/src/components/WalkthroughStep";
 import { useWalkthrough } from "@/contexts/WalkthroughContext";
 
 const ORANGE = "#f57c00";
@@ -56,6 +56,7 @@ export default function HomeScreen() {
   const t = useT();
   const { dir, lang, setLanguage } = useI18n();
   const isRTL = dir === "rtl";
+  const isArabic = lang === "ar";
   const { startWalkthrough, setRootScrollRef } = useWalkthrough();
   const listRef = useRef<FlatList>(null);
 
@@ -93,13 +94,13 @@ export default function HomeScreen() {
 
         if (done !== "1") {
           if (!cancelled) {
-            requestAnimationFrame(() => {
+            setTimeout(() => {
               try {
                 router.replace(ONBOARDING_ROUTE as any);
               } catch {
                 router.replace(ONBOARDING_ROUTE as any);
               }
-            });
+            }, 300);
           }
           return;
         }
@@ -161,6 +162,31 @@ export default function HomeScreen() {
         : ({ borderTopLeftRadius: 14, borderBottomLeftRadius: 14 } as const),
     };
   }, [isRTL]);
+
+  const fontStyles = useMemo(
+    () => ({
+      // Main button titles (both white cards and gradient cards)
+      buttonTitle: {
+        fontFamily: isArabic ? "Almarai-ExtraBold" : "Inter-Black",
+      },
+      // Button subtexts
+      buttonSubtext: {
+        fontFamily: isArabic ? "Almarai-Bold" : "Inter-Bold",
+      },
+      // Section headers
+      sectionHeader: {
+        fontFamily: isArabic ? "Almarai-ExtraBold" : "Inter-Black",
+      },
+      // App header title/subtitle
+      headerTitle: {
+        fontFamily: isArabic ? "Almarai-ExtraBold" : "Inter-Black",
+      },
+      headerSubtitle: {
+        fontFamily: isArabic ? "Almarai-Bold" : "Inter-Bold",
+      },
+    }),
+    [isArabic]
+  );
 
   // ✅ الشركات - الذهاب لصفحة الخيارات (بدون تسجيل دخول)
   const goCompaniesView = useCallback(() => {
@@ -253,8 +279,8 @@ export default function HomeScreen() {
             </View>
           </View>
           <View style={[styles.headerRowTextOnly, dirStyles.alignEnd]}>
-            <Text style={[styles.headerTitle, dirStyles.textAlign]}>{t("home.appTitle")}</Text>
-            <Text style={[styles.headerSubtitle, dirStyles.textAlign]}>{t("home.appSubtitle")}</Text>
+            <Text style={[styles.headerTitle, dirStyles.textAlign, fontStyles.headerTitle]}>{t("home.appTitle")}</Text>
+            <Text style={[styles.headerSubtitle, dirStyles.textAlign, fontStyles.headerSubtitle]}>{t("home.appSubtitle")}</Text>
           </View>
         </SafeAreaView>
       </LinearGradient>
@@ -272,7 +298,7 @@ export default function HomeScreen() {
               </View>
             )}
 
-            <Text style={[styles.sectionTitle, dirStyles.textAlign]}>{t("home.chooseAccountType")}</Text>
+            <Text style={[styles.sectionTitle, dirStyles.textAlign, fontStyles.sectionHeader]}>{t("home.chooseAccountType")}</Text>
 
             <WalkthroughStep tutorialKey="services_card">
             <TouchableOpacity style={styles.actionCardCompany} activeOpacity={0.9} onPress={goServicesMarketplace}>
@@ -281,10 +307,10 @@ export default function HomeScreen() {
                   <Feather name="tool" size={30} color="#fff" />
                 </View>
                 <View style={styles.companyTextContainer}>
-                  <Text style={[styles.actionTitleCompany, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTitleCompany, dirStyles.textAlign, fontStyles.buttonTitle]}>
                     {isRTL ? "سوق الاعلانات الحرفية و الفنية" : "Services Marketplace"}
                   </Text>
-                  <Text style={[styles.actionTextCompany, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTextCompany, dirStyles.textAlign, fontStyles.buttonSubtext]}>
                     {isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service"}
                   </Text>
                 </View>
@@ -304,10 +330,10 @@ export default function HomeScreen() {
                 </View>
 
                 <View style={styles.companyTextContainer}>
-                  <Text style={[styles.actionTitleCompany, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTitleCompany, dirStyles.textAlign, fontStyles.buttonTitle]}>
                     {t("home.companies") || "الشركات"}
                   </Text>
-                  <Text style={[styles.actionTextCompany, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTextCompany, dirStyles.textAlign, fontStyles.buttonSubtext]}>
                     {t("home.TEST")}
                   </Text>
                 </View>
@@ -326,10 +352,10 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.cardVerticalDivider} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.actionTitle, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTitle, dirStyles.textAlign, fontStyles.buttonTitle]}>
                     {t("home.jobSeeker_inside")}
                   </Text>
-                  <Text style={[styles.actionText, dirStyles.textAlign]}>
+                  <Text style={[styles.actionText, dirStyles.textAlign, fontStyles.buttonSubtext]}>
                     {t("home.jobSeeker_inside_desc")}
                   </Text>
                 </View>
@@ -348,10 +374,10 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.cardVerticalDivider} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.actionTitle, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTitle, dirStyles.textAlign, fontStyles.buttonTitle]}>
                     {t("home.jobSeeker_outside")}
                   </Text>
-                  <Text style={[styles.actionText, dirStyles.textAlign]}>
+                  <Text style={[styles.actionText, dirStyles.textAlign, fontStyles.buttonSubtext]}>
                     {t("home.jobSeeker_outside_desc")}
                   </Text>
                 </View>
@@ -370,10 +396,10 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.cardVerticalDivider} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.actionTitle, dirStyles.textAlign]}>
+                  <Text style={[styles.actionTitle, dirStyles.textAlign, fontStyles.buttonTitle]}>
                     {t("home.jobSeeker_partTime")}
                   </Text>
-                  <Text style={[styles.actionText, dirStyles.textAlign]}>
+                  <Text style={[styles.actionText, dirStyles.textAlign, fontStyles.buttonSubtext]}>
                     {t("home.jobSeeker_partTime_desc")}
                   </Text>
                   <Text style={[styles.actionTex, dirStyles.textAlign]}>
@@ -430,7 +456,6 @@ const styles = StyleSheet.create({
 
   headerTitle: {
     fontSize: 28,
-    fontWeight: "900",
     color: "#fff",
     letterSpacing: 0.4,
     textShadowColor: "rgba(0,0,0,0.18)",
@@ -441,13 +466,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#fff",
     marginTop: 0,
-    fontWeight: "700",
-    fontFamily: "Calibri",
   },
 
   section: { paddingHorizontal: 20, paddingVertical: 16 },
   bannerPlacement: { marginHorizontal: -20, marginTop: -16, marginBottom: 8 },
-  sectionTitle: { fontSize: 22, fontWeight: "800", color: "#1a237e", marginBottom: 4 },
+  sectionTitle: { 
+    fontSize: 22, 
+    color: "#1a237e", 
+    marginBottom: 4,
+  },
 
   actionCard: {
     marginTop: 12,
@@ -466,8 +493,17 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
 
-  actionTitle: { fontSize: 14, fontWeight: "900", color: "#fff", marginBottom: 4 },
-  actionText: { fontSize: 13, color: "#fff", opacity: 0.95, lineHeight: 20 },
+  actionTitle: { 
+    fontSize: 16, 
+    color: "#fff", 
+    marginBottom: 4,
+  },
+  actionText: { 
+    fontSize: 14, 
+    color: "#fff", 
+    opacity: 0.95, 
+    lineHeight: 20,
+  },
 
   // ✅ ستايلات خاصة بكارد الشركات (خلفية بيضاء + جزء الأيقونة برتقالي)
   actionCardCompany: {
@@ -496,16 +532,15 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   actionTitleCompany: {
-    fontSize: 14,
-    fontWeight: "800",
+    fontSize: 16,
     color: ORANGE,
     marginBottom: 4,
   },
   actionTextCompany: {
-    fontSize: 11,
+    fontSize: 14.3,
     color: ORANGE,
     opacity: 0.95,
-    lineHeight: 20,
+    lineHeight: 24.2,
   },
 
   actionTex: {
@@ -532,8 +567,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.6)",
   },
-  companyBadgeText: { fontSize: 12, color: "#fff", fontWeight: "800" },
+  companyBadgeText: { 
+    fontSize: 12, 
+    color: "#fff",
+  },
 
 });
 
 export {};
+

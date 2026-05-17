@@ -3,10 +3,14 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityInd
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useServiceAdQuery, useUpdateServiceAdMutation } from "@/src/lib/servicesMarketplace";
-import DialCodePicker from "@/app/components/DialCodePicker";
+import {
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
+import DialCodePicker from "@/src/components/DialCodePicker";
 import { DEFAULT_DIAL_CODE, DialCode, MIDDLE_EAST_DIAL_CODES } from "@/src/constants/middleEastDialCodes";
 
 const ORANGE = "#f57c00";
@@ -77,7 +81,16 @@ export default function EditServiceScreen() {
       });
       router.replace(`/services/my-services/${id}` as any);
     } catch (e: any) {
-      Alert.alert("Error", String(e?.message || e));
+      const errInfo = normalizeThrownError(e);
+      Alert.alert(
+        t("common.alert.errorTitle") || "Error",
+        resolveUserErrorMessage(
+          t,
+          errInfo,
+          "common.errors.generic",
+          String(e?.message || e)
+        )
+      );
     }
   };
 

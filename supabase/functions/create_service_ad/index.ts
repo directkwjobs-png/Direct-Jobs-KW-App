@@ -1,5 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vStr,
+  vNum,
+  sanitizeText,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +20,7 @@ const corsHeaders = {
 type ReqBody = {
   category_id?: string;
   subcategory_id?: string;
+  child_category_id?: string;
   title?: string;
   description?: string;
   price?: number;
@@ -60,29 +71,41 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: "Unauthorized" }, 401);
     }
 
-    const body = (await req.json().catch(() => ({}))) as ReqBody;
+    const [rawBody, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+    const body = rawBody! as unknown as ReqBody;
+
+    try {
+      vUuid(rawBody!, "category_id");
+      vStr(rawBody!, "title", { required: true, minLen: 2, maxLen: 200 });
+      vStr(rawBody!, "description", { required: true, minLen: 2, maxLen: 5000 });
+      vStr(rawBody!, "call_country_code", { required: true, maxLen: 8 });
+      const rawCall = String(rawBody!.call_number ?? "").replace(/\D/g, "");
+      if (!rawCall) throw new ValidationError("call_number is required");
+      if (rawCall.length > 20) throw new ValidationError("call_number too long");
+      vStr(rawBody!, "whatsapp_country_code", { required: true, maxLen: 8 });
+      const rawWa = String(rawBody!.whatsapp_number ?? "").replace(/\D/g, "");
+      if (!rawWa) throw new ValidationError("whatsapp_number is required");
+      if (rawWa.length > 20) throw new ValidationError("whatsapp_number too long");
+      if (rawBody!.price != null) vNum(rawBody!, "price", { min: 0, max: 999_999 });
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
+
+    if (body.title) body.title = sanitizeText(body.title.trim());
+    if (body.description) body.description = sanitizeText(body.description.trim());
+
     console.log("[create_service_ad] body", {
       category_id: body.category_id,
       subcategory_id: body.subcategory_id,
+      child_category_id: body.child_category_id,
       hasTitle: !!body.title,
       hasDescription: !!body.description,
       hasCallNumber: !!body.call_number,
       hasWaNumber: !!body.whatsapp_number,
       imagesCount: (body.images || []).length,
     });
-
-    if (
-      !body.category_id ||
-      !body.title?.trim() ||
-      !body.description?.trim() ||
-      !body.call_country_code?.trim() ||
-      !body.call_number?.trim() ||
-      !body.whatsapp_country_code?.trim() ||
-      !body.whatsapp_number?.trim()
-    ) {
-      console.log("[create_service_ad] missing required fields");
-      return json({ ok: false, error: "Missing required fields" }, 400);
-    }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -105,6 +128,7 @@ Deno.serve(async (req) => {
 
     const categoryHasSubcategories = (activeSubs?.length ?? 0) > 0;
     let resolvedSubcategoryId: string | null = null;
+    let resolvedChildCategoryId: string | null = null;
 
     if (categoryHasSubcategories) {
       if (!body.subcategory_id?.trim()) {
@@ -123,6 +147,34 @@ Deno.serve(async (req) => {
       resolvedSubcategoryId = subRow.id;
     }
 
+    if (resolvedSubcategoryId) {
+      const { data: activeChildren } = await admin
+        .from("app_service_child_categories")
+        .select("id")
+        .eq("subcategory_id", resolvedSubcategoryId)
+        .eq("is_active", true)
+        .limit(1);
+
+      const parentHasChildren = (activeChildren?.length ?? 0) > 0;
+
+      if (parentHasChildren) {
+        if (!body.child_category_id?.trim()) {
+          return json({ ok: false, error: "Child category is required for this parent category" }, 400);
+        }
+        const { data: childRow, error: childErr } = await admin
+          .from("app_service_child_categories")
+          .select("id, subcategory_id")
+          .eq("id", body.child_category_id.trim())
+          .eq("is_active", true)
+          .maybeSingle();
+        if (childErr || !childRow?.id || childRow.subcategory_id !== resolvedSubcategoryId) {
+          console.log("[create_service_ad] invalid child category", { childErr, childRow });
+          return json({ ok: false, error: "Invalid child category for parent category" }, 400);
+        }
+        resolvedChildCategoryId = childRow.id;
+      }
+    }
+
     const { data: plan, error: planErr } = await admin
       .from("app_plans")
       .select("duration_days, price")
@@ -139,6 +191,7 @@ Deno.serve(async (req) => {
         provider_user_id: userRes.user.id,
         category_id: body.category_id,
         subcategory_id: resolvedSubcategoryId,
+        child_category_id: resolvedChildCategoryId,
         title: body.title.trim(),
         description: body.description.trim(),
         price: Number(body.price || 0),
@@ -158,10 +211,24 @@ Deno.serve(async (req) => {
     console.log("[create_service_ad] insert service result", { inserted, insErr });
     if (insErr || !inserted?.id) return json({ ok: false, error: "Insert failed" }, 500);
 
-    const imgs = (body.images || []).slice(0, 8).map((img, idx) => ({
+    const SERVICE_BUCKET = "applications";
+    const userId = userRes.user.id;
+    const rawImages = (body.images || []).slice(0, 8);
+
+    // Validate every image path belongs to this user before inserting.
+    for (let idx = 0; idx < rawImages.length; idx++) {
+      const img = rawImages[idx];
+      const p = String(img?.storage_path || "");
+      if (!p.startsWith(userId + "/")) {
+        return json({ ok: false, error: `images[${idx}].storage_path must start with your user ID` }, 400);
+      }
+    }
+
+    const imgs = rawImages.map((img, idx) => ({
       service_id: inserted.id,
-      storage_bucket: img.storage_bucket,
-      storage_path: img.storage_path,
+      // Hard-code the bucket — never trust the client-supplied value.
+      storage_bucket: SERVICE_BUCKET,
+      storage_path: String(img.storage_path),
       public_url: img.public_url || null,
       mime_type: img.mime_type || null,
       size_bytes: img.size_bytes || null,
@@ -172,7 +239,10 @@ Deno.serve(async (req) => {
     if (imgs.length) {
       const { error: imgErr } = await admin.from("app_service_images").insert(imgs);
       console.log("[create_service_ad] insert images result", { imgErr });
-      if (imgErr) return json({ ok: false, error: imgErr.message }, 400);
+      if (imgErr) {
+        console.error("[create_service_ad] insert images error:", imgErr);
+        return json({ ok: false, error: "IMAGE_INSERT_FAILED" }, 500);
+      }
     }
 
     return json({

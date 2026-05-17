@@ -17,14 +17,14 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/app/i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import {
   useCommercialCategoriesQuery,
   useCommercialAdsQuery,
   CommercialAd,
 } from "@/src/lib/commercialAds";
-import CommercialContactPills from "@/app/components/CommercialContactPills";
-import PinBadge from "@/app/components/PinBadge";
+import CommercialContactPills from "@/src/components/CommercialContactPills";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 const { width } = Dimensions.get("window");
@@ -350,3 +350,4 @@ const styles = StyleSheet.create({
   modalBtnText: { color: "#fff", fontWeight: "900" },
   modalCancel: { color: "#6B7280", fontWeight: "800" },
 });
+

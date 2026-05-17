@@ -22,11 +22,11 @@ import { InteractionManager } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
-import SmartFilterHeaderButton from "../components/SmartFilterHeaderButton";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "../components/UnifiedCard";
-import { readJobSeekerSectorsCache } from "../src/lib/catalogPrefetch";
-import { supabase } from "../src/lib/supabase";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
+import { readJobSeekerSectorsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 
 /* ========================= CONFIG ========================= */
 

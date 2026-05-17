@@ -21,11 +21,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import PinBadge from "@/app/components/PinBadge";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 
@@ -951,3 +951,5 @@ const styles = StyleSheet.create({
 });
 
 export {};
+
+

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/app/src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
 
 export type ServiceCategory = {
   id: string;
@@ -16,6 +16,17 @@ export type ServiceSubcategory = {
   slug: string | null;
   name_ar: string;
   name_en: string | null;
+  icon: string | null;
+  sort_order: number | null;
+};
+
+export type ServiceChildCategory = {
+  id: string;
+  subcategory_id: string;
+  slug: string | null;
+  name_ar: string;
+  name_en: string | null;
+  icon: string | null;
   sort_order: number | null;
 };
 
@@ -36,6 +47,7 @@ export type ServiceAd = {
   provider_user_id: string;
   category_id: string;
   subcategory_id: string | null;
+  child_category_id: string | null;
   title: string;
   description: string | null;
   price: number | null;
@@ -58,12 +70,14 @@ export type ServiceAd = {
   updated_at: string | null;
   category?: ServiceCategory | null;
   subcategory?: ServiceSubcategory | null;
+  childCategory?: ServiceChildCategory | null;
   images?: ServiceImage[] | null;
 };
 
 export type ServiceListFilters = {
   subcategoryId?: string;
   categoryId?: string;
+  childCategoryId?: string;
   q?: string;
   status?: "all" | "active" | "pending" | "expired";
   myOnly?: boolean;
@@ -73,6 +87,8 @@ export type ServiceListFilters = {
 export const servicesKeys = {
   categories: ["services", "categories"] as const,
   subcategories: (categoryId?: string) => ["services", "subcategories", categoryId || "all"] as const,
+  childCategories: (subcategoryId?: string) =>
+    ["services", "child-categories", subcategoryId || "all"] as const,
   ads: (filters: ServiceListFilters) => ["services", "ads", filters] as const,
   ad: (id: string) => ["services", "ad", id] as const,
   myAds: (userId: string, status: string) => ["services", "my-ads", userId, status] as const,
@@ -110,7 +126,7 @@ async function fetchCategories() {
 async function fetchSubcategories(categoryId?: string) {
   let q = supabase
     .from("app_service_subcategories")
-    .select("id, category_id, slug, name_ar, name_en, sort_order")
+    .select("id, category_id, slug, name_ar, name_en, icon, sort_order")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
@@ -121,19 +137,34 @@ async function fetchSubcategories(categoryId?: string) {
   return (data || []) as ServiceSubcategory[];
 }
 
+async function fetchChildCategories(subcategoryId?: string) {
+  let q = supabase
+    .from("app_service_child_categories")
+    .select("id, subcategory_id, slug, name_ar, name_en, icon, sort_order")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (subcategoryId) q = q.eq("subcategory_id", subcategoryId);
+
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data || []) as ServiceChildCategory[];
+}
+
 async function fetchServiceAds(filters: ServiceListFilters) {
   const nowIso = new Date().toISOString();
   let q = supabase
     .from("app_services")
     .select(
       `
-      id, provider_user_id, category_id, subcategory_id, title, description, price, currency,
+      id, provider_user_id, category_id, subcategory_id, child_category_id, title, description, price, currency,
       whatsapp_country_code, whatsapp_number, call_country_code, call_number,
       pin_status, pin_payment_status, pinned_at, pin_expires_at,
       status, payment_status, payment_id, payment_amount, ad_duration,
       expires_at, created_at, updated_at,
       category:app_service_categories(id,slug,name_ar,name_en,icon,sort_order),
-      subcategory:app_service_subcategories(id,category_id,slug,name_ar,name_en,sort_order),
+      subcategory:app_service_subcategories(id,category_id,slug,name_ar,name_en,icon,sort_order),
+      childCategory:app_service_child_categories(id,subcategory_id,slug,name_ar,name_en,icon,sort_order),
       images:app_service_images(id,service_id,storage_bucket,storage_path,public_url,mime_type,size_bytes,sort_order,is_cover)
     `
     )
@@ -141,6 +172,7 @@ async function fetchServiceAds(filters: ServiceListFilters) {
 
   if (filters.subcategoryId) q = q.eq("subcategory_id", filters.subcategoryId);
   if (filters.categoryId) q = q.eq("category_id", filters.categoryId);
+  if (filters.childCategoryId) q = q.eq("child_category_id", filters.childCategoryId);
   if (filters.myOnly && filters.userId) q = q.eq("provider_user_id", filters.userId);
   if (filters.status && filters.status !== "all") {
     q = q.eq("status", filters.status);
@@ -173,13 +205,14 @@ async function fetchServiceAdById(id: string) {
     .from("app_services")
     .select(
       `
-      id, provider_user_id, category_id, subcategory_id, title, description, price, currency,
+      id, provider_user_id, category_id, subcategory_id, child_category_id, title, description, price, currency,
       whatsapp_country_code, whatsapp_number, call_country_code, call_number,
       pin_status, pin_payment_status, pinned_at, pin_expires_at,
       status, payment_status, payment_id, payment_amount, ad_duration,
       expires_at, created_at, updated_at,
       category:app_service_categories(id,slug,name_ar,name_en,icon,sort_order),
-      subcategory:app_service_subcategories(id,category_id,slug,name_ar,name_en,sort_order),
+      subcategory:app_service_subcategories(id,category_id,slug,name_ar,name_en,icon,sort_order),
+      childCategory:app_service_child_categories(id,subcategory_id,slug,name_ar,name_en,icon,sort_order),
       images:app_service_images(id,service_id,storage_bucket,storage_path,public_url,mime_type,size_bytes,sort_order,is_cover)
     `
     )
@@ -206,6 +239,14 @@ export function useServiceSubcategoriesQuery(categoryId?: string) {
   });
 }
 
+export function useServiceChildCategoriesQuery(subcategoryId?: string) {
+  return useQuery({
+    queryKey: servicesKeys.childCategories(subcategoryId),
+    queryFn: () => fetchChildCategories(subcategoryId),
+    staleTime: 60_000,
+  });
+}
+
 export function useServiceAdsQuery(filters: ServiceListFilters) {
   return useQuery({
     queryKey: servicesKeys.ads(filters),
@@ -224,8 +265,10 @@ export function useServiceAdQuery(id?: string) {
 
 export type CreateServiceAdInput = {
   category_id: string;
-  /** Omit or null when the category has no active subcategories. */
+  /** Omit or null when the category has no active parent categories. */
   subcategory_id?: string | null;
+  /** Omit or null when the selected parent category has no active child categories. */
+  child_category_id?: string | null;
   title: string;
   description: string;
   price: number;
@@ -293,3 +336,4 @@ export function useRenewServiceAdMutation() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["services"] }),
   });
 }
+

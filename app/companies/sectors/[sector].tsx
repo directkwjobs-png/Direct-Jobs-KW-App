@@ -15,14 +15,14 @@ import {
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useI18n, useT } from "../../i18n/I18nProvider";
+import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "../../components/SmartFilterHeaderButton";
-import SectionNavStrip from "../../components/SectionNavStrip";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "../../components/UnifiedCard";
-import { readCompanyProfessionsCache } from "../../src/lib/catalogPrefetch";
-import { supabase } from "../../src/lib/supabase";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import SectionNavStrip from "@/src/components/SectionNavStrip";
+import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
+import { readCompanyProfessionsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 

@@ -1,5 +1,15 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vStr,
+  vNum,
+  sanitizeText,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const PRICE_PER_WEEK = 5;
 
@@ -38,23 +48,46 @@ serve(async (req) => {
     if (userErr || !userData?.user?.id) return json(401, { ok: false, error: "Unauthorized" });
 
     const uid = userData.user.id;
-    const body = await req.json().catch(() => ({}));
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    const categoryId = String(body.category_id || "").trim();
-    const description = (body.description || "").toString().trim() || null;
-    const externalUrl = (body.external_url || "").toString().trim() || null;
-    const weeks = Math.max(1, Math.floor(Number(body.ad_duration_weeks || 1)));
-    const image = body.image || {};
+    let categoryId: string, description: string | null, externalUrl: string | null;
+    let weeks: number, whatsappCountryCode: string | null, whatsappNumber: string | null;
+    let callCountryCode: string | null, callNumber: string | null;
+    let image: Record<string, unknown>;
 
-    const whatsappCountryCode = (body.whatsapp_country_code || "").toString().trim() || null;
-    const whatsappNumber = (body.whatsapp_number || "").toString().replace(/\D/g, "").trim() || null;
-    const callCountryCode = (body.call_country_code || "").toString().trim() || null;
-    const callNumber = (body.call_number || "").toString().replace(/\D/g, "").trim() || null;
+    try {
+      categoryId = vUuid(body!, "category_id")!;
+      description = body!.description != null
+        ? (vStr(body!, "description", { maxLen: 2000 }) ?? null)
+        : null;
+      if (description) description = sanitizeText(description);
+      externalUrl = body!.external_url != null
+        ? (vStr(body!, "external_url", { maxLen: 500 }) ?? null)
+        : null;
+      weeks = Math.max(1, Math.min(52, Math.floor(vNum(body!, "ad_duration_weeks", { min: 1, max: 52, integer: true }) ?? 1)));
 
-    if (!categoryId) return json(400, { ok: false, error: "category_id required" });
-    if (!image.storage_path) return json(400, { ok: false, error: "image required" });
-    if (!whatsappNumber) return json(400, { ok: false, error: "whatsapp_number required" });
-    if (!callNumber) return json(400, { ok: false, error: "call_number required" });
+      if (typeof body!.image !== "object" || body!.image === null || Array.isArray(body!.image)) {
+        throw new ValidationError("image must be an object");
+      }
+      image = body!.image as Record<string, unknown>;
+      vStr(image, "storage_path", { required: true, maxLen: 500 });
+
+      whatsappCountryCode = vStr(body!, "whatsapp_country_code", { maxLen: 8 }) ?? null;
+      const rawWa = String(body!.whatsapp_number ?? "").replace(/\D/g, "").trim();
+      if (!rawWa) throw new ValidationError("whatsapp_number is required");
+      if (rawWa.length > 20) throw new ValidationError("whatsapp_number too long");
+      whatsappNumber = rawWa;
+
+      callCountryCode = vStr(body!, "call_country_code", { maxLen: 8 }) ?? null;
+      const rawCall = String(body!.call_number ?? "").replace(/\D/g, "").trim();
+      if (!rawCall) throw new ValidationError("call_number is required");
+      if (rawCall.length > 20) throw new ValidationError("call_number too long");
+      callNumber = rawCall;
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
 
     const paymentAmount = weeks * PRICE_PER_WEEK;
 

@@ -11,14 +11,25 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Image as ExpoImage } from "expo-image";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useServiceCategoriesQuery } from "@/src/lib/servicesMarketplace";
 
 const ORANGE = "#f57c00";
+const ROOT_ICON_MAP: Record<string, string> = {
+  truck: "truck-outline",
+  home: "home-outline",
+  briefcase: "briefcase-outline",
+  stethoscope: "stethoscope",
+  scissors: "content-cut",
+  graduationcap: "school-outline",
+  calendar: "calendar-outline",
+  morehorizontal: "dots-horizontal-circle-outline",
+};
 
 export default function ServicesHomeScreen() {
   const router = useRouter();
@@ -104,13 +115,14 @@ export default function ServicesHomeScreen() {
             contentContainerStyle={{ gap: 12, paddingBottom: 20 }}
             renderItem={({ item }) => {
               const isIconUrl = !!item.icon && (item.icon.startsWith("http") || item.icon.startsWith("https"));
+              const mappedIcon = ROOT_ICON_MAP[String(item.icon || "").replace(/[\s_-]/g, "").toLowerCase()];
               return (
                 <TouchableOpacity
                   style={styles.card}
                   onPress={() => router.push(`/services/category/${item.id}` as any)}
                   activeOpacity={0.9}
                 >
-                  <View style={styles.iconCircle}>
+                  <View style={styles.iconBg}>
                     {isIconUrl ? (
                       <ExpoImage
                         source={{ uri: item.icon! }}
@@ -118,12 +130,14 @@ export default function ServicesHomeScreen() {
                         contentFit="contain"
                       />
                     ) : (
-                      <Text style={styles.cardIcon}>{item.icon || "🛠️"}</Text>
+                      <MaterialCommunityIcons name={(mappedIcon || "briefcase-outline") as any} size={42} color={ORANGE} />
                     )}
                   </View>
-                  <Text style={[styles.cardTitle, { textAlign: "center", fontSize: isRTL ? 14 : 12, fontWeight: isRTL ? "800" : "600" }]}>
-                    {isRTL ? item.name_ar : item.name_en || item.name_ar}
-                  </Text>
+                  <View style={styles.titleArea}>
+                    <Text style={[styles.cardTitle, { textAlign: "center", fontSize: isRTL ? 13 : 11, fontWeight: isRTL ? "800" : "700" }]}>
+                      {isRTL ? item.name_ar : item.name_en || item.name_ar}
+                    </Text>
+                  </View>
                 </TouchableOpacity>
               );
             }}
@@ -213,32 +227,31 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    minHeight: 110,
+    overflow: "hidden",
     shadowColor: "#000",
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.07,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  iconCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+  iconBg: {
+    width: "100%",
+    aspectRatio: 1,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     backgroundColor: "#FFF7ED",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 10,
-  },
-  cardIcon: {
-    fontSize: 44,
   },
   cardIconImg: {
-    width: 75,
-    height: 75,
+    width: 72,
+    height: 72,
+  },
+  titleArea: {
+    paddingHorizontal: 6,
+    paddingVertical: 8,
+    alignItems: "center",
+    backgroundColor: "#fff",
   },
   cardTitle: { color: "#1F2937", fontWeight: "600", fontSize: 12 },
   loading: { textAlign: "center", color: "#6B7280", marginTop: 20, fontWeight: "700" },
@@ -259,4 +272,5 @@ const styles = StyleSheet.create({
   },
   secondaryText: { color: ORANGE, fontWeight: "900" },
 });
+
 

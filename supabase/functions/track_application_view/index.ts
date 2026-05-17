@@ -1,5 +1,6 @@
 // supabase/functions/track_application_view/index.ts
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { safeJson, ValidationError, vUuid, vStr, DEFAULT_MAX_BODY } from "../_shared/validate.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -32,17 +33,25 @@ Deno.serve(async (req) => {
   let viewer_role: string | undefined;
   let viewer_company_id: string | undefined;
 
-  try {
-    const body = await req.json();
-    application_id = body?.application_id;
-    viewer_role = body?.viewer_role;
-    viewer_company_id = body?.viewer_company_id;
-  } catch {
-    return json(400, { ok: false, error: "BAD_JSON" });
-  }
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+  };
 
-  if (!application_id || !isUuid(application_id)) return json(400, { ok: false, error: "BAD_APPLICATION_ID" });
-  if (viewer_company_id && !isUuid(viewer_company_id)) return json(400, { ok: false, error: "BAD_COMPANY_ID" });
+  const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+  if (parseErr) return parseErr;
+
+  try {
+    application_id = vUuid(body!, "application_id")!;
+    viewer_role = body!.viewer_role != null ? vStr(body!, "viewer_role", { maxLen: 32 }) : undefined;
+    viewer_company_id = body!.viewer_company_id != null ? vUuid(body!, "viewer_company_id", false) : undefined;
+  } catch (e) {
+    if (e instanceof ValidationError) {
+      return json(400, { ok: false, error: e.message.includes("application_id") ? "BAD_APPLICATION_ID" : "BAD_COMPANY_ID" });
+    }
+    throw e;
+  }
 
   // نجيب user_id من JWT (من نفس Authorization)
   const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {

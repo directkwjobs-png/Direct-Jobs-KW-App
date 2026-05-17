@@ -34,8 +34,13 @@ import { Buffer } from "buffer";
 import * as ImageManipulator from "expo-image-manipulator";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n, useT } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
+import {
+  invalidFieldMessage,
+  missingFieldsMessage,
+  requiredFieldMessage,
+} from "@/src/lib/errors/fieldMessages";
 
 /* ========================= EDGE FUNCTIONS NAMES ========================= */
 const FN_CREATE_DIRECT_AD = "create_direct_ad";
@@ -1129,17 +1134,24 @@ export default function JobApplicationScreen() {
     setNationalityModalVisible(false);
   };
 
-  const requiredMissing = useMemo(() => {
-    if (!fullName.trim()) return true;
-    if (!phoneLocal.trim()) return true;
-    if (!email.trim()) return true;
-    if (!nationalityCode.trim() && !nationalityText.trim()) return true;
-    if (!age.trim()) return true;
-    if (!yearsExp.trim()) return true;
-    if (appMode === "part_time_kw" && !partTimeType) return true;
-    if (isOtherJob && !customJobTitle.trim()) return true;
-    return false;
-  }, [fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle]);
+  const missingRequiredFields = useMemo(() => {
+    const missing: string[] = [];
+    if (!fullName.trim()) missing.push(t("jobs.application.fields.fullName"));
+    if (!phoneLocal.trim()) missing.push(t("jobs.application.fields.phone"));
+    if (!email.trim()) missing.push(t("jobs.application.fields.email"));
+    if (!nationalityCode.trim() && !nationalityText.trim()) {
+      missing.push(t("jobs.application.fields.nationality"));
+    }
+    if (!age.trim()) missing.push(t("jobs.application.fields.age"));
+    if (!yearsExp.trim()) missing.push(t("jobs.application.fields.yearsExp"));
+    if (appMode === "part_time_kw" && !partTimeType) {
+      missing.push(t("jobs.application.fields.partTimeType"));
+    }
+    if (isOtherJob && !customJobTitle.trim()) {
+      missing.push(t("jobs.application.fields.customJobTitleLabel"));
+    }
+    return missing;
+  }, [fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle, t]);
 
   const handleLogin = () =>
     single(() => {
@@ -1160,8 +1172,11 @@ export default function JobApplicationScreen() {
       return;
     }
 
-    if (requiredMissing) {
-      Alert.alert(t("common.error"), t("jobs.application.errors.required"));
+    if (missingRequiredFields.length > 0) {
+      Alert.alert(
+        t("common.error"),
+        missingFieldsMessage(missingRequiredFields, isRTL)
+      );
       return;
     }
 
@@ -1171,7 +1186,10 @@ export default function JobApplicationScreen() {
     }
 
     if (isOtherJob && !customJobTitle.trim()) {
-      Alert.alert(t("common.error"), t("jobs.application.errors.customJobTitleRequired"));
+      Alert.alert(
+        t("common.error"),
+        requiredFieldMessage(t("jobs.application.fields.customJobTitleLabel"), isRTL)
+      );
       return;
     }
 
@@ -1182,7 +1200,14 @@ export default function JobApplicationScreen() {
 
     const phone = buildPhone(selectedCountry, phoneLocal);
     if (!phone) {
-      Alert.alert(t("common.error"), t("jobs.application.errors.invalidPhone"));
+      Alert.alert(
+        t("common.error"),
+        invalidFieldMessage(
+          t("jobs.application.fields.phone"),
+          isRTL,
+          t("jobs.application.errors.invalidPhone")
+        )
+      );
       return;
     }
 
@@ -1271,7 +1296,7 @@ export default function JobApplicationScreen() {
     }
   }, [
     isAuthenticated,
-    requiredMissing,
+    missingRequiredFields,
     sectorParam,
     isOtherJob,
     customJobTitle,
@@ -1294,6 +1319,7 @@ export default function JobApplicationScreen() {
     cv,
     certs,
     t,
+    isRTL,
   ]);
 
   const pay = () => single(() => submitViaEdge());

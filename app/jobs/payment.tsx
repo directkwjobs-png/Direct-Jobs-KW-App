@@ -3,7 +3,13 @@ import React, { useEffect, useState, useCallback } from "react";
 import { View, ActivityIndicator, Alert, StyleSheet, Text } from "react-native";
 import { WebView } from "react-native-webview";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { supabase } from "../src/lib/supabase";
+import { supabase } from "@/src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import {
+  normalizeInvokeError,
+  normalizeThrownError,
+  resolveUserErrorMessage,
+} from "@/src/lib/errors/appError";
 
 type InitRes = {
   ok: boolean;
@@ -18,6 +24,7 @@ const APP_SCHEME = "directjobs://";
 
 export default function PaymentScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { applicationId, paymentKind } = useLocalSearchParams<{ applicationId: string; paymentKind?: string }>();
   const [init, setInit] = useState<InitRes | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,14 +39,15 @@ export default function PaymentScreen() {
         });
 
         if (error) {
-          let detail = error?.message || "فشل تجهيز الدفع";
-          try {
-            if ((error as any)?.context instanceof Response) {
-              const body = await (error as any).context.json();
-              detail = body?.error || detail;
-            }
-          } catch {}
-          throw new Error(detail);
+          const normalized = normalizeInvokeError(error, data);
+          throw new Error(
+            resolveUserErrorMessage(
+              t,
+              normalized,
+              "common.errors.payment_init_failed",
+              "فشل تجهيز الدفع"
+            )
+          );
         }
         if (!data?.ok) throw new Error(data?.error || "payzah_init not ok");
         if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
@@ -48,7 +56,16 @@ export default function PaymentScreen() {
         if (!cancelled) setInit(data as InitRes);
       } catch (e: any) {
         console.log("[payment] error:", e);
-        Alert.alert("خطأ", e?.message || "فشل تجهيز الدفع");
+        const errInfo = normalizeThrownError(e);
+        Alert.alert(
+          t("common.alert.errorTitle") || "خطأ",
+          resolveUserErrorMessage(
+            t,
+            errInfo,
+            "common.errors.payment_init_failed",
+            e?.message || "فشل تجهيز الدفع"
+          )
+        );
         if (!cancelled) router.back();
       } finally {
         if (!cancelled) setLoading(false);
@@ -115,7 +132,10 @@ export default function PaymentScreen() {
         if (desc.includes("ERR_UNKNOWN_URL_SCHEME")) {
           return;
         }
-        Alert.alert("خطأ", "فشل فتح بوابة الدفع");
+        Alert.alert(
+          t("common.alert.errorTitle") || "خطأ",
+          t("common.errors.payment_gateway_error") || "فشل فتح بوابة الدفع"
+        );
       }}
       style={{ flex: 1 }}
     />
@@ -126,3 +146,4 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#0A121D" },
   loadingText: { color: "#9CA3AF", marginTop: 12, fontSize: 14 },
 });
+

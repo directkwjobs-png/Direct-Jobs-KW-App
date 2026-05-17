@@ -1,5 +1,13 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vUuid,
+  vNum,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const PRICE_PER_WEEK = 5;
 
@@ -38,10 +46,17 @@ serve(async (req) => {
     if (userErr || !userData?.user?.id) return json(401, { ok: false, error: "Unauthorized" });
 
     const uid = userData.user.id;
-    const body = await req.json().catch(() => ({}));
-    const adId = String(body.id || "").trim();
-    const weeks = Math.max(1, Math.floor(Number(body.weeks || 1)));
-    if (!adId) return json(400, { ok: false, error: "id required" });
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
+
+    let adId: string, weeks: number;
+    try {
+      adId = vUuid(body!, "id")!;
+      weeks = Math.max(1, Math.min(52, Math.floor(vNum(body!, "weeks", { min: 1, max: 52, integer: true }) ?? 1)));
+    } catch (e) {
+      if (e instanceof ValidationError) return validationErrResponse(e.message, corsHeaders);
+      throw e;
+    }
 
     const admin = createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"));
 
@@ -66,12 +81,15 @@ serve(async (req) => {
         updated_at: new Date().toISOString(),
       })
       .eq("id", adId);
-    if (updateErr) return json(500, { ok: false, error: updateErr.message });
+    if (updateErr) {
+      console.error("[renew_commercial_ad] update error:", updateErr);
+      return json(500, { ok: false, error: "UPDATE_FAILED" });
+    }
 
     console.log("[renew_commercial_ad] renewed:", adId, "weeks:", weeks, "amount:", paymentAmount);
     return json(200, { ok: true, adId });
   } catch (e: any) {
-    console.log("[renew_commercial_ad] error:", e);
-    return json(500, { ok: false, error: String(e?.message || e) });
+    console.error("[renew_commercial_ad] exception:", e);
+    return json(500, { ok: false, error: "INTERNAL_ERROR" });
   }
 });

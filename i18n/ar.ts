@@ -1,4 +1,4 @@
-// app/i18n/ar.ts
+// i18n/ar.ts
 
 const ar = {
   pin: {
@@ -31,6 +31,15 @@ const ar = {
     logout_confirm_msg: "هل أنت متأكد من تسجيل الخروج؟",
     cancel: "إلغاء",
     logout_confirm: "خروج",
+
+    walkthrough_section: "جولة التطبيق",
+    replay_walkthrough: "إعادة عرض جولة التطبيق",
+    replay_walkthrough_desc:
+      "إعادة عرض دليل الإضاءة من الشاشة الرئيسية. سيتم نقلك إلى الرئيسية أولاً.",
+    replay_walkthrough_confirm_title: "إعادة جولة التطبيق؟",
+    replay_walkthrough_confirm_msg:
+      "سيتم مسح اختيار «أنهيت الجولة» على هذا الجهاز ثم تبدأ الجولة بعد لحظات.",
+    replay_walkthrough_confirm: "ابدأ",
   },
 
   // ✅ Arabic (add missing keys)
@@ -459,6 +468,25 @@ applicants: {
     ok:"موافق",
     errorTitle: "خطأ",
 successTitle: "تم بنجاح",
+    errors: {
+      generic: "حدث خطأ ما. حاول مرة أخرى.",
+      unexpected: "حدث خطأ غير متوقع. حاول مرة أخرى.",
+      account_exists: "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
+      payment_init_failed: "تعذر بدء عملية الدفع. حاول مجددًا.",
+      payment_gateway_error: "بوابة الدفع غير متاحة مؤقتًا. حاول بعد قليل.",
+      delete_account_failed: "تعذر حذف الحساب الآن. حاول مرة أخرى.",
+      wrong_password: "كلمة المرور الحالية غير صحيحة. حاول مرة أخرى.",
+      invalid_password_format: "صيغة كلمة المرور غير صحيحة.",
+      invalid_token: "جلسة الدخول غير صالحة أو منتهية. سجل الدخول مجددًا.",
+      missing_auth: "يجب تسجيل الدخول للمتابعة.",
+      validation_error: "يرجى مراجعة البيانات المدخلة وتصحيح الحقول المطلوبة.",
+      payload_too_large: "البيانات المرسلة كبيرة جدًا. قلل المرفقات ثم أعد المحاولة.",
+      profile_update_failed: "تعذر حفظ تحديثات الملف الشخصي. حاول مرة أخرى.",
+      method_not_allowed: "هذا الإجراء غير مسموح.",
+      no_active_plan: "لا توجد خطة مفعلة حاليًا. حاول لاحقًا.",
+      rate_limited: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
+      internal_error: "خطأ في الخادم. حاول مرة أخرى لاحقًا.",
+    },
     loading:"جاري تحميل...",
     invalidSector: "القطاع غير صحيح",
     unknownSector: "القطاع غير معروف",
@@ -1008,11 +1036,18 @@ adDetails: {
   auth: {
     errors: {
       register_failed: "فشل إنشاء الحساب",
+      account_exists: "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
       login_failed: "فشل تسجيل الدخول",
       invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
       account_not_found:
         "تعذّر العثور على بيانات الحساب، يرجى التسجيل من جديد",
       two_factor_disabled: "تم تعطيل التحقق الثنائي في النظام",
+      rate_limited: "محاولات كثيرة جداً. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
+    },
+    rateLimit: {
+      title: "محاولات كثيرة",
+      msg: "تجاوزت الحد الأقصى للمحاولات. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
+      deleteAccountMsg: "محاولات حذف كثيرة جداً. الرجاء الانتظار 15 دقيقة والمحاولة مجدداً.",
     },
   },
 
@@ -1805,3 +1840,4 @@ const sectorBrowse = {
 };
 
 export default ar;
+

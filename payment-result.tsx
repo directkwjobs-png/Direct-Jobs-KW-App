@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'rea
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from './src/lib/supabase';
-import { useI18n, useT } from './i18n/I18nProvider';
+import { useI18n, useT } from '@/i18n/I18nProvider';
 
 const BG = '#0A121D';
 const CARD = '#101827';

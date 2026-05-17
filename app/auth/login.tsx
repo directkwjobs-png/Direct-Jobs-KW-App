@@ -18,8 +18,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
-import { useI18n } from "../i18n/I18nProvider";
-import { supabase } from "../src/lib/supabase";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "../../contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
 
 const ORANGE = "#f57c00";
@@ -265,6 +265,7 @@ export default function LoginScreen() {
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
+                    maxLength={254}
                   />
                 </View>
 
@@ -281,6 +282,7 @@ export default function LoginScreen() {
                     secureTextEntry
                     autoCapitalize="none"
                     autoCorrect={false}
+                    maxLength={200}
                   />
                 </View>
 
@@ -415,3 +417,5 @@ const styles = StyleSheet.create({
   backButton: { marginTop: 18, alignItems: "center" },
   backButtonText: { color: "#fff", fontWeight: "800", textDecorationLine: "underline" },
 });
+
+

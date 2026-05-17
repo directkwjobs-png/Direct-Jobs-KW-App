@@ -18,12 +18,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useT, useI18n } from "@/app/i18n/I18nProvider";
+import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "../src/lib/supabase";
-import DaysLeftBadge from "@/app/components/DaysLeftBadge";
-import { deriveAdStatus } from "@/src/lib/adLifecycle";
-import PinBadge from "@/app/components/PinBadge";
+import { supabase } from "@/src/lib/supabase";
+import DaysLeftBadge from "@/src/components/DaysLeftBadge";
+import { deriveAdStatus, isPendingPaymentStatus } from "@/src/lib/adLifecycle";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 
@@ -290,6 +290,7 @@ export default function MyAdDetailsScreen() {
     });
 
     const title = app.ad_title || (app.profession?.name_key ? t(app.profession.name_key) : "-");
+    const paymentPending = isPendingPaymentStatus(app.payment_status);
     const professionLabel = app.profession?.name_key ? t(app.profession.name_key) : "-";
 
     // ✅ المدة من app_plans مباشرة

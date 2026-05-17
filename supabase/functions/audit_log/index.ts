@@ -1,6 +1,14 @@
 // supabase/functions/audit_log/index.ts
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+import {
+  safeJson,
+  ValidationError,
+  validationErrResponse,
+  vStr,
+  vObject,
+  DEFAULT_MAX_BODY,
+} from "../_shared/validate.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -41,17 +49,26 @@ serve(async (req) => {
 
     const user = userData.user;
 
-    const body = await req.json().catch(() => ({}));
-    const action = String(body?.action ?? "").trim();
-    const entity = String(body?.entity ?? "").trim();
-    const entity_id = body?.entity_id ?? null;
-    const meta = body?.meta ?? null;
+    const [body, parseErr] = await safeJson(req, DEFAULT_MAX_BODY, corsHeaders);
+    if (parseErr) return parseErr;
 
-    if (!action || !entity) {
-      return new Response(JSON.stringify({ ok: false, error: "INVALID_BODY" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    let action: string, entity: string, entity_id: unknown, meta: unknown;
+    try {
+      action = vStr(body!, "action", { required: true, maxLen: 100 })!;
+      entity = vStr(body!, "entity", { required: true, maxLen: 100 })!;
+      entity_id = body!.entity_id ?? null;
+      if (typeof entity_id === "string" && entity_id.length > 200) {
+        throw new ValidationError("entity_id is too long");
+      }
+      meta = vObject(body!, "meta", { maxJsonBytes: 4_096 }) ?? null;
+    } catch (e) {
+      if (e instanceof ValidationError) {
+        return new Response(JSON.stringify({ ok: false, error: "INVALID_BODY", detail: e.message }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      throw e;
     }
 
     // 2) insert بالسيرفر (service role)

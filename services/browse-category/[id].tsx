@@ -5,10 +5,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { Image as ExpoImage } from "expo-image";
 
-import { useI18n } from "@/app/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useServiceAdsQuery, useServiceCategoriesQuery } from "@/src/lib/servicesMarketplace";
-import CommercialContactPills from "@/app/components/CommercialContactPills";
-import PinBadge from "@/app/components/PinBadge";
+import CommercialContactPills from "@/src/components/CommercialContactPills";
+import PinBadge from "@/src/components/PinBadge";
 
 const ORANGE = "#f57c00";
 
