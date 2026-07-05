@@ -7,34 +7,35 @@ const en = {
     upgradeBlocked: "Only active paid ads can be pinned.",
   },
   onboarding: {
-      lang: { en: "English", ar: "Arabic" },
-    
-      goalsBadge: "Goals",
-    
-      slide1: {
-        title: "Trusted ads & direct contact",
-        line1: "No middleman, no complications, no losses — connect directly with leading companies through Direct.",
-      },
-      slide2: {
-        title: "Top companies see your ad",
-        line1: "Many companies and business owners can view your ad and contact you directly without any intermediaries.",
-      },
-      slide3: {
-        title: "Ready to start?",
-        line1: "Log in now and choose the right account type for you",
-        line2: "Companies & entrepreneurs or job seekers",
-      },
-    
-      login: {
-        company: "Login for Companies & Entrepreneurs",
-        jobseeker: "Login for Job Seekers",
-      },
-    
-      actions: {
-        next: "Next",
-        startNow: "Start now",
-      },
+    lang: { en: "English", ar: "Arabic" },
+    goalsBadge: "Goals",
+    slide1: {
+      title: "Your next job starts here",
+      line1: "Discover career opportunities that match your skills and ambitions across various sectors.",
     },
+    slide2: {
+      title: "Opportunities designed for you",
+      line1: "Get job recommendations built on your experience and professional interests.",
+    },
+    slide3: {
+      title: "Apply easily and connect with confidence",
+      line1: "Apply for jobs directly and track your applications through a smooth and clear experience.",
+    },
+    slide4: {
+      title: "Keep track of your applications first-hand",
+      line1: "Stay informed of the hiring stages and updates of your applications in one place.",
+      subtitleTop: "Ready to get STARTED?",
+    },
+    login: {
+      company: "Login for Companies & Entrepreneurs",
+      jobseeker: "Login for Job Seekers",
+    },
+    actions: {
+      next: "Next",
+      startNow: "Start Now",
+      skip: "Skip",
+    },
+  },
     
 
 
@@ -49,6 +50,17 @@ const en = {
     account_job_seeker: "Job Seeker",
     account_company: "Company / Employer",
     account_unknown: "Unknown",
+    password_security: "Password & Security",
+    phone: "Mobile Number",
+
+    notifications_section: "Notifications",
+    job_notifications: "Job Notifications",
+    message_notifications: "Message Notifications",
+    order_updates: "Application Updates",
+
+    app_section: "Application",
+    dark_mode: "Dark Mode",
+    language: "Language",
 
     language_section: "Language & Interface",
     language_hint: "Choose the app interface language.",
@@ -63,7 +75,7 @@ const en = {
     logout_confirm_title: "Log out",
     logout_confirm_msg: "Are you sure you want to log out?",
     cancel: "Cancel",
-    logout_confirm: "Logout",
+    logout_confirm: "Log out",
 
     walkthrough_section: "App tour",
     replay_walkthrough: "Show app tour again",
@@ -260,6 +272,11 @@ companyNamePlaceholder: "Company name",
 emailPlaceholder: "Email",
 passwordPlaceholder: "Password",
 confirmPasswordPlaceholder: "Confirm password",
+nationalityPlaceholder: "Nationality",
+countryPlaceholder: "Country of Residency",
+selectNationalityTitle: "Select Nationality",
+selectCountryTitle: "Select Country of Residency",
+dropdownSearch: "Search...",
 
 // Buttons / CTAs
 buttonCompany: "Create Company Account",
@@ -1356,6 +1373,25 @@ editProfile: {
     emailPlaceholder: "Enter your email",
     emailReadOnlyLabel: "Email (read-only)",
     cantEditEmail: "Email can't be edited",
+
+    firstNameLabel: "First Name",
+    firstNamePlaceholder: "First Name",
+    lastNameLabel: "Last Name",
+    lastNamePlaceholder: "Last Name",
+    jobTitleLabel: "Job Title",
+    jobTitlePlaceholder: "Job Title",
+    cityCountryLabel: "City / Country",
+    cityCountryPlaceholder: "City / Country",
+    bioLabel: "About You",
+    bioPlaceholder: "Tell us about yourself...",
+    experienceLabel: "Years of Experience",
+    experiencePlaceholder: "Years of Experience",
+    skillsLabel: "Skills",
+    skillsPlaceholder: "Skills (comma separated)",
+    linkedinLabel: "LinkedIn",
+    linkedinPlaceholder: "LinkedIn URL",
+    githubLabel: "GitHub",
+    githubPlaceholder: "GitHub URL",
   },
 
   actions: {
@@ -1410,7 +1446,34 @@ commoon: {
   jobSeeker_partTime: "Part-time jobs in Kuwait",
   jobSeeker_partTime_desc: "Morning / Evening shifts",
 },profile: {
-  header: { title: "Profile" },
+  header: { title: "My Account" },
+
+  stats: {
+    applications: "Applications",
+    interviews: "Interviews",
+    saved: "Saved",
+  },
+
+  menu: {
+    editProfile: "Edit Profile",
+    cvBuilder: "CV Builder",
+    savedJobs: "Saved Jobs",
+    myRequests: "My Requests",
+    support: "Technical Support",
+    myAds: "My Ads",
+    myServices: "My Services",
+    myCommercialAds: "My Commercial Ads",
+    notifications: "Notifications",
+    settings: "Settings",
+  },
+
+  progress: {
+    completed: "Completed",
+    addAvatar: "Add a profile photo to improve your profile",
+    addPhone: "Add a phone number to improve your profile",
+    addResume: "Create a resume ad to improve your profile",
+    complete: "Your profile is complete and excellent!",
+  },
 
   loading: { redirect: "Redirecting to login..." },
 
@@ -1453,14 +1516,14 @@ commoon: {
 
   actions: {
     editProfile: "Edit profile",
-    logout: "Logout",
+    logout: "Log out",
   },
 
   logout: {
-    title: "Logout",
-    message: "Are you sure you want to logout?",
+    title: "Log out",
+    message: "Are you sure you want to log out?",
     cancel: "Cancel",
-    confirm: "Logout",
+    confirm: "Log out",
   },
 
   directFallbackSector: "Direct application",
@@ -1721,12 +1784,34 @@ applications: {
     account_not_found: "Account data not found. Please register again.",
     two_factor_disabled: "Two-factor verification is disabled",
     rate_limited: "Too many attempts. Please wait 15 minutes before trying again.",
+    email_unconfirmed: "Your email is not verified yet. Please enter the verification code sent to your email.",
+    verify_failed: "Verification failed. Please check the code and try again.",
   },
   rateLimit: {
     title: "Too Many Attempts",
     msg: "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
     deleteAccountMsg: "Too many deletion attempts. Please wait 15 minutes and try again.",
   },
+},
+verify: {
+  title: "Verify Your Email",
+  subtitle: "We sent an 8-digit code to",
+  subtitleHint: "Check your inbox (and spam folder) for an 8-digit code — NOT a link.",
+  cardTitle: "Enter the 8-digit code",
+  otpPlaceholder: "000000",
+  verifyBtn: "Verify Code",
+  resendBtn: "Resend Code",
+  resendCooldown: "Resend in {{seconds}}s",
+  spamHint: "💡 Can't find the code? Check your spam or junk folder.",
+  alreadyVerified: "Already confirmed via link? Sign In",
+  backToLogin: "Back to Login",
+  alertInvalidOtp: "Invalid verification code. Please check and try again.",
+  alertSuccessTitle: "Verified!",
+  alertSuccessMsg: "Email verified successfully! You are now logged in.",
+  alertSuccessGo: "Continue",
+  alertErrorTitle: "Verification Failed",
+  alertResendSuccess: "A new verification code has been sent to your email.",
+  alertResendError: "Failed to send code. Please try again.",
 },jobss: {
   errors: {
     login_required: "You must be logged in",
@@ -1760,23 +1845,19 @@ applications: {
   },
 },
 
-commOOon: {
-  alert: {
-    warningTitle: "Warning",
-  },
-},logout: {
-  title: "Logout",
+logout: {
+  title: "Log out",
   card: {
-    title: "Do you want to logout?",
+    title: "Do you want to log out?",
     subtitle: "Your current session will end and you will return to the login screen.",
-    button: "Logout",
+    button: "Log out",
     cancel: "Cancel",
   },
   confirm: {
-    title: "Confirm Logout",
-    message: "Are you sure you want to logout?",
+    title: "Confirm Log Out",
+    message: "Are you sure you want to log out?",
     cancel: "Cancel",
-    ok: "Logout",
+    ok: "Log out",
   },
 },
 
@@ -1813,7 +1894,6 @@ commOOon: {
 
 };
 
-export default en;
 const sectorBrowse = {
   common: {
     invalidSector: "Invalid sector",
@@ -2344,4 +2424,50 @@ const sectorBrowse = {
     expired: "Expired",
   },
 };
+
+(en as any).chat = {
+    navLabel: "Chats",
+    title: "Chats",
+    emptyTitle: "No conversations yet",
+    emptySubtitle: "Start chatting with job applicants from their ad details page.",
+    newMessage: "New message",
+    typeMessage: "Type a message...",
+    send: "Send",
+    today: "Today",
+    yesterday: "Yesterday",
+    attachment: "Attachment",
+    attachmentPickImage: "Image / Video",
+    attachmentPickDocument: "Document",
+    attachmentPickCancel: "Cancel",
+    attachmentTooLarge: "File is too large (max 10 MB).",
+    attachmentError: "Could not attach the file. Try again.",
+    uploading: "Sending...",
+    messageFailed: "Message failed to send. Tap to retry.",
+    roomCreating: "Starting chat...",
+    roomError: "Could not start a chat. Please try again.",
+    you: "You",
+    openChat: "Chat",
+    notificationTitle: "New message from {{name}}",
+    searchPlaceholder: "Search conversations...",
+    noResults: "No conversations match your search.",
+    lastMessage: "Last message",
+    loading: "Loading...",
+    pleaseLogin: "Please log in to view your chats.",
+    loginTitle: "Login Required",
+    fallbackCompany: "Company",
+    fallbackUser: "User",
+    daysAgo_one: "{{count}} day ago",
+    daysAgo_other: "{{count}} days ago",
+    weeksAgo_one: "{{count}} week ago",
+    weeksAgo_other: "{{count}} weeks ago",
+    monthsAgo_one: "{{count}} month ago",
+    monthsAgo_other: "{{count}} months ago",
+    viewDetails: "View",
+    notificationFallback: "New Notification",
+    loginRequired: "Please log in to start a chat.",
+    cannotStart: "Cannot start a chat right now.",
+    noCompany: "Could not find your company profile. Please ensure you are logged in with a company account.",
+};
+
+export default en;
 

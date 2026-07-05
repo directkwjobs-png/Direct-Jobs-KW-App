@@ -227,19 +227,14 @@ export default function DeleteAccountScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={[RED, "#b91c1c", "#991b1b"]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]} style={{ flex: 0 }}>
-          <View style={[styles.header, dirRow]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.headerIconBtn} activeOpacity={0.8}>
-              <Feather name={isRTL ? "chevron-right" : "chevron-left"} size={20} color="#fff" />
-            </TouchableOpacity>
-
-            <Text style={[styles.headerTitle, dirText]}>
-              {isRTL ? "حذف الحساب" : "Delete Account"}
-            </Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.header, dirRow]}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.8}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, dirText]}>{isRTL ? "حذف الحساب" : "Delete Account"}</Text>
+        </View>
+      </SafeAreaView>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
@@ -351,30 +346,22 @@ export default function DeleteAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F3F4F6" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGradient: { paddingBottom: 12 },
-  header: {
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 4,
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  headerIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#fff",
-  },
+  header: { alignItems: "center", paddingHorizontal: 16, paddingTop: 10 },
+  backBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#F5F5F5", alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111", marginLeft: 12 },
 
   content: { flex: 1 },
 

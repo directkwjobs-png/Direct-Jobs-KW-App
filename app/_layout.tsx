@@ -1,3 +1,4 @@
+import "react-native-url-polyfill/auto";
 // app/_layout.tsx
 import "react-native-gesture-handler";
 import React, { useEffect, useRef, useState } from "react";
@@ -28,7 +29,17 @@ import {
   Inter_700Bold, 
   Inter_900Black 
 } from '@expo-google-fonts/inter';
+import {
+  Cairo_200ExtraLight,
+  Cairo_300Light,
+  Cairo_400Regular,
+  Cairo_500Medium,
+  Cairo_600SemiBold,
+  Cairo_700Bold,
+  Cairo_900Black,
+} from '@expo-google-fonts/cairo';
 
+import { Brand } from "@/src/theme/designTokens";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { JobsProvider } from "@/contexts/JobsContext";
 import { GlobalCatalogFilterProvider } from "@/contexts/GlobalCatalogFilterContext";
@@ -41,6 +52,8 @@ import { I18nProvider, useI18n, useT } from "@/i18n/I18nProvider";
 import VideoSplash from "@/src/components/VideoSplash";
 import { GlobalAlertProvider } from "@/src/contexts/GlobalAlertContext";
 import { DeviceCompatibilityProvider } from "@/contexts/DeviceCompatibilityContext";
+import { NotificationProvider } from "@/contexts/NotificationContext";
+import { ChatProvider } from "@/contexts/ChatContext";
 
 // ✅ keep native splash until we hide it
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -108,6 +121,10 @@ function RootLayoutNav() {
       <Stack.Screen name="my-ads/index" />
       <Stack.Screen name="my-ads/[id]" />
       <Stack.Screen name="profile" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="chats/index" />
+      <Stack.Screen name="chats/[id]" />
+      <Stack.Screen name="onboarding" options={{ contentStyle: { backgroundColor: "transparent" } }} />
       <Stack.Screen name="+not-found" />
     </Stack>
   );
@@ -125,7 +142,10 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
   // ✅ Hide native splash only when everything is loaded
   useEffect(() => {
     if (fontsLoaded && i18nReady && !authLoading) {
-      SplashScreen.hideAsync().catch(() => {});
+      // Small delay to ensure the fallback background is visible if needed
+      setTimeout(() => {
+        SplashScreen.hideAsync().catch(() => {});
+      }, 50);
     }
   }, [fontsLoaded, i18nReady, authLoading]);
 
@@ -134,14 +154,14 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
 
   return (
     <LinearGradient
-      colors={["#f57c00", "#fb8c00"]}
+      colors={[Brand.primary, Brand.accent]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={{ flex: 1 }}
     >
-      <StatusBar style="light" backgroundColor="#f57c00" />
-      <View style={{ flex: 1, backgroundColor: "#f5f5f5" }}>
-        {appIsReady ? <RootLayoutNav /> : <View style={{ flex: 1, backgroundColor: "#fb8c00" }} />}
+      <StatusBar style="light" backgroundColor={Brand.primary} />
+      <View style={{ flex: 1, backgroundColor: Brand.accent }}>
+        {appIsReady ? <RootLayoutNav /> : <View style={{ flex: 1, backgroundColor: Brand.accent }} />}
       </View>
       
       <GlobalSmartFilterHost />
@@ -173,6 +193,14 @@ export default function RootLayout() {
     'Inter-Regular': Inter_400Regular,
     'Inter-Bold': Inter_700Bold,
     'Inter-Black': Inter_900Black,
+    'Cairo-ExtraLight': Cairo_200ExtraLight,
+    'Cairo-Light': Cairo_300Light,
+    'Cairo-Regular': Cairo_400Regular,
+    'Cairo-Medium': Cairo_500Medium,
+    'Cairo-SemiBold': Cairo_600SemiBold,
+    'Cairo-Bold': Cairo_700Bold,
+    'Cairo-Black': Cairo_900Black,
+    'Cairo': Cairo_400Regular,
   });
 
   useEffect(() => {
@@ -181,6 +209,10 @@ export default function RootLayout() {
     prefetchCatalogData().catch(() => {});
   }, []);
 
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
     <View style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
@@ -188,17 +220,21 @@ export default function RootLayout() {
           <DeviceCompatibilityProvider>
             <I18nProvider>
               <AuthProvider>
-                <GlobalCatalogFilterProvider>
-                  <SmartFilterOverlayProvider>
-                    <JobsProvider>
-                      <WalkthroughProvider>
-                        <GlobalAlertProvider>
-                          <AppShell fontsLoaded={fontsLoaded} />
-                        </GlobalAlertProvider>
-                      </WalkthroughProvider>
-                    </JobsProvider>
-                  </SmartFilterOverlayProvider>
-                </GlobalCatalogFilterProvider>
+                <NotificationProvider>
+                  <ChatProvider>
+                    <GlobalCatalogFilterProvider>
+                      <SmartFilterOverlayProvider>
+                        <JobsProvider>
+                          <WalkthroughProvider>
+                            <GlobalAlertProvider>
+                              <AppShell fontsLoaded={fontsLoaded} />
+                            </GlobalAlertProvider>
+                          </WalkthroughProvider>
+                        </JobsProvider>
+                      </SmartFilterOverlayProvider>
+                    </GlobalCatalogFilterProvider>
+                  </ChatProvider>
+                </NotificationProvider>
               </AuthProvider>
             </I18nProvider>
           </DeviceCompatibilityProvider>

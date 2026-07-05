@@ -2,7 +2,7 @@
   "expo": {
     "name": "Direct Jobs",
     "slug": "direct-jobs",
-    "version": "1.0.23",
+    "version": "1.0.24",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "directjobs",
@@ -32,7 +32,8 @@
         "backgroundColor": "#fb8c00"
       },
       "package": "app.tadabeer.amatran",
-      "versionCode": 17,
+      "googleServicesFile": "./google-services.json",
+      "versionCode": 18,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",

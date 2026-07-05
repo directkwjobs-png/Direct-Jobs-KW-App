@@ -665,43 +665,41 @@ export default function SectorProfessionsScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
-            <View
-              style={{
-                flex: 1,
-                marginLeft: isRTL ? 0 : 10,
-                marginRight: isRTL ? 10 : 0,
-                alignItems: isRTL ? "flex-end" : "flex-start",
-              }}
-            >
-              <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>{headerTitle}</Text>
-              <Text style={[styles.headerSubtitle, { textAlign: isRTL ? "right" : "left" }]}>
-                {t("sectorBrowse.header.subtitle")}
-              </Text>
-            </View>
-            <SmartFilterHeaderButton />
+          <View
+            style={{
+              flex: 1,
+              marginLeft: isRTL ? 0 : 10,
+              marginRight: isRTL ? 10 : 0,
+              alignItems: isRTL ? "flex-end" : "flex-start",
+            }}
+          >
+            <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>{headerTitle}</Text>
+            <Text style={[styles.headerSubtitle, { textAlign: isRTL ? "right" : "left" }]}>
+              {t("sectorBrowse.header.subtitle")}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+          <SmartFilterHeaderButton />
+        </View>
+      </SafeAreaView>
 
       <View style={styles.body}>
-        <View style={{ padding: 16, paddingBottom: 8 }}>
-          <View style={styles.searchRow}>
+        <View style={styles.searchBarWrap}>
+          <View style={[styles.searchBar, { flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 12 }]}>
+            <Feather name="search" size={16} color="#9aa0b4" />
             <TextInput
               value={q}
               onChangeText={setQ}
               placeholder={t("sectorBrowse.search.placeholder")}
               placeholderTextColor="#9aa0b4"
-              style={styles.input}
-              textAlign={isRTL ? "right" : "left"}
+              style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
             />
           </View>
         </View>
@@ -796,60 +794,77 @@ export default function SectorProfessionsScreen() {
 /* ========================= STYLES ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: ORANGE },
-  body: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
+  body: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  center: { alignItems: "center", justifyContent: "center", backgroundColor: "#f5f5f5" },
-  invalidText: { color: ORANGE, fontSize: 16, fontWeight: "800", marginTop: 12 },
+  center: { alignItems: "center", justifyContent: "center", backgroundColor: "#F7F7F7" },
+  invalidText: { color: ORANGE, fontSize: 16, fontFamily: "Cairo-Bold", marginTop: 12 },
   goBackBtn: { marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, backgroundColor: ORANGE, borderRadius: 8 },
-  goBackText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  goBackText: { color: "#fff", fontSize: 14, fontFamily: "Cairo-Bold" },
 
-  headerGradient: {
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 6 : 0,
-    paddingBottom: 14,
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  headerRow: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4, alignItems: "center" },
+  headerRow: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    alignItems: "center",
+  },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { 
-    fontSize: 26, 
-    color: "#fff",
-    fontFamily: isRTL_Static ? 'Almarai-ExtraBold' : 'Inter-Black',
-    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+  headerTitle: {
+    fontSize: 20,
+    color: "#111111",
+    fontFamily: "Cairo-Bold",
   },
-  headerSubtitle: { 
-    fontSize: 18, 
-    color: "#ffffff", 
-    marginTop: 6, 
-    fontFamily: isRTL_Static ? 'Almarai-Bold' : 'Inter-Bold',
-    fontWeight: Platform.OS === 'ios' ? undefined : '700',
+  headerSubtitle: {
+    fontSize: 13,
+    color: "#6F747A",
+    marginTop: 2,
+    fontFamily: "Cairo-Regular",
   },
 
-  searchRow: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    borderWidth: 1.6,
-    borderColor: ORANGE,
-    height: 52,
-    justifyContent: "center",
-    paddingHorizontal: 14,
+  searchBarWrap: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
   },
-  input: { color: "#0f172a", fontSize: 15, height: 52 },
+  searchBar: {
+    backgroundColor: "#F5F5F5",
+    borderRadius: 26,
+    alignItems: "center",
+    paddingVertical: 2,
+  },
+  searchInput: {
+    flex: 1,
+    height: 38,
+    fontSize: 14,
+    color: "#111111",
+    fontFamily: "Cairo-Regular",
+  },
 
-  h3Wrap: { backgroundColor: "#f5f5f5", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6 },
+  h3Wrap: { backgroundColor: "#F7F7F7", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6 },
   h3Box: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: ORANGE },
   h3: { 
-    fontSize: 15, 
+    fontSize: 13, 
     color: "#ffffff",
-    fontFamily: isRTL_Static ? 'Almarai-Bold' : 'Inter-Bold',
-    fontWeight: Platform.OS === 'ios' ? undefined : '900',
+    fontFamily: "Cairo-Bold",
   },
 
   rowWrap: { justifyContent: "space-between", gap: GAP, marginBottom: GAP },

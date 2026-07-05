@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "221079308331",
+    "project_id": "direct-jobs-bdcbe",
+    "storage_bucket": "direct-jobs-bdcbe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:221079308331:android:72389953a96b11aa77c26e",
+        "android_client_info": {
+          "package_name": "app.tadabeer.amatran"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAh5wHjyb2JFCnD1xmH96G1tV-mQYZVB1s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

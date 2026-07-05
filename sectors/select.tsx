@@ -368,24 +368,22 @@ export default function JobSeekerSelectSector() {
   if (loading) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+        <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-        <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-          <SafeAreaView edges={["top"]}>
-            <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-                <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-              </TouchableOpacity>
-              <View style={{ flex: 1 }} />
-              <SmartFilterHeaderButton />
-            </View>
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }} />
+            <SmartFilterHeaderButton />
+          </View>
 
-            <View style={[styles.headerRow, { alignItems: "center" }]}>
-              <Text style={[styles.headerTitle, { textAlign: "center" }]}>{t("jobSectorPick.v2.headerTitle")}</Text>
-              <Text style={[styles.headerSubtitle, { textAlign: "center" }]}>{headerSubtitle}</Text>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+          <View style={[styles.headerRow, { alignItems: "center" }]}>
+            <Text style={[styles.headerTitle, { textAlign: "center" }]}>{t("jobSectorPick.v2.headerTitle")}</Text>
+            <Text style={[styles.headerSubtitle, { textAlign: "center" }]}>{headerSubtitle}</Text>
+          </View>
+        </SafeAreaView>
 
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color={ORANGE} />
@@ -397,27 +395,25 @@ export default function JobSeekerSelectSector() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
-            <View style={{ flex: 1 }} />
-            <SmartFilterHeaderButton />
-          </View>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }} />
+          <SmartFilterHeaderButton />
+        </View>
 
-          <View style={[styles.headerRow, { alignItems: "center" }]}>
-            <Text style={[styles.headerTitle, { textAlign: "center" }]}>{t("jobSectorPick.v2.headerTitle")}</Text>
-            <Text style={[styles.headerSubtitle, { textAlign: "center" }]}>{headerSubtitle}</Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+        <View style={[styles.headerRow, { alignItems: "center" }]}>
+          <Text style={[styles.headerTitle, { textAlign: "center" }]}>{t("jobSectorPick.v2.headerTitle")}</Text>
+          <Text style={[styles.headerSubtitle, { textAlign: "center" }]}>{headerSubtitle}</Text>
+        </View>
+      </SafeAreaView>
 
-      <View style={styles.h3Wrap}>
-        <Text style={styles.h3}>{t("jobSectorPick.v2.availableSectors")}</Text>
+      <View style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
+        <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>{t("jobSectorPick.v2.availableSectors")}</Text>
       </View>
 
       <FlatList
@@ -449,39 +445,60 @@ export default function JobSeekerSelectSector() {
 /* ========================= STYLES ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGradient: { paddingTop: Platform.OS === "android" ? 28 : 0, paddingBottom: 14 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
 
   headerTopRow: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingTop: 10,
     alignItems: "center",
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
 
   headerRow: { paddingHorizontal: 16, paddingTop: 6 },
-  headerTitle: { fontSize: 26, fontWeight: "900", color: "#fff" },
-  headerSubtitle: { fontSize: 18, color: "#fff", marginTop: 6, fontWeight: "700", fontFamily: "Calibri" },
+  headerTitle: { 
+    fontSize: 24, 
+    color: "#111111",
+    fontFamily: "Cairo-Black",
+  },
+  headerSubtitle: { 
+    fontSize: 15, 
+    color: "#6F747A", 
+    marginTop: 4, 
+    fontFamily: "Cairo-Regular",
+  },
 
   h3Wrap: {
-    backgroundColor: "#eeeeee",
+    backgroundColor: "#F7F7F7",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.08)",
-    alignItems: "flex-end",
+    borderBottomColor: "#F0F0F0",
   },
-  h3: { fontSize: 18, fontWeight: "900", color: ORANGE, textAlign: "right" },
+  h3: { 
+    fontSize: 16, 
+    color: ORANGE, 
+    fontFamily: "Cairo-Bold",
+  },
 
   listContent: { paddingHorizontal: H_PADDING, paddingTop: 14, paddingBottom: 0 },
 

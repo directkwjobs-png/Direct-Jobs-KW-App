@@ -65,7 +65,7 @@ function normalizeAlertCall(
   const normalizedTitle = asSafeText(title).trim();
   const normalizedMessage = asSafeText(message).trim();
   const normalizedButtons =
-    buttons && buttons.length ? buttons : [{ text: "OK", style: "default" }];
+    buttons && buttons.length ? buttons : [{ text: "OK", style: "default" as const }] as AppAlertButton[];
 
   return {
     id: makeId(),
@@ -107,7 +107,8 @@ export function installGlobalAlertBridge() {
   if (bridgeInstalled) return;
   bridgeInstalled = true;
 
-  Alert.alert = (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (Alert as any).alert = (
     title?: string,
     message?: string,
     buttons?: AppAlertButton[],

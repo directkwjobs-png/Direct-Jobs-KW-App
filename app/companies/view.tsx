@@ -92,28 +92,26 @@ export default function CompaniesViewScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent={Platform.OS === "android"} backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGrad}>
-        <SafeAreaView edges={["top"]}>
-          {/* زر الرجوع */}
-          <View style={[styles.headerTopRow, dirStyles.row]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
-            <View style={{ flex: 1 }} />
-          </View>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        {/* زر الرجوع */}
+        <View style={[styles.headerTopRow, dirStyles.row]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }} />
+        </View>
 
-          <View style={[styles.headerRowTextOnly, dirStyles.alignEnd]}>
-            <Text style={[styles.headerTitle, dirStyles.textAlign]}>
-              {t("home.appTitle") }
-            </Text>
-            <Text style={[styles.headerSubtitle, dirStyles.textAlign]}>
-              {t("home.appSubtitle")}
-            </Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+        <View style={[styles.headerRowTextOnly, dirStyles.alignEnd]}>
+          <Text style={[styles.headerTitle, dirStyles.textAlign]}>
+            {t("home.appTitle") }
+          </Text>
+          <Text style={[styles.headerSubtitle, dirStyles.textAlign]}>
+            {t("home.appSubtitle")}
+          </Text>
+        </View>
+      </SafeAreaView>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={styles.section}>
@@ -193,23 +191,32 @@ export default function CompaniesViewScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
   
-  headerGrad: { paddingBottom: 4 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
 
   headerTopRow: {
-    paddingHorizontal: 12,
-    paddingTop: 2,
+    paddingHorizontal: 16,
+    paddingTop: 10,
     alignItems: "center",
     justifyContent: "flex-start",
   },
 
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -221,29 +228,25 @@ const styles = StyleSheet.create({
 
   headerTitle: {
     fontSize: 28,
-    fontWeight: "900",
-    color: "#fff",
+    fontFamily: "Cairo-Black",
+    color: "#111111",
     letterSpacing: 0.4,
-    textShadowColor: "rgba(0,0,0,0.18)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   headerSubtitle: {
-    fontSize: 18,
-    color: "#fff",
+    fontSize: 16,
+    color: "#6F747A",
     marginTop: 6,
-    fontWeight: "700",
+    fontFamily: "Cairo-Regular",
   },
 
   section: { paddingHorizontal: 20, paddingVertical: 16 },
   bannerPlacement: { marginHorizontal: -20, marginTop: -16, marginBottom: 8 },
-  sectionTitle: { fontSize: 22, fontWeight: "800", color: "#1a237e", marginBottom: 4 },
+  sectionTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111827", marginBottom: 12 },
 
   actionCard: {
     marginTop: 12,
     borderRadius: 16,
     overflow: "hidden",
-    elevation: 4,
   },
   actionCardGrad: { alignItems: "center", padding: 18 },
 
@@ -256,8 +259,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
 
-  actionTitle: { fontSize: 15, fontWeight: "800", color: "#fff", marginBottom: 4 },
-  actionText: { fontSize: 16, color: "#fff", opacity: 0.95, lineHeight: 20 },
+  actionTitle: { fontSize: 15, fontFamily: "Cairo-Bold", color: "#fff", marginBottom: 4 },
+  actionText: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#fff", opacity: 0.95, lineHeight: 20 },
 });
-
-

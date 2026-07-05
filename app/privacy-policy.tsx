@@ -215,35 +215,33 @@ export default function PrivacyPolicyScreen() {
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
+        barStyle="dark-content"
         translucent={Platform.OS === "android"}
         backgroundColor="transparent"
       />
 
       {/* Header */}
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]} style={{ flex: 0 }}>
-          <View style={[styles.header, dirRow]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.headerIconBtn} activeOpacity={0.8}>
-              <Feather
-                name="chevron-left"
-                size={20}
-                color="#fff"
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.header, dirRow]}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton} activeOpacity={0.8}>
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
+          </TouchableOpacity>
 
-            <View style={[styles.headerTitleWrap, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <Feather name="shield" size={18} color="#fff" />
-              <Text style={[styles.headerTitle, dirText]} numberOfLines={1}>
-                {doc?.title || (isRTL ? "سياسة الخصوصية" : "Privacy Policy")}
-              </Text>
-            </View>
-
-            <View style={{ width: 36, height: 36 }} />
+          <View style={[styles.headerTitleWrap, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <Feather name="shield" size={18} color="#111111" />
+            <Text style={[styles.headerTitle, dirText]} numberOfLines={1}>
+              {doc?.title || (isRTL ? "سياسة الخصوصية" : "Privacy Policy")}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+
+          <View style={{ width: 36, height: 36 }} />
+        </View>
+      </SafeAreaView>
 
       {/* Content */}
       <ScrollView
@@ -320,9 +318,19 @@ export default function PrivacyPolicyScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F3F4F6" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGradient: { paddingBottom: 12 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 4,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   header: {
     alignItems: "center",
     paddingHorizontal: 16,
@@ -330,12 +338,11 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
     justifyContent: "space-between",
   },
-  headerIconBtn: {
+  backButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -345,7 +352,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
-  headerTitle: { fontSize: 16, fontWeight: "900", color: "#fff" },
+  headerTitle: { fontSize: 16, fontFamily: "Cairo-Bold", color: "#111111" },
 
   content: { flex: 1 },
 
@@ -359,7 +366,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  loadingText: { fontSize: 12.5, color: "#4b5563", fontWeight: "800" },
+  loadingText: { fontSize: 12.5, color: "#4b5563", fontFamily: "Cairo-Bold" },
 
   sectionCard: {
     backgroundColor: "#ffffff",
@@ -372,26 +379,26 @@ const styles = StyleSheet.create({
 
   sectionMainTitle: {
     fontSize: 15,
-    fontWeight: "900",
+    fontFamily: "Cairo-Bold",
     color: "#111827",
     marginBottom: 10,
   },
 
   h1: {
     fontSize: 16,
-    fontWeight: "900",
+    fontFamily: "Cairo-Bold",
     color: "#111827",
     marginBottom: 8,
   },
   h3: {
     fontSize: 13,
-    fontWeight: "900",
+    fontFamily: "Cairo-Bold",
     color: "#111827",
     marginTop: 10,
     marginBottom: 4,
   },
 
-  paragraph: { fontSize: 12.5, color: "#4b5563", lineHeight: 20 },
+  paragraph: { fontSize: 12.5, color: "#4b5563", lineHeight: 20, fontFamily: "Cairo-Regular" },
 
   listRow: {
     marginTop: 6,
@@ -400,7 +407,7 @@ const styles = StyleSheet.create({
   },
   bulletDot: {
     fontSize: 14,
-    fontWeight: "900",
+    fontFamily: "Cairo-Bold",
     color: "#111827",
     marginTop: 1,
     width: 18,
@@ -408,7 +415,7 @@ const styles = StyleSheet.create({
   },
   numberDot: {
     fontSize: 12.5,
-    fontWeight: "900",
+    fontFamily: "Cairo-Bold",
     color: "#111827",
     marginTop: 1,
     width: 24,
@@ -421,14 +428,14 @@ const styles = StyleSheet.create({
     color: "#4b5563",
     fontSize: 12.5,
     lineHeight: 20,
-    fontWeight: "800",
+    fontFamily: "Cairo-Bold",
     marginTop: 6,
   },
 
   versionNote: {
     marginTop: 4,
     color: "#6b7280",
-    fontWeight: "700",
+    fontFamily: "Cairo-Regular",
     fontSize: 11.5,
   },
 });

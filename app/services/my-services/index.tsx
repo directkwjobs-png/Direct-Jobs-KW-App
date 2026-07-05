@@ -36,14 +36,27 @@ export default function MyServicesScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
-        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
           </TouchableOpacity>
-          <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>{title}</Text>
-          <TouchableOpacity style={styles.addBtn} onPress={() => router.push("/services/create" as any)}>
-            <Feather name="plus" size={16} color="#fff" />
+          <Text style={styles.headerTitle}>{title}</Text>
+          <TouchableOpacity 
+            style={[styles.addBtn, isRTL ? { left: 16 } : { right: 16 }]} 
+            onPress={() => router.push("/services/create" as any)}
+            activeOpacity={0.8}
+          >
+            <Feather name="plus" size={20} color="#333333" />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -105,24 +118,45 @@ export default function MyServicesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.22)",
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
   },
-  title: { flex: 1, color: "#fff", fontWeight: "900", fontSize: 18 },
-  addBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
+  header: {
+    height: 56,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1f2937",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
+  },
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    zIndex: 1,
+    textAlign: "center",
+  },
+  addBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
   },
   tabs: { padding: 12, gap: 8 },
   tab: {

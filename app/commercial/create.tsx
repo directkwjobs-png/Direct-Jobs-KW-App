@@ -69,6 +69,18 @@ async function fileUriToUint8Array(uri: string) {
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
 }
 
+/** Resize to 512px JPEG and return as base64 data URL for the moderation API call */
+async function imageUriToModerationDataUrl(uri: string): Promise<string | null> {
+  try {
+    const m = await ImageManipulator.manipulateAsync(
+      uri,
+      [{ resize: { width: 512 } }],
+      { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+    );
+    return m.base64 ? `data:image/jpeg;base64,${m.base64}` : null;
+  } catch { return null; }
+}
+
 export default function CreateCommercialAdScreen() {
   const router = useRouter();
   const { user } = useAuth();
@@ -82,6 +94,7 @@ export default function CreateCommercialAdScreen() {
   const [weeks, setWeeks] = useState(1);
   const [image, setImage] = useState<LocalImg | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [moderating, setModerating] = useState(false);
   const [step, setStep] = useState(1); // Wizard step
 
   const [waDialCode, setWaDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
@@ -112,6 +125,7 @@ export default function CreateCommercialAdScreen() {
   };
 
   const pickImage = async () => {
+    if (moderating || submitting) return;
     const mediaTypes = (ImagePicker as any).MediaType?.Images
       ? [(ImagePicker as any).MediaType.Images]
       : ["images"];
@@ -129,6 +143,43 @@ export default function CreateCommercialAdScreen() {
       [{ resize: { width: 1200 } }],
       { compress: 0.82, format: ImageManipulator.SaveFormat.JPEG }
     );
+
+    // ── AI Content Moderation ─────────────────────────────────────────────────
+    setModerating(true);
+    try {
+      const dataUrl = await imageUriToModerationDataUrl(manipulated.uri);
+      if (!dataUrl) {
+        Alert.alert(
+          isRTL ? "خطأ" : "Error",
+          isRTL ? "تعذر معالجة الصورة للفحص." : "Could not process image for safety check."
+        );
+        return;
+      }
+      const { data: modResult } = await supabase.functions.invoke("moderate_image", {
+        body: { image: dataUrl },
+      });
+      if (modResult?.flagged) {
+        Alert.alert(
+          isRTL ? "الصورة مرفوضة" : "Image Rejected",
+          isRTL
+            ? "هذه الصورة تنتهك سياسة المحتوى. الرجاء اختيار صورة أخرى."
+            : "This image violates our content policy. Please choose a different image."
+        );
+        return;
+      }
+      if (modResult?.ok === false) {
+        Alert.alert(
+          isRTL ? "فشل الفحص" : "Check Failed",
+          isRTL
+            ? "لا يمكن التحقق من أمان الصورة. حاول مجدداً."
+            : "Could not verify image safety. Please try again."
+        );
+        return;
+      }
+    } finally {
+      setModerating(false);
+    }
+    // ─────────────────────────────────────────────────────────────────────────
 
     setImage({
       uri: manipulated.uri,
@@ -245,18 +296,24 @@ export default function CreateCommercialAdScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
-        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity 
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity
             onPress={() => {
               if (step === 2) setStep(1);
               else router.back();
-            }} 
-            style={styles.back}
+            }}
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
+            activeOpacity={0.8}
           >
-            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
+          <Text style={styles.headerTitle}>
             {step === 1 ? (isRTL ? "اختر الفئة" : "Select Category") : (t as any)("commercialAds.create.title")}
           </Text>
         </View>
@@ -299,8 +356,15 @@ export default function CreateCommercialAdScreen() {
         <Text style={[styles.label, { textAlign: isRTL ? "right" : "left", marginTop: 16 }]}>
           {(t as any)(image ? "commercialAds.create.changeBanner" : "commercialAds.create.uploadBanner")}
         </Text>
-        <TouchableOpacity style={styles.bannerPick} onPress={pickImage}>
-          {image ? (
+        <TouchableOpacity style={styles.bannerPick} onPress={pickImage} disabled={moderating || submitting}>
+          {moderating ? (
+            <View style={styles.bannerEmpty}>
+              <ActivityIndicator color={ORANGE} size="large" />
+              <Text style={[styles.bannerEmptyText, { color: ORANGE, marginTop: 8 }]}>
+                {isRTL ? "جاري الفحص..." : "Checking image..."}
+              </Text>
+            </View>
+          ) : image ? (
             <ExpoImage source={{ uri: image.uri }} style={styles.bannerPreview} contentFit="cover" />
           ) : (
             <View style={styles.bannerEmpty}>
@@ -428,17 +492,36 @@ export default function CreateCommercialAdScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
-  back: {
-    width: 36,
-    height: 36,
-    borderRadius: 999,
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  header: {
+    height: 56,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.22)",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
   },
-  headerTitle: { flex: 1, color: "#fff", fontWeight: "900", fontSize: 18 },
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    zIndex: 1,
+    textAlign: "center",
+  },
   label: { color: "#111827", fontWeight: "900", marginBottom: 6, fontSize: 13 },
   hint: { color: "#9CA3AF", fontWeight: "600", fontSize: 11, marginBottom: 6 },
   chip: {

@@ -62,3 +62,7 @@ pc-api-key.json
 # IDE / tooling local
 .cursor/
 .idea/
+
+# Figma Design System cache
+.figma-cache.json
+

@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
@@ -118,7 +119,7 @@ export default function CommercialAdsScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={styles.headerSafe}>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity
             style={styles.backBtn}
@@ -128,7 +129,7 @@ export default function CommercialAdsScreen() {
             <Feather
               name="arrow-left"
               size={20}
-              color="#fff"
+              color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
           </TouchableOpacity>
@@ -250,30 +251,35 @@ export default function CommercialAdsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  headerSafe: { backgroundColor: ORANGE, paddingBottom: 10 },
-  headerRow: { paddingHorizontal: 16, paddingTop: 6, alignItems: "center" },
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+  },
+  headerRow: { paddingHorizontal: 16, paddingTop: 10, flexDirection: "row", alignItems: "center", gap: 10 },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.22)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { color: "#fff", fontWeight: "900", fontSize: 20 },
-  headerSubtitle: { color: "rgba(255,255,255,0.85)", fontWeight: "700", fontSize: 12, marginTop: 2 },
+  headerTitle: { color: "#111111", fontFamily: "Cairo-Black", fontSize: 22 },
+  headerSubtitle: { color: "#6F747A", fontFamily: "Cairo-Regular", fontSize: 12, marginTop: 2 },
   searchRow: {
     marginHorizontal: 16,
-    marginTop: 10,
-    backgroundColor: "#fff",
-    borderRadius: 12,
+    marginTop: 12,
+    backgroundColor: "#F5F5F5",
+    borderRadius: 26,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
     alignItems: "center",
     gap: 8,
   },
-  searchInput: { flex: 1, color: "#111827", fontWeight: "700", fontSize: 13, padding: 0 },
+  searchInput: { flex: 1, color: "#222222", fontFamily: "Cairo-Regular", fontSize: 15, padding: 0 },
   stripWrap: { backgroundColor: "#fff", borderBottomWidth: 1, borderColor: "#f3f4f6", paddingVertical: 10 },
   chip: {
     paddingHorizontal: 12,

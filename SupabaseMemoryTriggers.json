@@ -7,6 +7,13 @@
     "trigger_logic": "EXECUTE FUNCTION set_updated_at()"
   },
   {
+    "table_name": "app_chat_messages",
+    "trigger_name": "trg_update_chat_room_last_message",
+    "timing": "AFTER",
+    "event": "INSERT",
+    "trigger_logic": "EXECUTE FUNCTION fn_update_chat_room_last_message()"
+  },
+  {
     "table_name": "app_companies",
     "trigger_name": "trg_app_companies_updated_at",
     "timing": "BEFORE",

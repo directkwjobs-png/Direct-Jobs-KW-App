@@ -25,6 +25,11 @@
     "sql_logic": "\r\n  select cm.company_id\r\n  from public.app_company_members cm\r\n  where cm.user_id = auth.uid()\r\n  order by case when cm.role='owner' then 0 when cm.role='admin' then 1 else 2 end\r\n  limit 1;\r\n"
   },
   {
+    "function_name": "fn_update_chat_room_last_message",
+    "return_type": "trigger",
+    "sql_logic": "\r\nBEGIN\r\n  UPDATE public.app_chat_rooms\r\n  SET\r\n    last_message_text = NEW.message_text,\r\n    last_message_at = NEW.created_at,\r\n    updated_at = NEW.created_at\r\n  WHERE id = NEW.room_id;\r\n  RETURN NEW;\r\nEND;\r\n"
+  },
+  {
     "function_name": "get_application_view_stats",
     "return_type": "record",
     "sql_logic": "\r\n  select\r\n    (select count(*) from public.app_application_views v\r\n      where v.application_id = p_application_id) as total_views,\r\n\r\n    (select count(distinct v.viewer_company_id) from public.app_application_views v\r\n      where v.application_id = p_application_id\r\n        and v.viewer_company_id is not null) as companies_views\r\n  where exists (\r\n    select 1\r\n    from public.app_applications a\r\n    where a.id = p_application_id\r\n      and a.applicant_user_id = auth.uid()\r\n  );\r\n"
@@ -52,12 +57,12 @@
   {
     "function_name": "is_admin",
     "return_type": "boolean",
-    "sql_logic": "\r\n  select\r\n    coalesce(\r\n      (auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean,\r\n      false\r\n    )\r\n"
+    "sql_logic": "\r\n  select exists (\r\n    select 1\r\n    from public.app_profiles p\r\n    where p.id = uid\r\n      and p.is_admin = true\r\n      and p.is_banned = false\r\n  );\r\n"
   },
   {
     "function_name": "is_admin",
     "return_type": "boolean",
-    "sql_logic": "\r\n  select exists (\r\n    select 1\r\n    from public.app_profiles p\r\n    where p.id = uid\r\n      and p.is_admin = true\r\n      and p.is_banned = false\r\n  );\r\n"
+    "sql_logic": "\r\n  select\r\n    coalesce(\r\n      (auth.jwt() -> 'app_metadata' ->> 'is_admin')::boolean,\r\n      false\r\n    )\r\n"
   },
   {
     "function_name": "set_updated_at",

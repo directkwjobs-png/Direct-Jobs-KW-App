@@ -10,12 +10,23 @@ const ar = {
     title: "الإعدادات",
 
     account_section: "الحساب",
-    full_name: "الاسم الكامل",
+    full_name: "الاسم ",
     email: "البريد الإلكتروني",
     account_type: "نوع الحساب",
     account_job_seeker: "باحث عن عمل",
     account_company: "شركة / صاحب عمل",
     account_unknown: "غير محدد",
+    password_security: "كلمة المرور والأمان",
+    phone: "رقم الجوال",
+
+    notifications_section: "الإشعارات",
+    job_notifications: "إشعارات الوظائف",
+    message_notifications: "إشعارات الرسائل",
+    order_updates: "تحديثات الطلبات",
+
+    app_section: "التطبيق",
+    dark_mode: "الوضع الليلي",
+    language: "اللغة",
 
     language_section: "اللغة والواجهة",
     language_hint: "اختر لغة واجهة التطبيق.",
@@ -26,7 +37,7 @@ const ar = {
     contact_us: "تواصل معنا",
     contact_desc: "دعم فني واستفسارات عن المنصة.",
     change_password: "تغيير كلمة المرور",
-    logout: "تسجيل الخروج من هذا الجهاز",
+    logout: "تسجيل الخروج من هذاالجهاز",
     logout_confirm_title: "تسجيل الخروج",
     logout_confirm_msg: "هل أنت متأكد من تسجيل الخروج؟",
     cancel: "إلغاء",
@@ -43,163 +54,168 @@ const ar = {
   },
 
   // ✅ Arabic (add missing keys)
-changePassword: {
-  title: "تغيير كلمة المرور",
-  updatingTitle: "تحديث كلمة المرور",
-  updatingHint: "لأمان حسابك، استخدم كلمة مرور قوية ولا تشاركها مع أي شخص.",
+  changePassword: {
+    title: "تغيير كلمة المرور",
+    updatingTitle: "تحديث كلمة المرور",
+    updatingHint: "لأمان حسابك، استخدم كلمة مرور قوية ولا تشاركها مع أي شخص.",
 
-  currentPassword: "كلمة المرور الحالية",
-  newPassword: "كلمة المرور الجديدة",
-  confirmNewPassword: "تأكيد كلمة المرور الجديدة",
+    currentPassword: "كلمة المرور الحالية",
+    newPassword: "كلمة المرور الجديدة",
+    confirmNewPassword: "تأكيد كلمة المرور الجديدة",
 
-  currentPlaceholder: "أدخل كلمة المرور الحالية",
-  newPlaceholder: "أدخل كلمة المرور الجديدة",
-  confirmPlaceholder: "أعد كتابة كلمة المرور الجديدة",
+    currentPlaceholder: "أدخل كلمة المرور الحالية",
+    newPlaceholder: "أدخل كلمة المرور الجديدة",
+    confirmPlaceholder: "أعد كتابة كلمة المرور الجديدة",
 
-  saveButton: "حفظ كلمة المرور",
-  lockedButton: "مقفول مؤقتًا",
+    saveButton: "حفظ كلمة المرور",
+    lockedButton: "مقفول مؤقتًا",
 
-  redirectLoading: "جاري التحويل لصفحة تسجيل الدخول...",
+    redirectLoading: "جاري التحويل لصفحة تسجيل الدخول...",
 
-  // Alerts
-  alertTitleWarning: "تنبيه",
-  alertFillAll: "رجاءً املأ جميع الحقول.",
-  alertNewTooShort: "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.",
-  alertConfirmNotMatch: "تأكيد كلمة المرور لا يطابق الكلمة الجديدة.",
-  alertNewSameAsOld: "يجب أن تكون كلمة المرور الجديدة مختلفة عن الحالية.",
+    // Alerts
+    alertTitleWarning: "تنبيه",
+    alertFillAll: "رجاءً املأ جميع الحقول.",
+    alertNewTooShort: "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.",
+    alertConfirmNotMatch: "تأكيد كلمة المرور لا يطابق الكلمة الجديدة.",
+    alertNewSameAsOld: "يجب أن تكون كلمة المرور الجديدة مختلفة عن الحالية.",
 
-  alertTooManyAttempts: "محاولات كثيرة. جرّب بعد {{seconds}} ثانية.",
-  attemptsLeft: "محاولات متبقية: {{left}}",
+    alertTooManyAttempts: "محاولات كثيرة. جرّب بعد {{seconds}} ثانية.",
+    attemptsLeft: "محاولات متبقية: {{left}}",
 
-  alertErrorTitle: "خطأ",
-  alertEmailMissing: "لا يوجد بريد مرتبط بالحساب. سجّل دخول من جديد.",
-  alertCurrentWrong: "كلمة المرور الحالية غير صحيحة.",
-  alertGenericError: "حدث خطأ أثناء تغيير كلمة المرور. حاول مرة أخرى.",
+    alertErrorTitle: "خطأ",
+    alertEmailMissing: "لا يوجد بريد مرتبط بالحساب. سجّل دخول من جديد.",
+    alertCurrentWrong: "كلمة المرور الحالية غير صحيحة.",
+    alertGenericError: "حدث خطأ أثناء تغيير كلمة المرور. حاول مرة أخرى.",
 
-  alertSuccessTitle: "تم",
-  alertSuccessMsg: "تم تغيير كلمة المرور بنجاح.",
-  alertSuccessOk: "حسناً",
-},
+    alertSuccessTitle: "تم",
+    alertSuccessMsg: "تم تغيير كلمة المرور بنجاح.",
+    alertSuccessOk: "حسناً",
+  },
 
+  // ✅ Arabic (add missing keys)
+  forgotPassword: {
+    title: "نسيت كلمة المرور",
 
-// ✅ Arabic (add missing keys)
-forgotPassword: {
-  title: "نسيت كلمة المرور",
+    // Stages
+    recoverTitle: "استرجاع حسابك",
+    setNewTitle: "تعيين كلمة مرور جديدة",
+    hint: "أدخل بريدك الإلكتروني وسنرسل لك رابط الاستعادة.",
+    setNewHint: "اكتب كلمة مرور جديدة الآن.",
 
-  // Stages
-  recoverTitle: "استرجاع حسابك",
-  setNewTitle: "تعيين كلمة مرور جديدة",
-  hint: "أدخل بريدك الإلكتروني وسنرسل لك رابط الاستعادة.",
-  setNewHint: "اكتب كلمة مرور جديدة الآن.",
+    // Labels / Placeholders
+    emailLabel: "البريد الإلكتروني",
+    emailPlaceholder: "اكتب البريد الإلكتروني المرتبط بحسابك",
 
-  // Labels / Placeholders
-  emailLabel: "البريد الإلكتروني",
-  emailPlaceholder: "اكتب البريد الإلكتروني المرتبط بحسابك",
+    newPasswordLabel: "كلمة المرور الجديدة",
+    newPasswordPlaceholder: "أدخل كلمة المرور الجديدة",
 
-  newPasswordLabel: "كلمة المرور الجديدة",
-  newPasswordPlaceholder: "أدخل كلمة المرور الجديدة",
+    confirmPasswordLabel: "تأكيد كلمة المرور",
+    confirmPasswordPlaceholder: "أعد كتابة كلمة المرور الجديدة",
 
-  confirmPasswordLabel: "تأكيد كلمة المرور",
-  confirmPasswordPlaceholder: "أعد كتابة كلمة المرور الجديدة",
+    // Buttons
+    sendLinkBtn: "إرسال رابط الاستعادة",
+    resetButton: "تغيير كلمة المرور",
+    backToRequest: "رجوع لإرسال الرابط",
 
-  // Buttons
-  sendLinkBtn: "إرسال رابط الاستعادة",
-  resetButton: "تغيير كلمة المرور",
-  backToRequest: "رجوع لإرسال الرابط",
+    // Info messages
+    recoveryReady: "تم فتح رابط الاستعادة. يمكنك الآن تعيين كلمة مرور جديدة.",
+    safeSuccessMsg:
+      "إذا كان هذا الإيميل مسجلًا لدينا، سيتم إرسال رابط إعادة تعيين كلمة المرور إليه خلال لحظات.",
+    passwordUpdatedMsg: "تم تغيير كلمة المرور بنجاح. سجل دخولك من جديد.",
 
-  // Info messages
-  recoveryReady: "تم فتح رابط الاستعادة. يمكنك الآن تعيين كلمة مرور جديدة.",
-  safeSuccessMsg:
-    "إذا كان هذا الإيميل مسجلًا لدينا، سيتم إرسال رابط إعادة تعيين كلمة المرور إليه خلال لحظات.",
-  passwordUpdatedMsg: "تم تغيير كلمة المرور بنجاح. سجل دخولك من جديد.",
+    // Cooldown
+    cooldownMsg: "انتظر قليلًا قبل إعادة المحاولة.",
 
-  // Cooldown
-  cooldownMsg: "انتظر قليلًا قبل إعادة المحاولة.",
+    // Alerts
+    alertWarningTitle: "تنبيه",
+    alertFillAll: "رجاءً املأ جميع الحقول.",
+    alertEmailInvalid: "يرجى إدخال بريد إلكتروني صحيح.",
+    alertNewTooShort: "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.",
+    alertConfirmNotMatch: "كلمتا المرور غير متطابقتين.",
 
-  // Alerts
-  alertWarningTitle: "تنبيه",
-  alertFillAll: "رجاءً املأ جميع الحقول.",
-  alertEmailInvalid: "يرجى إدخال بريد إلكتروني صحيح.",
-  alertNewTooShort: "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.",
-  alertConfirmNotMatch: "كلمتا المرور غير متطابقتين.",
+    alertErrorTitle: "خطأ",
+    recoverySessionMissing:
+      "لم يتم العثور على جلسة استعادة. افتح رابط الاستعادة من الإيميل أولاً.",
+    alertGenericError: "حدث خطأ غير متوقع. حاول مرة أخرى.",
 
-  alertErrorTitle: "خطأ",
-  recoverySessionMissing:
-    "لم يتم العثور على جلسة استعادة. افتح رابط الاستعادة من الإيميل أولاً.",
-  alertGenericError: "حدث خطأ غير متوقع. حاول مرة أخرى.",
+    alertSuccessTitle: "تم",
+    alertSuccessGoLogin: "تسجيل الدخول",
+  },
 
-  alertSuccessTitle: "تم",
-  alertSuccessGoLogin: "تسجيل الدخول",
-},
+  // ✅ Arabic (add missing keys)
+  login: {
+    title: "جاهز للبدء؟",
+    subtitleTop: "سجّل دخولك الآن واختر نوع الحساب المناسب لك",
+    subtitleSmall: "يمكنك الدخول كأصحاب شركات وروّاد أعمال أو كباحث عن عمل",
 
- // ✅ Arabic (add missing keys)
-login: {
-  title: "جاهز للبدء؟",
-  subtitleTop: "سجّل دخولك الآن واختر نوع الحساب المناسب لك",
-  subtitleSmall: "يمكنك الدخول كأصحاب شركات وروّاد أعمال أو كباحث عن عمل",
+    companyBtn: "أصحاب الشركات وروّاد الأعمال",
+    jobseekerBtn: "الباحثون عن عمل",
 
-  companyBtn: "أصحاب الشركات وروّاد الأعمال",
-  jobseekerBtn: "الباحثون عن عمل",
+    modeCompany: "تسجيل دخول لأصحاب الشركات وروّاد الأعمال",
+    modeJobseeker: "تسجيل دخول الباحثين عن عمل",
 
-  modeCompany: "تسجيل دخول لأصحاب الشركات وروّاد الأعمال",
-  modeJobseeker: "تسجيل دخول الباحثين عن عمل",
+    emailPlaceholder: "البريد الإلكتروني",
+    passwordPlaceholder: "كلمة المرور",
 
-  emailPlaceholder: "البريد الإلكتروني",
-  passwordPlaceholder: "كلمة المرور",
+    // Loading states
+    checkingSession: "جارٍ التحقق...",
+    buttonLoading: "جاري تسجيل الدخول...",
 
-  // Loading states
-  checkingSession: "جارٍ التحقق...",
-  buttonLoading: "جاري تسجيل الدخول...",
+    // Alerts / Errors
+    alertErrorTitle: "خطأ",
+    alertFillFields: "املأ الحقول بشكل صحيح.",
+    alertLoginFailed: "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.",
+    cooldownMsg: "انتظر قليلًا ثم حاول مجددًا.",
+    noSessionMsg:
+      "تم تسجيل الحساب لكن لا توجد جلسة. قد يكون البريد غير مُؤكّد أو إعدادات الدخول تغيّرت.",
+    bannedMsg: "هذا الحساب موقوف. تواصل مع الدعم.",
 
-  // Alerts / Errors
-  alertErrorTitle: "خطأ",
-  alertFillFields: "املأ الحقول بشكل صحيح.",
-  alertLoginFailed: "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.",
-  cooldownMsg: "انتظر قليلًا ثم حاول مجددًا.",
-  noSessionMsg: "تم تسجيل الحساب لكن لا توجد جلسة. قد يكون البريد غير مُؤكّد أو إعدادات الدخول تغيّرت.",
-  bannedMsg: "هذا الحساب موقوف. تواصل مع الدعم.",
+    // Buttons / CTAs
+    buttonCompany: "دخول أصحاب الشركات وروّاد الأعمال",
+    buttonJobseeker: "دخول الباحثين عن عمل",
 
-  // Buttons / CTAs
-  buttonCompany: "دخول أصحاب الشركات وروّاد الأعمال",
-  buttonJobseeker: "دخول الباحثين عن عمل",
-
-  dividerText: "أو",
-  registerText: "إنشاء حساب جديد",
-  backToHome: "العودة للرئيسية",
-  forgotPassword: "نسيت كلمة المرور؟",
-},
+    dividerText: "أو",
+    registerText: "إنشاء حساب جديد",
+    backToHome: "العودة للرئيسية",
+    forgotPassword: "نسيت كلمة المرور؟",
+  },
 
   register: {
     // Titles / Subtitles
     title: "إنشاء حساب",
     subtitleCompany: "أنشئ حساب شركة لبدء نشر الإعلانات والوظائف.",
     subtitleJobseeker: "أنشئ حساب باحث عن عمل للتقديم بسهولة.",
-  
+
     // Placeholders
-    fullNamePlaceholder: "الاسم الكامل",
+    fullNamePlaceholder: "الاسم ",
     companyNamePlaceholder: "اسم الشركة",
     emailPlaceholder: "البريد الإلكتروني",
     passwordPlaceholder: "كلمة المرور",
     confirmPasswordPlaceholder: "تأكيد كلمة المرور",
-  
+    nationalityPlaceholder: "الجنسية",
+    countryPlaceholder: "بلد الإقامة",
+    selectNationalityTitle: "اختر الجنسية",
+    selectCountryTitle: "اختر بلد الإقامة",
+    dropdownSearch: "بحث...",
+
     // Buttons / CTAs
     buttonCompany: "إنشاء حساب شركة",
     buttonJobseeker: "إنشاء حساب باحث عن عمل",
     loginCta: "لديك حساب؟ تسجيل الدخول",
     backToHome: "رجوع",
-  
+
     // Divider
     dividerText: "أو",
-  
+
     // ✅ Terms checkbox/text
     acceptTerms: "أوافق على الشروط والأحكام",
     mustAcceptTerms: "يجب الموافقة على الشروط والأحكام قبل إنشاء الحساب.",
-  
+
     // Terms text
     termsTextPart1: "بإنشاء حساب، أنت توافق على ",
     termsLink: "الشروط والأحكام",
     termsTextPart2: " وسياسة الاستخدام.",
-  
+
     // Alerts / Messages
     alertGenericError: "تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.",
     alertErrorTitle: "خطأ",
@@ -216,39 +232,39 @@ login: {
     verifyEmailMsg:
       "تم إنشاء الحساب. يرجى التحقق من البريد الإلكتروني لتفعيل الحساب ثم تسجيل الدخول.",
   },
- "search": {
-      "title": "البحث",
-      "inputPlaceholder": "ابحث عن وظيفة، مهنة، قطاع...",
-      "warningTitle": "تنبيه",
-      "totalResults": "إجمالي النتائج",
-      "hints": {
-        "startTyping": "ابدأ بالبحث...",
-        "minChars": "اكتب حرفين على الأقل",
-        "invalidQuery": "استخدم أحرف وأرقام فقط",
-        "noResults": "لا توجد نتائج مطابقة"
-      },
-      "sections": {
-        "sectors": "تصفية حسب القطاع",
-        "sectorsResults": "القطاعات",
-        "professionsResults": "المهن",
-        "jobsResults": "الوظائف"
-      },
-      "actions": {
-        "reset": "إلغاء"
-      },
-      "types": {
-        "sector": "قطاع",
-        "profession": "مهنة",
-        "job": "وظيفة"
-      },
-      "job": {
-        "fallbackTitle": "وظيفة"
-      },
-      "mode": {
-        "company": "أصحاب عمل",
-        "jobSeeker": "باحث عن عمل",
-      }
+  "search": {
+    "title": "البحث",
+    "inputPlaceholder": "ابحث عن وظيفة، مهنة، قطاع...",
+    "warningTitle": "تنبيه",
+    "totalResults": "إجمالي النتائج",
+    "hints": {
+      "startTyping": "ابدأ بالبحث...",
+      "minChars": "اكتب حرفين على الأقل",
+      "invalidQuery": "استخدم أحرف وأرقام فقط",
+      "noResults": "لا توجد نتائج مطابقة",
     },
+    "sections": {
+      "sectors": "تصفية حسب القطاع",
+      "sectorsResults": "القطاعات",
+      "professionsResults": "المهن",
+      "jobsResults": "الوظائف",
+    },
+    "actions": {
+      "reset": "إلغاء",
+    },
+    "types": {
+      "sector": "قطاع",
+      "profession": "مهنة",
+      "job": "وظيفة",
+    },
+    "job": {
+      "fallbackTitle": "وظيفة",
+    },
+    "mode": {
+      "company": "أصحاب عمل",
+      "jobSeeker": "باحث عن عمل",
+    },
+  },
   home: {
     appTitle: "تطبيق دايركت جوبز",
     appSubtitle: "منصة التوظيف",
@@ -265,36 +281,38 @@ login: {
 
     jobSeeker_outside: "قدم على الوظائف من الخارج للتوظيف داخل الكويت",
     jobSeeker_outside_desc: "تصفح بين القطاعات والمهن وقدّم على ما يناسبك",
-    TEST:"أطلع على المقدمين على وظائف في جميع القطاعات والمهن",
+    TEST: "أطلع على المقدمين على وظائف في جميع القطاعات والمهن",
     jobSeeker_partTime: "قدم على الوظائف الإضافية من داخل الكويت",
     jobSeeker_partTime_desc: "تصفح القطاعات والمهن للدوام جزئي صباحي أو مسائي",
-    jobSeeker_partTime_d:"بإذن عمل مؤقت",
+    jobSeeker_partTime_d: "بإذن عمل مؤقت",
   },
- view:{
-t1:"شاهد إعلانات الباحثون عن عمل داخل الكويت",
-t2:"عرض إعلانات الباحثين داخل الكويت حسب القطاع والمهنة",
-t3:"شاهد إعلانات الباحثون عن العمل من الخارج",
-t4:"للتوظيف داخل الكويت ",
-t5:"شاهد إعلانات الوظائف الإضافية من داخل الكويت",
-t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضافية داخل الكويت",
- },
+  view: {
+    t1: "شاهد إعلانات الباحثون عن عمل داخل الكويت",
+    t2: "عرض إعلانات الباحثين داخل الكويت حسب القطاع والمهنة",
+    t3: "شاهد إعلانات الباحثون عن العمل من الخارج",
+    t4: "للتوظيف داخل الكويت ",
+    t5: "شاهد إعلانات الوظائف الإضافية من داخل الكويت",
+    t6: "عرض إعلانات الدوام الجزئي/الوظائف الإضافية داخل الكويت",
+  },
   onboarding: {
     lang: { en: "English", ar: "العربية" },
     goalsBadge: "الأهداف",
     slide1: {
-      title: "إعلانات موثوقة وتواصل مباشر",
-      line1:
-        "من اليوم لا للوسيط لا للتعقيد لا للخسائر كن في المواجهة مباشرة مع شركات رائدة حين تقديمك مع دايريكت",
+      title: "وظيفتك القادمة تبدأ من هنا",
+      line1: "اكتشف فرصًا مهنية تناسب مهاراتك وطموحاتك في مختلف القطاعات.",
     },
     slide2: {
-      title: "شركات رائدة تشاهد إعلانك",
-      line1:
-        "الكثير من الشركات ورواد الأعمال يشاهدون إعلانك ويمكنهم التواصل معك دون أي وسيط أو تعقيدات",
+      title: "فرص مصممة لتناسبك",
+      line1: "احصل على توصيات وظيفية مبنية على خبراتك واهتماماتك المهنية.",
     },
     slide3: {
-      title: "جاهز للبدء؟",
-      line1: "سجّل دخولك الآن واختر نوع الحساب المناسب لك",
-      line2: "أصحاب الشركات وروّاد الأعمال أو الباحثون عن عمل",
+      title: "قدّم بسهولة وتواصل بثقة",
+      line1: "تقدّم للوظائف مباشرة وتابع طلباتك من خلال تجربة سلسة وواضحة.",
+    },
+    slide4: {
+      title: "تابع طلباتك أولاً بأول",
+      line1: "ابقَ على اطلاع بمراحل التوظيف وتحديثات طلباتك في مكان واحد.",
+      subtitleTop: "Ready to get STARTED?",
     },
     login: {
       company: "دخول أصحاب الشركات وروّاد الأعمال وللمطلعين",
@@ -302,9 +320,9 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
     },
     actions: {
       next: "التالي",
-      startNow: "ابدأ الآن",
-        view: "عرض الإعلان",
-
+      startNow: "إبدأ الآن",
+      view: "عرض الإعلان",
+      skip: "تخطي",
     },
   },
 
@@ -323,7 +341,7 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
     },
 
     fields: {
-      fullNameLabel: "الاسم الكامل",
+      fullNameLabel: "الاسم ",
       fullNamePlaceholder: "اكتب اسمك الكامل",
 
       usernameLabel: "اسم المستخدم (اختياري)",
@@ -337,6 +355,25 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
       emailPlaceholder: "اكتب بريدك الإلكتروني",
       emailReadOnlyLabel: "البريد الإلكتروني (غير قابل للتعديل)",
       cantEditEmail: "لا يمكن تعديل البريد الإلكتروني",
+
+      firstNameLabel: "الاسم الأول",
+      firstNamePlaceholder: "الاسم الأول",
+      lastNameLabel: "اسم العائلة",
+      lastNamePlaceholder: "اسم العائلة",
+      jobTitleLabel: "المسمى الوظيفي",
+      jobTitlePlaceholder: "المسمى الوظيفي",
+      cityCountryLabel: "المدينة/ الدولة",
+      cityCountryPlaceholder: "المدينة/ الدولة",
+      bioLabel: "نبذة عنك",
+      bioPlaceholder: "اكتب نبذة قصيرة عنك...",
+      experienceLabel: "الخبرات( السنوات)",
+      experiencePlaceholder: "الخبرات( السنوات)",
+      skillsLabel: "المهارات",
+      skillsPlaceholder: "المهارات",
+      linkedinLabel: "LinkedIn",
+      linkedinPlaceholder: "LinkedIn URL",
+      githubLabel: "GitHub",
+      githubPlaceholder: "GitHub URL",
     },
 
     actions: {
@@ -345,12 +382,14 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
 
     notes: {
       phoneReadOnly: "رقم الهاتف مربوط بالتحقق/السياسات ولا يمكن تغييره من هنا.",
-      emailReadOnly: "البريد مرتبط بحساب تسجيل الدخول (Auth) ولا يمكن تغييره من صفحة الملف الشخصي.",
-      policy: "ملاحظة: بعض الحقول غير قابلة للتعديل حسب سياسة التطبيق لتجنب تضارب (Auth vs Profile).",
+      emailReadOnly:
+        "البريد مرتبط بحساب تسجيل الدخول (Auth) ولا يمكن تغييره من صفحة الملف الشخصي.",
+      policy:
+        "ملاحظة: بعض الحقول غير قابلة للتعديل حسب سياسة التطبيق لتجنب تضارب (Auth vs Profile).",
     },
 
     alerts: {
-      enterFullName: "رجاءً أدخل الاسم الكامل.",
+      enterFullName: "رجاءً أدخل الاسم .",
       phoneInvalid: "رجاءً أدخل رقم هاتف صحيح.",
       emailInvalid: "رجاءً أدخل بريدًا إلكترونيًا صحيحًا.",
 
@@ -358,13 +397,42 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
       savedMsg: "تم تحديث بيانات ملفك الشخصي بنجاح.",
       saveError: "حدث خطأ أثناء حفظ التعديلات. حاول مرة أخرى.",
 
-      emailAuthUpdateFailed: "تعذر تحديث البريد في نظام تسجيل الدخول. حاول مرة أخرى.",
-      emailNeedsVerification: "تم طلب تغيير البريد. قد تحتاج لتأكيد البريد الجديد.",
+      emailAuthUpdateFailed:
+        "تعذر تحديث البريد في نظام تسجيل الدخول. حاول مرة أخرى.",
+      emailNeedsVerification:
+        "تم طلب تغيير البريد. قد تحتاج لتأكيد البريد الجديد.",
     },
   },
 
   profile: {
-    header: { title: "الملف الشخصي" },
+    header: { title: "حسابي" },
+
+    stats: {
+      applications: "طلب",
+      interviews: "مقابلة",
+      saved: "محفوظ",
+    },
+
+    menu: {
+      editProfile: "تعديل الملف الشخصي",
+      cvBuilder: "CV Builder",
+      savedJobs: "الوظائف المحفوظة",
+      myRequests: "طلباتي",
+      support: "الدعم الفني",
+      myAds: "إعلاناتي",
+      myServices: "خدماتي",
+      myCommercialAds: "إعلاناتي التجارية",
+      notifications: "الإشعارات",
+      settings: "الإعدادات",
+    },
+
+    progress: {
+      completed: "مكتمل",
+      addAvatar: "أضف صورتك الشخصية لتحسين ملفك",
+      addPhone: "أضف رقم جوالك لتحسين ملفك",
+      addResume: "أنشئ إعلان سيرة ذاتية لتحسين ملفك",
+      complete: "ملفك الشخصي مكتمل وممتاز!",
+    },
     loading: { redirect: "جاري التحويل لصفحة تسجيل الدخول..." },
     user: { fallbackName: "مستخدم" },
 
@@ -391,8 +459,9 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
       typeLabel: "نوع الحساب",
     },
 
-    links: { terms: "عرض الشروط والأحكام وقوانين استخدام التطبيق" ,
-      privacy:"سياسة الخصوصية",
+    links: {
+      terms: "عرض الشروط والأحكام وقوانين استخدام التطبيق",
+      privacy: "سياسة الخصوصية",
     },
 
     actions: {
@@ -420,58 +489,59 @@ t6:"عرض إعلانات الدوام الجزئي/الوظائف الإضاف�
     },
   },
 
- // ✅ Arabic (add missing keys for applicants)
-applicants: {
-  sectorFallback: "القطاع المختار",
-  selectedProfessionFallback: "مهنة مختارة",
+  // ✅ Arabic (add missing keys for applicants)
+  applicants: {
+    sectorFallback: "القطاع المختار",
+    selectedProfessionFallback: "مهنة مختارة",
 
-  headerInside: "عرض المتقدمين من داخل الكويت",
-  headerOutside: "عرض المتقدمين من خارج الكويت للعمل داخل الكويت",
-  headerExtra: "عرض المتقدمين للدوام الإضافي داخل الكويت",
-  headerAll: "عرض جميع المتقدمين (داخل الكويت + خارج الكويت + دوام إضافي)",
+    headerInside: "عرض المتقدمين من داخل الكويت",
+    headerOutside: "عرض المتقدمين من خارج الكويت للعمل داخل الكويت",
+    headerExtra: "عرض المتقدمين للدوام الإضافي داخل الكويت",
+    headerAll: "عرض جميع المتقدمين (داخل الكويت + خارج الكويت + دوام إضافي)",
 
-  searchPlaceholder: "ابحث بالاسم أو الجنسية...",
-  metaNationalityPrefix: "الجنسية: ",
+    searchPlaceholder: "ابحث بالاسم أو الجنسية...",
+    metaNationalityPrefix: "الجنسية: ",
 
-  filterPinnedTitle: "تصفية حسب التثبيت",
-  filterPinnedAll: "الكل (التثبيت)",
-  filterPinnedAllLabel: "الكل (مميز وغير مميز)",
-  filterPinnedPinned: "مثبّت فقط",
-  filterPinnedOnlyLabel: "مميز فقط",
-  filterPinnedNotPinned: "غير مثبّت فقط",
-  filterPinnedNotLabel: "غير مميز فقط",
+    filterPinnedTitle: "تصفية حسب التثبيت",
+    filterPinnedAll: "الكل (التثبيت)",
+    filterPinnedAllLabel: "الكل (مميز وغير مميز)",
+    filterPinnedPinned: "مثبّت فقط",
+    filterPinnedOnlyLabel: "مميز فقط",
+    filterPinnedNotPinned: "غير مثبّت فقط",
+    filterPinnedNotLabel: "غير مميز فقط",
 
-  yearsMenuTitle: "كم سنة داخل الكويت",
-  yearsAll: "كل السنوات",
-  yearsInsidePrefix: "داخل الكويت {{years}} سنة",
-  badgeYearsDefault: "سنوات الخبرة غير محددة",
+    yearsMenuTitle: "كم سنة داخل الكويت",
+    yearsAll: "كل السنوات",
+    yearsInsidePrefix: "داخل الكويت {{years}} سنة",
+    badgeYearsDefault: "سنوات الخبرة غير محددة",
 
-  nationalityMenuTitle: "تصفية حسب الدولة / الجنسية",
-  nationalityAll: "كل الجنسيات",
+    nationalityMenuTitle: "تصفية حسب الدولة / الجنسية",
+    nationalityAll: "كل الجنسيات",
 
-  pinnedLabel: "مميز",
+    pinnedLabel: "مميز",
 
-  // ✅ used in code but missing
-  defaultName: "بدون اسم",
-  adTitleFallback: "بدون عنوان إعلان",
-  emptyState: "لا يوجد متقدمون مطابقون الآن.",
+    // ✅ used in code but missing
+    defaultName: "بدون اسم",
+    adTitleFallback: "بدون عنوان إعلان",
+    emptyState: "لا يوجد متقدمون مطابقون الآن.",
 
-  // ✅ optional (recommended): if you later move hardcoded shift chip to i18n
-  shiftAll: "الدوام: الكل",
-  shiftMorning: "الدوام: صباحي",
-  shiftEvening: "الدوام: مسائي",
-},
+    // ✅ optional (recommended): if you later move hardcoded shift chip to i18n
+    shiftAll: "الدوام: الكل",
+    shiftMorning: "الدوام: صباحي",
+    shiftEvening: "الدوام: مسائي",
+  },
 
   common: {
-    error: "خطأ",  // ← ناقص
+    error: "خطأ", // ← ناقص
 
-    ok:"موافق",
+    ok: "موافق",
     errorTitle: "خطأ",
-successTitle: "تم بنجاح",
+    successTitle: "تم بنجاح",
     errors: {
       generic: "حدث خطأ ما. حاول مرة أخرى.",
       unexpected: "حدث خطأ غير متوقع. حاول مرة أخرى.",
-      account_exists: "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
+      account_exists:
+        "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
       payment_init_failed: "تعذر بدء عملية الدفع. حاول مجددًا.",
       payment_gateway_error: "بوابة الدفع غير متاحة مؤقتًا. حاول بعد قليل.",
       delete_account_failed: "تعذر حذف الحساب الآن. حاول مرة أخرى.",
@@ -480,14 +550,15 @@ successTitle: "تم بنجاح",
       invalid_token: "جلسة الدخول غير صالحة أو منتهية. سجل الدخول مجددًا.",
       missing_auth: "يجب تسجيل الدخول للمتابعة.",
       validation_error: "يرجى مراجعة البيانات المدخلة وتصحيح الحقول المطلوبة.",
-      payload_too_large: "البيانات المرسلة كبيرة جدًا. قلل المرفقات ثم أعد المحاولة.",
+      payload_too_large:
+        "البيانات المرسلة كبيرة جدًا. قلل المرفقات ثم أعد المحاولة.",
       profile_update_failed: "تعذر حفظ تحديثات الملف الشخصي. حاول مرة أخرى.",
       method_not_allowed: "هذا الإجراء غير مسموح.",
       no_active_plan: "لا توجد خطة مفعلة حاليًا. حاول لاحقًا.",
       rate_limited: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجددًا.",
       internal_error: "خطأ في الخادم. حاول مرة أخرى لاحقًا.",
     },
-    loading:"جاري تحميل...",
+    loading: "جاري تحميل...",
     invalidSector: "القطاع غير صحيح",
     unknownSector: "القطاع غير معروف",
     otherProfession: "مهنة أخرى",
@@ -496,7 +567,6 @@ successTitle: "تم بنجاح",
 
     chooseProfessionSubtitle: "اختر المهنة المناسبة لعرض المتقدمين",
     searchProfessionPlaceholder: "ابحث عن مهنة...",
-
 
     alert: { warningTitle: "تنبيه", errorTitle: "خطأ" },
   },
@@ -597,7 +667,6 @@ successTitle: "تم بنجاح",
 
   jobs: {
     applicants: {
-      
       headerTitle: "المتقدمون للوظيفة",
       emptyTitle: "لا يوجد متقدمون حتى الآن",
       totalApplicants: "إجمالي المتقدمين",
@@ -632,14 +701,14 @@ successTitle: "تم بنجاح",
     },
 
     application: {
-      submitFailed: "فشل إرسال الطلب. حاول مرة أخرى.",          // ← NEW
+      submitFailed: "فشل إرسال الطلب. حاول مرة أخرى.", // ← NEW
 
       errors: {
-        missingJob: "القطاع غير محدد.",                          // ← NEW
-        customJobTitleRequired: "يرجى إدخال المسمى الوظيفي.",   // ← NEW
-        noPlan: "لا توجد خطة متاحة حالياً.",                    // ← NEW
-        invalidPhone: "رقم الهاتف غير صحيح.", 
-        required: "يرجى تعبئة جميع الحقول المطلوبة.",  // ← ناقص
+        missingJob: "القطاع غير محدد.", // ← NEW
+        customJobTitleRequired: "يرجى إدخال المسمى الوظيفي.", // ← NEW
+        noPlan: "لا توجد خطة متاحة حالياً.", // ← NEW
+        invalidPhone: "رقم الهاتف غير صحيح.",
+        required: "يرجى تعبئة جميع الحقول المطلوبة.", // ← ناقص
       },
       selectedJobFallback: "الوظيفة المختارة",
 
@@ -669,7 +738,7 @@ successTitle: "تم بنجاح",
         customJobTitleLabel: "حدد المسمى الوظيفي المطلوب",
         customJobTitlePlaceholder:
           "مثال: فني ألمنيوم واجهات، سائق ونش، مدرس خصوصي قرآن...",
-        fullName: "الاسم الكامل",
+        fullName: "الاسم ",
         fullNamePlaceholder: "اكتب اسمك الثلاثي",
         phone: "رقم الهاتف",
         phonePlaceholder: "رقمك بدون المفتاح",
@@ -710,22 +779,19 @@ successTitle: "تم بنجاح",
         hint: "يمكنك اختيار نوع واحد فقط:",
         regular: "إعلان عادي - أسبوعين / {{price}} {{currency}}",
         premium: "إعلان مميز - شهر / {{price}} {{currency}}",
-    
-          plan2w: "أسبوعين",
-          plan1m: "شهر (Premium)"
-        
+
+        plan2w: "أسبوعين",
+        plan1m: "شهر (Premium)",
       },
 
       submit: {
-        loading: "جار التحميل...",                                 // ← NEW
-        selectPlan: "اختر خطة",                                    // ← NEW
+        loading: "جار التحميل...", // ← NEW
+        selectPlan: "اختر خطة", // ← NEW
         selectDuration: "اختر نوع الإعلان لإتمام الطلب",
-        confirmWithAmount:
-          "تأكيد الطلب بقيمة {{amount}} {{currency}}",
+        confirmWithAmount: "تأكيد الطلب بقيمة {{amount}} {{currency}}",
       },
 
-      privacy:
-        "",
+      privacy: "",
 
       modals: {
         selectCountry: "اختر الدولة",
@@ -745,30 +811,29 @@ successTitle: "تم بنجاح",
           nDays: "{{n}} يوم",
         },
       },
-    
+
       pending: {
         preparingPayment: "جار تجهيز الدفع…",
         status: "الحالة:",
         hide: "إخفاء",
       },
-    
+
       checking: {
         avatarCheck: "فحص صورة الشخصية…",
         certCheck: "فحص الشهادة…",
       },
       alerts: {
-        companyNotAllowed: "هذا الحساب (شركة) غير مسموح له بإنشاء إعلان.",  // ← NEW
+        companyNotAllowed: "هذا الحساب (شركة) غير مسموح له بإنشاء إعلان.", // ← NEW
 
-titleError: "خطأ",
-imageCheckFailed: "فشل التحقق من الصورة. حاول مرة أخرى.",
-checkingImage: "جار فحص الصورة…",
-checkingImageSub: "يتم التحقق تلقائياً من المحتوى قبل قبول الصورة",
+        titleError: "خطأ",
+        imageCheckFailed: "فشل التحقق من الصورة. حاول مرة أخرى.",
+        checkingImage: "جار فحص الصورة…",
+        checkingImageSub: "يتم التحقق من المحتوى تلقائياً قبل قبول الصورة.",
         titleNotice: "تنبيه",
         missingFields: "رجاءً أكمل جميع البيانات الأساسية قبل تأكيد الطلب.",
         chooseAdType: "اختر نوع الإعلان (عادي أو مميز) قبل تأكيد الطلب.",
 
-        sessionExpired:
-          "انتهت جلسة تسجيل الدخول، يرجى تسجيل الدخول مرة أخرى.",
+        sessionExpired: "انتهت جلسة تسجيل الدخول، يرجى تسجيل الدخول مرة أخرى.",
         submittedTitle: "تم إرسال الطلب",
         submittedBody:
           "تم حفظ اعلانك بنجاح. يمكنك متابعة حالة الطلب من صفحة 'الملف الشخصي' و 'إعلاناتي'.",
@@ -780,64 +845,62 @@ checkingImageSub: "يتم التحقق تلقائياً من المحتوى قب
     },
   },
   // ✅ Arabic (add missing keys for adDetails)
-adDetails: {
-  basicInfoTitle: "البيانات الشخصية",
-  fullNameLabel: "الاسم الكامل",
-  phoneLabel: "رقم الهاتف",
-  emailLabel: "البريد الإلكتروني",
-  ageLabel: "العمر",
-  nationalityLabel: "الجنسية",
-  yearsExpLabel: "سنوات الخبرة",
-  jobTitleLabel: "المسمى الوظيفي",
-  shortCvTitle: "نبذة مختصرة",
-  attachmentsTitle: "المرفقات",
+  adDetails: {
+    basicInfoTitle: "البيانات الشخصية",
+    fullNameLabel: "الاسم ",
+    phoneLabel: "رقم الهاتف",
+    emailLabel: "البريد الإلكتروني",
+    ageLabel: "العمر",
+    nationalityLabel: "الجنسية",
+    yearsExpLabel: "سنوات الخبرة",
+    jobTitleLabel: "المسمى الوظيفي",
+    shortCvTitle: "نبذة مختصرة",
+    attachmentsTitle: "المرفقات",
 
-  cvTitle: "السيرة الذاتية (CV)",
-  certificatesTitle: "الشهادات / المرفقات",
-  noAttachments: "لا توجد مرفقات",
-  certAttached: "مرفق",
+    cvTitle: "السيرة الذاتية (CV)",
+    certificatesTitle: "الشهادات / المرفقات",
+    noAttachments: "لا توجد مرفقات",
+    certAttached: "مرفق",
 
-  preview: "عرض",
-  download: "تنزيل",
+    preview: "عرض",
+    download: "تنزيل",
 
-  downloadSuccessTitle: "تم التنزيل",
-  downloadSuccessMessage: "تم حفظ الملف بنجاح.",
-  downloadErrorTitle: "تعذر التنزيل",
-  downloadErrorMessage: "حدث خطأ أثناء تنزيل الملف.",
+    downloadSuccessTitle: "تم التنزيل",
+    downloadSuccessMessage: "تم حفظ الملف بنجاح.",
+    downloadErrorTitle: "تعذر التنزيل",
+    downloadErrorMessage: "حدث خطأ أثناء تنزيل الملف.",
 
-  // ✅ used in code
-  fallbackName: "بدون اسم",
-  defaultJobRole: "غير محدد",
-  defaultAge: "غير محدد",
-  defaultNationality: "غير محدد",
-  defaultYearsExp: "غير محدد",
-  defaultShortCv: "لا توجد نبذة.",
+    // ✅ used in code
+    fallbackName: "بدون اسم",
+    defaultJobRole: "غير محدد",
+    defaultAge: "غير محدد",
+    defaultNationality: "غير محدد",
+    defaultYearsExp: "غير محدد",
+    defaultShortCv: "لا توجد نبذة.",
 
-  // ✅ extra strings used inside downloadAndSaveToDevice (web alert)
-  webOpenedMsg: "تم فتح الملف في المتصفح. للتنزيل استخدم Download من المتصفح.",
+    // ✅ extra strings used inside downloadAndSaveToDevice (web alert)
+    webOpenedMsg:
+      "تم فتح الملف في المتصفح. للتنزيل استخدم Download من المتصفح.",
 
-  // ✅ optional (nice to have) for shift display if you later convert hardcoded text to t()
-  shiftTypeLabel: "نوع الدوام",
-  shiftTypeFallback: "غير محدد",
-},
-
-  
+    // ✅ optional (nice to have) for shift display if you later convert hardcoded text to t()
+    shiftTypeLabel: "نوع الدوام",
+    shiftTypeFallback: "غير محدد",
+  },
 
   myAds: {
-
-  common: {
-    "days": "أيام",
-    "day": "يوم",
-    "daysOfWeek": {
-      "sat": "السبت",
-      "sun": "الأحد",
-      "mon": "الإثنين",
-      "tue": "الثلاثاء",
-      "wed": "الأربعاء",
-      "thu": "الخميس",
-      "fri": "الجمعة"
-    }
-  },
+    common: {
+      "days": "أيام",
+      "day": "يوم",
+      "daysOfWeek": {
+        "sat": "السبت",
+        "sun": "الأحد",
+        "mon": "الإثنين",
+        "tue": "الثلاثاء",
+        "wed": "الأربعاء",
+        "thu": "الخميس",
+        "fri": "الجمعة",
+      },
+    },
     detailss: {
       headerSubtitle: "سجل إعلاناتك وتفاصيلها",
       alerts: {
@@ -845,11 +908,11 @@ adDetails: {
 
         "chooseRenewDuration": "اختر مدة التجديد:",
         "updateNoPermission": "لا تملك صلاحية تعديل/تجديد هذا الإعلان.",
-      
+
         "renewedTitle": "تم التجديد",
         "renewedMsg": "تم تجديد الإعلان لمدة {{days}} يوم.",
-        "renewedMsg30": "تم تجديد الإعلان لمدة 30 يوم."
-       },
+        "renewedMsg30": "تم تجديد الإعلان لمدة 30 يوم.",
+      },
       actions: {
         edit: "تعديل الإعلان",
       },
@@ -857,8 +920,8 @@ adDetails: {
     edit: {
       basic: "أساسي",
 
-        headerSubtitle: "حدّث معلوماتك (بدون دفع).",
-    savedMsg:" تم تعديل البيانات بنجاح",
+      headerSubtitle: "حدّث معلوماتك (بدون دفع).",
+      savedMsg: " تم تعديل البيانات بنجاح",
       sections: {
         basic: "المعلومات الأساسية",
       },
@@ -912,7 +975,8 @@ adDetails: {
       dates: {
         createdAt: "تاريخ الإنشاء",
         expiresAt: "تاريخ الانتهاء",
-      },  stats: {
+      },
+      stats: {
         views: "{{n}} مشاهدة",
         applicants: "{{n}} متقدم",
       },
@@ -927,7 +991,7 @@ adDetails: {
           premiumDesc: "ظهور معزز لمدة أسبوعين (تجريبي حالياً).",
         },
       },
-    
+
       adNumber: "رقم الإعلان: {{id}}",
       headerTitle: "تفاصيل الإعلان",
       headerSubtitle: "يمكنك هنا مراجعة بيانات الإعلان وتعديلها وتجديده.",
@@ -955,7 +1019,6 @@ adDetails: {
         appliedAtLabel: "تاريخ التقديم",
         attachmentsLabel: "المرفقات",
         planLabel: "الخطة",
-
       },
 
       jobType: {
@@ -973,8 +1036,7 @@ adDetails: {
         delete: "حذف الإعلان",
         backHome: "العودة للرئيسية",
         view: "عرض الإعلان",
-        edit: "تعديل الإعلان",      
-
+        edit: "تعديل الإعلان",
       },
 
       alerts: {
@@ -992,8 +1054,7 @@ adDetails: {
         renewedMsg: "تم تجديد الإعلان لمدة {{days}} يوم.",
         renewError: "حدث خطأ أثناء تجديد الإعلان.",
         deleteBtn: "حذف",
-        chooseRenewDuration: "اختر مدة التجديد:",  // ← جديد
-
+        chooseRenewDuration: "اختر مدة التجديد:", // ← جديد
       },
     },
     pending: {
@@ -1015,7 +1076,8 @@ adDetails: {
       titleFailed: "لم تتم العملية",
       bodySuccess: "تم الدفع بنجاح وسيتم تفعيل إعلانك خلال لحظات.",
       bodyCanceled: "تم إلغاء عملية الدفع. يمكنك المحاولة مرة أخرى.",
-      bodyFailed: "فشلت عملية الدفع. يرجى المحاولة مرة أخرى أو استخدام طريقة دفع مختلفة.",
+      bodyFailed:
+        "فشلت عملية الدفع. يرجى المحاولة مرة أخرى أو استخدام طريقة دفع مختلفة.",
       retry: "إعادة المحاولة",
       backHome: "العودة للرئيسية",
     },
@@ -1036,19 +1098,46 @@ adDetails: {
   auth: {
     errors: {
       register_failed: "فشل إنشاء الحساب",
-      account_exists: "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
+      account_exists:
+        "يوجد حساب بالفعل بهذا البريد الإلكتروني. سجل الدخول بدلًا من إنشاء حساب جديد.",
       login_failed: "فشل تسجيل الدخول",
       invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-      account_not_found:
-        "تعذّر العثور على بيانات الحساب، يرجى التسجيل من جديد",
+      account_not_found: "تعذّر العثور على بيانات الحساب، يرجى التسجيل من جديد",
       two_factor_disabled: "تم تعطيل التحقق الثنائي في النظام",
-      rate_limited: "محاولات كثيرة جداً. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
+      rate_limited:
+        "محاولات كثيرة جداً. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
+      email_unconfirmed:
+        "البريد الإلكتروني لم يتم تأكيده بعد. يرجى إدخال رمز التحقق المرسل إليك.",
+      verify_failed: "فشل التحقق. يرجى التأكد من الرمز والمحاولة مرة أخرى.",
     },
     rateLimit: {
       title: "محاولات كثيرة",
-      msg: "تجاوزت الحد الأقصى للمحاولات. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
-      deleteAccountMsg: "محاولات حذف كثيرة جداً. الرجاء الانتظار 15 دقيقة والمحاولة مجدداً.",
+      msg:
+        "تجاوزت الحد الأقصى للمحاولات. الرجاء الانتظار 15 دقيقة قبل المحاولة مجدداً.",
+      deleteAccountMsg:
+        "محاولات حذف كثيرة جداً. الرجاء الانتظار 15 دقيقة والمحاولة مجدداً.",
     },
+  },
+  verify: {
+    title: "تأكيد البريد الإلكتروني",
+    subtitle: "أرسلنا رمز تحقق مكون من 8 أرقام إلى",
+    subtitleHint:
+      "تحقق من صندوق الوارد (والبريد غير المرغوب فيه) عن رسالة تحتوي على رمز 8 أرقام — وليس رابطاً.",
+    cardTitle: "أدخل رمز التحقق المكون من 8 أرقام",
+    otpPlaceholder: "000000",
+    verifyBtn: "تحقق من الرمز",
+    resendBtn: "إعادة إرسال الرمز",
+    resendCooldown: "إعادة الإرسال خلال {{seconds}} ثانية",
+    spamHint: "💡 لم تجد الرمز؟ تحقق من مجلد البريد غير المرغوب فيه (Spam).",
+    alreadyVerified: "تم التأكيد عبر الرابط؟ تسجيل الدخول",
+    backToLogin: "العودة إلى تسجيل الدخول",
+    alertInvalidOtp: "رمز التحقق غير صحيح. يرجى التأكد وإعادة المحاولة.",
+    alertSuccessTitle: "تم التأكيد!",
+    alertSuccessMsg: "تم التحقق من بريدك الإلكتروني بنجاح! جاري الدخول...",
+    alertSuccessGo: "متابعة",
+    alertErrorTitle: "فشل التحقق",
+    alertResendSuccess: "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.",
+    alertResendError: "فشل إرسال الرمز. يرجى المحاولة مرة أخرى.",
   },
 
   jobss: {
@@ -1107,8 +1196,7 @@ adDetails: {
 
       p4: {
         title: "4. شروط نشر الإعلانات",
-        text:
-          "يلتزم المستخدم بما يلي:\n" +
+        text: "يلتزم المستخدم بما يلي:\n" +
           "• جميع الإعلانات داخل التطبيق مدفوعة فقط، ولا يوجد أي إعلان مجاني.\n" +
           "• تقديم معلومات صحيحة وواضحة عن المهنة المطلوبة.\n" +
           "• يُمنع نشر أي محتوى مخالف للقانون أو غير لائق.\n" +
@@ -1118,8 +1206,7 @@ adDetails: {
 
       p5: {
         title: "5. تقديم طلبات المهن داخل وخارج الكويت",
-        text:
-          "يمكن للمستخدم:\n" +
+        text: "يمكن للمستخدم:\n" +
           "• تقديم طلب مهنة داخل الكويت.\n" +
           "• تقديم طلب مهنة خارج الكويت.\n" +
           "• التقديم على عروض مهن داخل التطبيق حسب توافرها.\n\n" +
@@ -1128,8 +1215,7 @@ adDetails: {
 
       p6: {
         title: "6. مسؤوليات التطبيق",
-        text:
-          "• التطبيق غير مسؤول عن صحة المعلومات التي يقدمها المستخدم.\n" +
+        text: "• التطبيق غير مسؤول عن صحة المعلومات التي يقدمها المستخدم.\n" +
           "• التطبيق غير مسؤول عن أي اتفاقيات تتم خارج التطبيق.\n" +
           "• التطبيق لا يضمن لأي مستخدم القبول في أي فرصة.\n" +
           "• لا يتحمل التطبيق أي مسؤولية قانونية ناتجة عن سوء استخدام الخدمة.",
@@ -1137,23 +1223,20 @@ adDetails: {
 
       p7: {
         title: "7. الرسوم",
-        text:
-          "• جميع الإعلانات مدفوعة وغير قابلة للاسترداد.\n" +
+        text: "• جميع الإعلانات مدفوعة وغير قابلة للاسترداد.\n" +
           "• تختلف أسعار الإعلانات العادية والمميزة حسب باقات التطبيق.\n" +
           "• يحق للتطبيق تغيير الأسعار في أي وقت دون إشعار مسبق.",
       },
 
       p8: {
         title: "8. الخصوصية",
-        text:
-          "• يلتزم التطبيق بحماية بيانات المستخدم.\n" +
+        text: "• يلتزم التطبيق بحماية بيانات المستخدم.\n" +
           "• لا يتم مشاركة أي بيانات مع أطراف خارجية إلا وفق القانون.",
       },
 
       p9: {
         title: "9. إيقاف أو حذف الحساب",
-        text:
-          "يحق لإدارة التطبيق ما يلي:\n" +
+        text: "يحق لإدارة التطبيق ما يلي:\n" +
           "• حذف أي إعلان مخالف.\n" +
           "• إيقاف أو حذف أي حساب يخالف الشروط.\n\n" +
           "ويحق للمستخدم حذف حسابه في أي وقت.",
@@ -1166,8 +1249,7 @@ adDetails: {
 
       p1: {
         title: "1. المعلومات التي نقوم بجمعها",
-        text:
-          "نجمع البيانات التالية عند استخدام التطبيق:\n" +
+        text: "نجمع البيانات التالية عند استخدام التطبيق:\n" +
           "• الاسم ورقم الهاتف والبريد الإلكتروني.\n" +
           "• المعلومات المهنية التي تدخلها في إعلانك.\n" +
           "• بيانات الدفع الخاصة بالإعلانات المدفوعة (دون تخزين تفاصيل البطاقة).\n" +
@@ -1176,8 +1258,7 @@ adDetails: {
 
       p2: {
         title: "2. كيفية استخدام المعلومات",
-        text:
-          "تُستخدم بياناتك من أجل:\n" +
+        text: "تُستخدم بياناتك من أجل:\n" +
           "• إنشاء حسابك داخل التطبيق.\n" +
           "• نشر إعلان المهنة الخاص بك.\n" +
           "• تقديم خدمات الدعم الفني.\n" +
@@ -1187,15 +1268,13 @@ adDetails: {
 
       p3: {
         title: "3. حماية البيانات",
-        text:
-          "• نستخدم بروتوكولات أمان وتشفير لحماية البيانات.\n" +
+        text: "• نستخدم بروتوكولات أمان وتشفير لحماية البيانات.\n" +
           "• لا يتم تخزين بيانات البطاقات البنكية داخل التطبيق.",
       },
 
       p4: {
         title: "4. حقوق المستخدم",
-        text:
-          "يحق للمستخدم:\n" +
+        text: "يحق للمستخدم:\n" +
           "• طلب تعديل أو حذف معلوماته.\n" +
           "• حذف حسابه نهائيًا.\n" +
           "• إيقاف الإعلانات الخاصة به.",
@@ -1678,7 +1757,8 @@ adDetails: {
         security_guard: "حارس أمن",
       },
     },
-  },  countries: {
+  },
+  countries: {
     KW: "الكويت",
     SA: "السعودية",
     AE: "الإمارات",
@@ -1717,14 +1797,7 @@ adDetails: {
     NZ: "نيوزيلندا",
   },
 
-
-
- 
-  commOOon: {
-    alert: {
-      warningTitle: "تنبيه",
-    },
-  }, termSs: {
+  termSs: {
     header: { title: "الشروط والأحكام" },
     accept: {
       button: "أوافق على الشروط والأحكام",
@@ -1736,7 +1809,8 @@ adDetails: {
       successTitle: "تم",
       successMsg: "تم حفظ موافقتك بنجاح.",
     },
-  },logout: {
+  },
+  logout: {
     title: "تسجيل الخروج",
     card: {
       title: "هل تريد تسجيل الخروج؟",
@@ -1751,18 +1825,12 @@ adDetails: {
       ok: "خروج",
     },
   },
-  
-
-
-
-
-
 };
 
 // ✅ sectorBrowse بدون تكرار بيانات القطاعات
 const sectorBrowse = {
   common: {
-    loading:"جاري تحميل...",
+    loading: "جاري تحميل...",
     invalidSector: "القطاع غير صحيح",
     unknownSector: "القطاع غير معروف",
     otherProfession: "مهنة أخرى",
@@ -1839,5 +1907,49 @@ const sectorBrowse = {
   },
 };
 
-export default ar;
+(ar as any).chat = {
+  navLabel: "المحادثات",
+  title: "الرسائل",
+  emptyTitle: "لا توجد محادثات بعد",
+  emptySubtitle: "ابدأ محادثة مع أحد المتقدمين من صفحة تفاصيل إعلانه.",
+  newMessage: "رسالة جديدة",
+  typeMessage: "اكتب رسالة",
+  send: "إرسال",
+  today: "اليوم",
+  yesterday: "أمس",
+  attachment: "مرفق",
+  attachmentPickImage: "صورة / فيديو",
+  attachmentPickDocument: "مستند",
+  attachmentPickCancel: "إلغاء",
+  attachmentTooLarge: "حجم الملف كبير جداً (الحد 10 ميغابايت).",
+  attachmentError: "تعذر إرفاق الملف. حاول مرة أخرى.",
+  uploading: "جارٍ الرفع...",
+  messageFailed: "فشل إرسال الرسالة. انقر للإعادة.",
+  roomCreating: "جارٍ بدء المحادثة...",
+  roomError: "تعذر بدء المحادثة. حاول مرة أخرى.",
+  you: "أنت",
+  openChat: "محادثة / Chat",
+  notificationTitle: "رسالة جديدة من {{name}}",
+  searchPlaceholder: "ابحث في المحادثات",
+  noResults: "لا توجد محادثات مطابقة.",
+  lastMessage: "آخر رسالة",
+  loading: "جاري التحميل...",
+  pleaseLogin: "يرجى تسجيل الدخول لعرض المحادثات الخاصة بك.",
+  loginTitle: "تسجيل الدخول مطلوب",
+  fallbackCompany: "شركة",
+  fallbackUser: "مستخدم",
+  daysAgo_one: "منذ يوم",
+  daysAgo_other: "منذ {{count}} يوم",
+  weeksAgo_one: "منذ أسبوع",
+  weeksAgo_other: "منذ {{count}} أسبوع",
+  monthsAgo_one: "منذ شهر",
+  monthsAgo_other: "منذ {{count}} شهر",
+  viewDetails: "عرض",
+  notificationFallback: "إشعار جديد",
+  loginRequired: "يرجى تسجيل الدخول لبدء محادثة.",
+  cannotStart: "تعذر بدء المحادثة.",
+  noCompany:
+    "تعذر العثور على ملف شركتك. يرجى التأكد من تسجيل الدخول بحساب شركة.",
+};
 
+export default ar;

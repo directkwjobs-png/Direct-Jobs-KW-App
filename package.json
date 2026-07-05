@@ -1,11 +1,11 @@
 {
   "name": "direct-job-in-kuwait-app",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "description": "Cross-platform jobs app for Kuwait built with Expo and React Native.",
   "main": "expo-router/entry",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "android": "expo run:android",
+    "android": "node scripts/run-android.mjs",
     "ios": "expo run:ios",
     "seed:services:taxonomy": "node scripts/seed-service-taxonomy.mjs",
     "generate:store-qr": "node scripts/generate-store-qrcodes.mjs",
@@ -14,7 +14,13 @@
     "ndk:defender-exclusions": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/add-defender-ndk-exclusions.ps1",
     "ndk:short-path": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-ndk-short-path.ps1",
     "ndk:diagnose": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/diagnose-ldlld.ps1",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "sync:figma": "node scripts/sync-design-system.js",
+    "sync:figma:tokens": "node scripts/sync-design-system.js --tokens",
+    "sync:figma:icons": "node scripts/sync-design-system.js --icons",
+    "sync:figma:dry": "node scripts/sync-design-system.js --dry-run",
+    "sync:figma:rebuild-index": "node scripts/rebuild-icons-index.js",
+    "sync:figma:offline": "node scripts/sync-design-system.js --offline --tokens"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +29,7 @@
   "private": "true",
   "dependencies": {
     "@expo-google-fonts/almarai": "^0.4.1",
+    "@expo-google-fonts/cairo": "^0.4.2",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/vector-icons": "^15.1.1",
     "@nkzw/create-context-hook": "^1.1.0",
@@ -48,6 +55,7 @@
     "expo-image-picker": "~17.0.11",
     "expo-linear-gradient": "~15.0.7",
     "expo-linking": "~8.0.12",
+    "expo-notifications": "~0.32.17",
     "expo-router": "~6.0.23",
     "expo-sharing": "~14.0.7",
     "expo-splash-screen": "~31.0.13",

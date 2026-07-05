@@ -9,7 +9,8 @@ import GlobalFilterBar from "@/src/components/GlobalFilterBar";
 
 export default function GlobalSmartFilterHost() {
   const t = useT();
-  const { isRTL } = useI18n();
+  const { dir } = useI18n();
+  const isRTL = dir === "rtl";
   const { applyHandler, isOpen, close } = useSmartFilterOverlay();
 
   if (!applyHandler) return null;

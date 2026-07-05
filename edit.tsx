@@ -264,7 +264,7 @@ export default function EditProfileScreen() {
             <View style={styles.card}>
               <Text style={[styles.cardTitle, dirText]}>{t("editProfile.card.title")}</Text>
 
-              {/* الاسم الكامل */}
+              {/* الاسم  */}
               <View style={styles.fieldBlock}>
                 <View style={[styles.labelRow, dirRow]}>
                   <Text style={[styles.label, dirText]}>{t("editProfile.fields.fullNameLabel")}</Text>

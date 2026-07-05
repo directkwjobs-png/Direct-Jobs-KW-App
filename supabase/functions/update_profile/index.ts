@@ -117,8 +117,8 @@ serve(async (req) => {
   // 🔒 ممنوع تغيير role من الطلب
   // role دائماً نأخذها من الموجود أو من user_metadata إذا لم يوجد profile
   const desiredRoleFromMeta =
-    (user.user_metadata?.role === "company" || user.user_metadata?.role === "job_seeker")
-      ? user.user_metadata.role
+    (user.user_metadata?.role === "company" || user.user_metadata?.role === "employer")
+      ? "company"
       : "job_seeker";
 
   const { data: existingProfile } = await admin
@@ -127,7 +127,12 @@ serve(async (req) => {
     .eq("id", uid)
     .maybeSingle();
 
-  const finalRole = existingProfile?.role || desiredRoleFromMeta;
+  let finalRole = existingProfile?.role || desiredRoleFromMeta;
+
+  // ✅ Auto-heal: If DB is stuck on job_seeker but metadata indicates employer/company
+  if (existingProfile?.role === "job_seeker" && desiredRoleFromMeta === "company") {
+    finalRole = "company";
+  }
 
   const profileUpsert: Record<string, any> = {
     id: uid,

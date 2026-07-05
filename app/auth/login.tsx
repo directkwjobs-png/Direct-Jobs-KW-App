@@ -21,8 +21,10 @@ import { Feather } from "@expo/vector-icons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "../../contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
+import { Brand, Colors, Shadows } from "@/src/theme/designTokens";
+import PremiumButton from "@/src/components/PremiumButton";
 
-const ORANGE = "#f57c00";
+const ORANGE = Brand.primary;
 const LOGIN_COOLDOWN_MS = 2500;
 
 function isEmailValid(email: string) {
@@ -194,6 +196,24 @@ export default function LoginScreen() {
       const result = await authLogin(e, p);
 
       if (!result.success) {
+        if (result.requiresVerification) {
+          Alert.alert(
+            t("login.alertErrorTitle") || "تنبيه",
+            t(result.errorKey) || "البريد الإلكتروني لم يتم تأكيده بعد. يرجى إدخال رمز التحقق المرسل إليك.",
+            [
+              {
+                text: t("register.alertSuccessGoLogin") || "متابعة",
+                onPress: () => {
+                  router.replace({
+                    pathname: "/auth/verify",
+                    params: { email: e },
+                  } as any);
+                },
+              },
+            ]
+          );
+          return;
+        }
         Alert.alert(
           t("login.alertErrorTitle") || "خطأ",
           t(result.errorKey) || safeLoginErrorMessage
@@ -286,35 +306,30 @@ export default function LoginScreen() {
                   />
                 </View>
 
-                <TouchableOpacity
-                  style={[styles.button, loading && styles.buttonDisabled]}
+                <PremiumButton
+                  label={t("login.buttonJobseeker") || "تسجيل الدخول"}
                   onPress={() => single(handleLogin)}
-                  disabled={loading}
-                  activeOpacity={0.85}
-                >
-                  <LinearGradient colors={[ORANGE, "#ff9800"]} style={[styles.buttonGradient, dirRow]}>
-                    {loading ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <>
-                        <Text style={styles.buttonText}>
-                          {t("login.buttonJobseeker") || "تسجيل الدخول"}
-                        </Text>
-                        <Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />
-                      </>
-                    )}
-                  </LinearGradient>
-                </TouchableOpacity>
+                  variant="gradient"
+                  size="lg"
+                  loading={loading}
+                  rightIcon={<Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />}
+                  style={{ marginTop: 24 }}
+                />
 
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>{t("login.dividerText")}</Text>
+                  <Text style={[styles.dividerText, { fontFamily: "Cairo-Bold" }]}>{t("login.dividerText")}</Text>
                   <View style={styles.dividerLine} />
                 </View>
 
-                <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.9} onPress={goToRegister}>
-                  <Text style={styles.secondaryButtonText}>{t("login.registerText")}</Text>
-                </TouchableOpacity>
+                <PremiumButton
+                  label={t("login.registerText") || ""}
+                  onPress={goToRegister}
+                  variant="outline"
+                  size="md"
+                  style={{ marginTop: 14 }}
+                  labelStyle={{ color: "#fff" }}
+                />
 
                 <TouchableOpacity onPress={() => router.push("/auth/forgot-password" as any)} style={{ marginTop: 12 }}>
                   <Text
@@ -322,7 +337,7 @@ export default function LoginScreen() {
                       fontSize: 12,
                       color: "#ffffff",
                       textAlign: isRTL ? "right" : "left",
-                      fontWeight: "700",
+                      fontFamily: "Cairo-Bold",
                       textDecorationLine: "underline",
                     }}
                   >
@@ -330,9 +345,14 @@ export default function LoginScreen() {
                   </Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.backButton} onPress={() => router.replace("/" as any)} activeOpacity={0.8}>
-                  <Text style={styles.backButtonText}>{t("login.backToHome")}</Text>
-                </TouchableOpacity>
+                <PremiumButton
+                  label={t("login.backToHome") || ""}
+                  onPress={() => router.replace("/" as any)}
+                  variant="ghost"
+                  size="sm"
+                  style={{ marginTop: 18 }}
+                  labelStyle={{ textDecorationLine: "underline", color: "#fff" }}
+                />
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
@@ -350,15 +370,15 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 0 },
 
   loadingWrap: { flex: 1, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  loadingText: { marginTop: 10, fontSize: 14, fontWeight: "800", color: "#111827" },
+  loadingText: { marginTop: 10, fontSize: 14, fontFamily: "Cairo-Bold", color: "#111827" },
 
   header: { alignItems: "center", marginTop: 30, marginBottom: 24 },
   iconContainer: { marginBottom: 12 },
 
-  title: { fontSize: 26, fontWeight: "800", color: "#fff", marginBottom: 4, textAlign: "center" },
-  subtitleTop: { fontSize: 14, color: "#fff", textAlign: "center" },
-  subtitleSmall: { fontSize: 13, color: "#fff", textAlign: "center", marginTop: 4, opacity: 0.95 },
-  subtitle: { fontSize: 14, color: "#fff", textAlign: "center", marginTop: 16 },
+  title: { fontSize: 26, fontFamily: "Cairo-Black", color: "#fff", marginBottom: 4, textAlign: "center" },
+  subtitleTop: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center" },
+  subtitleSmall: { fontSize: 13, fontFamily: "Cairo-Medium", color: "#fff", textAlign: "center", marginTop: 4, opacity: 0.95 },
+  subtitle: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center", marginTop: 16 },
 
   form: { flex: 1 },
 
@@ -377,45 +397,11 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   inputIcon: { marginLeft: 6, marginRight: 4 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 14, color: "#333" },
-
-  button: {
-    borderRadius: 24,
-    overflow: "hidden",
-    marginTop: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  buttonDisabled: { opacity: 0.7 },
-  buttonGradient: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 10,
-  },
-  buttonText: { color: "#fff", fontWeight: "900", fontSize: 15 },
+  input: { flex: 1, fontSize: 15, paddingVertical: 14, color: "#333", fontFamily: "Cairo-Regular" },
 
   divider: { flexDirection: "row", alignItems: "center", marginTop: 16 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.35)" },
-  dividerText: { color: "#fff", paddingHorizontal: 10, fontSize: 12, fontWeight: "800" },
-
-  secondaryButton: {
-    marginTop: 14,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: "#fff",
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  secondaryButtonText: { color: "#fff", fontWeight: "900" },
-
-  backButton: { marginTop: 18, alignItems: "center" },
-  backButtonText: { color: "#fff", fontWeight: "800", textDecorationLine: "underline" },
+  dividerText: { color: "#fff", paddingHorizontal: 10, fontSize: 12, fontFamily: "Cairo-Bold" },
 });
 
 

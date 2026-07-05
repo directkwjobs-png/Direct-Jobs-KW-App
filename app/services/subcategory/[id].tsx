@@ -78,16 +78,23 @@ export default function ServiceSubcategoryScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
-        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
           </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-              {subcategory ? (isRTL ? subcategory.name_ar : subcategory.name_en || subcategory.name_ar) : "Services"}
-            </Text>
-          </View>
+          <Text style={styles.headerTitle}>
+            {subcategory ? (isRTL ? subcategory.name_ar : subcategory.name_en || subcategory.name_ar) : (isRTL ? "الخدمات" : "Services")}
+          </Text>
         </View>
       </SafeAreaView>
 
@@ -221,28 +228,45 @@ export default function ServiceSubcategoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
-  back: {
-    width: 38,
-    height: 38,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.24)",
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  header: {
+    height: 56,
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
   },
-  title: { fontSize: 18, fontWeight: "900", color: "#fff" },
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    zIndex: 1,
+    textAlign: "center",
+  },
   searchRow: {
     margin: 14,
     marginBottom: 0,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
+    backgroundColor: "#F5F5F5",
+    borderRadius: 26,
     alignItems: "center",
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
-  searchInput: { flex: 1, paddingVertical: 10, color: "#111827", fontWeight: "700" },
+  searchInput: { flex: 1, paddingVertical: 10, fontFamily: "Cairo-Regular", fontSize: 15, color: "#222222" },
 
   /* ── Child category filter icon cards ── */
   filterWrap: {

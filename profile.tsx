@@ -1,6 +1,6 @@
 // app/profile.tsx
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -11,44 +11,112 @@ import {
   ActivityIndicator,
   StatusBar,
   Platform,
+  Alert,
+  Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/src/lib/supabase";
 
-const ORANGE = "#f57c00";
+const ORANGE = "#fd8d08";
+const LIGHT_ORANGE = "#fff4e6";
+const CREAM_BG = "#fff9f2";
+
+const CONTACT_NUMBERS = ["+965 55587660", "+965 55587990"] as const;
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const { t, lang, dir } = useI18n();
 
-  const t = useT();
-  const { dir } = useI18n();
   const isRTL = dir === "rtl";
 
-  const rowDir = useMemo(
-    () => ({ flexDirection: isRTL ? "row-reverse" : "row" } as const),
-    [isRTL]
-  );
-
-  const textAlign = useMemo(
+  const dirText = useMemo(
     () =>
       ({
         textAlign: isRTL ? "right" : "left",
         writingDirection: isRTL ? "rtl" : "ltr",
-      }) as const,
+      } as const),
     [isRTL]
   );
 
+  const dirRow = useMemo(
+    () => ({ flexDirection: isRTL ? "row-reverse" : "row" } as const),
+    [isRTL]
+  );
+
+  const dirAlign = useMemo(
+    () => ({ alignItems: isRTL ? "flex-end" : "flex-start" } as const),
+    [isRTL]
+  );
+
+  // States for counts
+  const [appCount, setAppCount] = useState(0);
+  const [chatCount, setChatCount] = useState(0);
+  const [professionLabel, setProfessionLabel] = useState("");
+  const [loadingData, setLoadingData] = useState(true);
+
+  // Redirect if not authenticated
   useEffect(() => {
     if (!user) {
       router.replace("/auth/login" as any);
     }
   }, [user, router]);
+
+  // Load stats dynamically
+  const loadProfileData = useCallback(async () => {
+    if (!user?.id) return;
+    try {
+      // 1) Fetch applications count
+      const { count: countApps, error: errApps } = await supabase
+        .from("app_applications")
+        .select("id", { count: "exact", head: true })
+        .eq("applicant_user_id", user.id);
+
+      if (!errApps && countApps !== null) {
+        setAppCount(countApps);
+      }
+
+      // 2) Fetch chats count
+      let chatQuery = supabase.from("app_chat_rooms").select("id", { count: "exact", head: true });
+      if (user.role === "job_seeker") {
+        chatQuery = chatQuery.eq("applicant_user_id", user.id);
+      }
+      const { count: countChats, error: errChats } = await chatQuery;
+
+      if (!errChats && countChats !== null) {
+        setChatCount(countChats);
+      }
+
+      // 3) Fetch profession from last application/ad
+      const { data: lastAd, error: errAd } = await supabase
+        .from("app_applications")
+        .select("profession:app_professions(name_key)")
+        .eq("applicant_user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!errAd && lastAd) {
+        const key = (lastAd as any)?.profession?.name_key;
+        if (key) {
+          setProfessionLabel(t(key));
+        }
+      }
+    } catch (e) {
+      console.log("[Profile] error loading stats:", e);
+    } finally {
+      setLoadingData(false);
+    }
+  }, [user?.id, user?.role, t]);
+
+  useEffect(() => {
+    loadProfileData();
+  }, [loadProfileData]);
 
   if (!user) {
     return (
@@ -59,15 +127,9 @@ export default function ProfileScreen() {
     );
   }
 
-  // ✅ رجوع للـ index
-  const goBackHome = () => router.replace("/" as any);
-
-  // ✅ يفتح صفحة تسجيل الخروج
-  const goToLogout = () => router.push("/logout" as any);
-
-  const userName: string =
-    (user.name as string) ||
+  const userName =
     (user.fullName as string) ||
+    (user.name as string) ||
     (user.username as string) ||
     t("profile.user.fallbackName");
 
@@ -82,424 +144,526 @@ export default function ProfileScreen() {
 
   const isCompany = user.role === "company";
 
+  // Calculate dynamic completion score
+  let completionScore = 20; // Starts at 20% for registered account details
+  let tipText = "";
+
+  if (user.fullName || user.name) completionScore += 20;
+  if (user.phone) completionScore += 20;
+
+  if (avatarUri) {
+    completionScore += 20;
+  } else {
+    tipText = t("profile.progress.addAvatar");
+  }
+
+  if (appCount > 0) {
+    completionScore += 20;
+  } else if (!tipText) {
+    tipText = t("profile.progress.addResume");
+  }
+
+  if (!user.phone && !tipText) {
+    tipText = t("profile.progress.addPhone");
+  }
+
+  if (!tipText) {
+    tipText = t("profile.progress.complete");
+  }
+
+  // Display label for profession
+  const professionText =
+    professionLabel ||
+    (isCompany ? t("profile.badges.company") : t("profile.badges.jobseeker"));
+
+  /** ===================== CALL SUPPORT ===================== */
+  const callNumber = useCallback(
+    (phone: string) => {
+      const cleaned = phone.replace(/\s+/g, "");
+      Linking.openURL(`tel:${cleaned}`).catch(() => {
+        Alert.alert(
+          t("common.alert.errorTitle") || "Error",
+          t("settings.call_error") || "Cannot open phone app"
+        );
+      });
+    },
+    [t]
+  );
+
+  const openContactUs = useCallback(() => {
+    const title = t("settings.contact_us");
+    const desc = t("settings.contact_desc");
+
+    const buttons = [
+      ...CONTACT_NUMBERS.map((n) => ({
+        text: n,
+        onPress: () => callNumber(n),
+      })),
+      { text: t("settings.cancel") || "Cancel", style: "cancel" as const },
+    ];
+
+    Alert.alert(title, desc, buttons);
+  }, [callNumber, t]);
+
+  /** ===================== LOGOUT ===================== */
+  const handleLogout = () => {
+    Alert.alert(
+      t("profile.logout.title") || "Logout",
+      t("profile.logout.message") || "Are you sure you want to logout?",
+      [
+        { text: t("profile.logout.cancel") || "Cancel", style: "cancel" },
+        {
+          text: t("profile.logout.confirm") || "Logout",
+          style: "destructive",
+          onPress: async () => {
+            await logout();
+            router.replace("/auth/login" as any);
+          },
+        },
+      ]
+    );
+  };
+
+  /** ===================== MENU CLICKS ===================== */
+  const handleMenuPress = (key: string, route: string | null) => {
+    if (key === "support") {
+      openContactUs();
+    } else if (key === "savedJobs") {
+      Alert.alert(t("profile.menu.savedJobs"), isRTL ? "قريباً... ميزة الوظائف المحفوظة ستتوفر في التحديث القادم!" : "Coming soon! Saved jobs feature will be available in the next update.");
+    } else if (route) {
+      router.push(route as any);
+    }
+  };
+
+  const menuItems = [
+    { key: "editProfile", label: t("profile.menu.editProfile"), icon: "user", route: "/edit" },
+    { key: "cvBuilder", label: t("profile.menu.cvBuilder"), icon: "file-text", route: "/my-ads" },
+    { key: "savedJobs", label: t("profile.menu.savedJobs"), icon: "heart", route: null },
+    { key: "myRequests", label: t("profile.menu.myRequests"), icon: "briefcase", route: "/my-ads" },
+    { key: "support", label: t("profile.menu.support"), icon: "headphones", route: null },
+    { key: "myAds", label: t("profile.menu.myAds"), icon: "briefcase", route: "/my-ads" },
+    { key: "myServices", label: t("profile.menu.myServices"), icon: "briefcase", route: "/services/my-services" },
+    { key: "myCommercialAds", label: t("profile.menu.myCommercialAds"), icon: "briefcase", route: "/commercial/my-ads" },
+    { key: "notifications", label: t("profile.menu.notifications"), icon: "bell", route: "/notifications" },
+    { key: "settings", label: t("profile.menu.settings"), icon: "settings", route: "/settings" },
+  ];
+
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="light-content"
-        animated
-        translucent={Platform.OS === "android"}
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
 
-      <LinearGradient
-        colors={["#ff9800", "#fb8c00", ORANGE]}
-        style={styles.headerGradient}
+      {/* Header */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.headerContent}>
+          <TouchableOpacity
+            onPress={() => router.push("/settings" as any)}
+            style={[
+              styles.headerIconCircle,
+              isRTL ? { left: 16 } : { right: 16 }
+            ]}
+            activeOpacity={0.8}
+          >
+            <Feather name="settings" size={20} color="#111827" />
+          </TouchableOpacity>
+
+          <Text style={styles.headerTitle}>{t("profile.header.title")}</Text>
+
+          <TouchableOpacity
+            onPress={() => router.replace("/" as any)}
+            style={[
+              styles.headerIconCircle,
+              isRTL ? { right: 16 } : { left: 16 }
+            ]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name={isRTL ? "chevron-right" : "chevron-left"}
+              size={22}
+              color="#111827"
+            />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
       >
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, rowDir]}>
-            {/* ✅ زر الرجوع إلى صفحة index */}
-            <TouchableOpacity
-              onPress={goBackHome}
-              style={styles.headerIconBtn}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="arrow-left"
-                size={20}
-                color="#fff"
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
-
-            <Text style={[styles.headerTitle, textAlign]}>
-              {t("profile.header.title")}
-            </Text>
-
-            {/* ✅ زر الإعدادات (بقي كما هو) */}
-            <TouchableOpacity
-              onPress={() => router.push("/settings" as any)}
-              style={styles.headerIconBtn}
-              activeOpacity={0.8}
-            >
-              <Feather name="settings" size={20} color="#fff" />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.profileCard}>
-            <View style={styles.avatarContainer}>
-              <View style={styles.avatar}>
-                {avatarUri ? (
-                  <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
-                ) : (
-                  <>
-                    <Feather name="user" size={40} color="#1a237e" />
-                    <Text style={styles.avatarInitial}>{firstChar}</Text>
-                  </>
-                )}
-              </View>
-            </View>
-
-            <Text style={styles.userName}>{userName}</Text>
-            <Text style={styles.userEmail}>{user.email}</Text>
-
-            <View style={[styles.userBadges, rowDir]}>
-              <View style={[styles.badge, rowDir]}>
-                <Feather
-                  name={isCompany ? "briefcase" : "user"}
-                  size={16}
-                  color="#ffffff"
-                />
-                <Text style={styles.badgeText}>
-                  {isCompany
-                    ? t("profile.badges.company")
-                    : t("profile.badges.jobseeker")}
-                </Text>
-              </View>
-
-              {!!(user as any).twoFactorEnabled && (
-                <View
-                  style={[
-                    styles.badge,
-                    { backgroundColor: "rgba(76, 175, 80, 0.25)" },
-                    rowDir,
-                  ]}
-                >
-                  <Feather name="check-circle" size={16} color="#ffffff" />
-                  <Text style={[styles.badgeText, { color: "#ffffff" }]}>
-                    {t("profile.badges.secured")}
-                  </Text>
+        {/* User Card Row */}
+        <View style={[styles.userRow, dirRow]}>
+          {/* Avatar with orange border */}
+          <View style={styles.avatarContainer}>
+            <View style={styles.avatarBorder}>
+              {avatarUri ? (
+                <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
+              ) : (
+                <View style={styles.avatarFallback}>
+                  <Text style={styles.avatarInitial}>{firstChar}</Text>
                 </View>
               )}
             </View>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
 
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {!isCompany && (
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, textAlign]}>
-              {t("profile.applications.title")}
-            </Text>
-
-            <TouchableOpacity
-              style={[styles.myAdsBigButton, rowDir]}
-              activeOpacity={0.9}
-              onPress={() => router.push("/my-ads" as any)}
-            >
-              <Feather name="file-text" size={18} color={ORANGE} />
-              <Text style={[styles.myAdsBigButtonText, textAlign]}>
-                {t("profile.applications.viewMyAds")}
+          {/* User details */}
+          <View style={[styles.userDetails, dirAlign]}>
+            <Text style={styles.userName}>{userName}</Text>
+            <Text style={styles.userProfession}>{professionText}</Text>
+            <View style={[styles.locationRow, dirRow]}>
+              <Feather name="map-pin" size={14} color="#6F747A" />
+              <Text style={styles.userLocation}>
+                {t("profile.location.default") || (isRTL ? "العاصمة، الكويت" : "Capital, Kuwait")}
               </Text>
-              <Feather
-                name="chevron-right"
-                size={20}
-                color={ORANGE}
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.myAdsBigButton, rowDir]}
-              activeOpacity={0.9}
-              onPress={() => router.push("/services/my-services" as any)}
-            >
-              <Feather name="tool" size={18} color={ORANGE} />
-              <Text style={[styles.myAdsBigButtonText, textAlign]}>
-                {isRTL ? "خدماتي" : "My Services"}
-              </Text>
-              <Feather
-                name="chevron-right"
-                size={20}
-                color={ORANGE}
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.myAdsBigButton, rowDir]}
-              activeOpacity={0.9}
-              onPress={() => router.push("/commercial/my-ads" as any)}
-            >
-              <Feather name="image" size={18} color={ORANGE} />
-              <Text style={[styles.myAdsBigButtonText, textAlign]}>
-                {isRTL ? "إعلاناتي التجارية" : "My Commercial Ads"}
-              </Text>
-              <Feather
-                name="chevron-right"
-                size={20}
-                color={ORANGE}
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
+            </View>
           </View>
-        )}
+        </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, textAlign]}>
-            {t("profile.accountInfo.title")}
+        {/* Progress Bar Container */}
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBarTrack}>
+            <View
+              style={[
+                styles.progressBarFill,
+                {
+                  width: `${completionScore}%`,
+                  alignSelf: isRTL ? "flex-end" : "flex-start",
+                },
+              ]}
+            />
+          </View>
+          <Text style={[styles.progressText, dirText]}>
+            {t("profile.progress.completed")} {completionScore}% _ {tipText}
           </Text>
+        </View>
 
-          <View style={styles.infoCard}>
-            <View style={[styles.infoRow, rowDir]}>
-              <Feather name="mail" size={20} color="#666" />
-              <View style={styles.infoContent}>
-                <Text style={[styles.infoLabel, textAlign]}>
-                  {t("profile.accountInfo.emailLabel")}
-                </Text>
-                <Text style={[styles.infoValue, textAlign]}>{user.email}</Text>
-              </View>
-            </View>
-
-            <View style={styles.divider} />
-
-            <View style={[styles.infoRow, rowDir]}>
-              <Feather name={isCompany ? "briefcase" : "user"} size={20} color="#666" />
-              <View style={styles.infoContent}>
-                <Text style={[styles.infoLabel, textAlign]}>
-                  {t("profile.accountInfo.typeLabel")}
-                </Text>
-                <Text style={[styles.infoValue, textAlign]}>
-                  {isCompany
-                    ? t("profile.badges.company")
-                    : t("profile.badges.jobseeker")}
-                </Text>
-              </View>
-            </View>
+        {/* Statistics Block */}
+        <View style={[styles.statsRow, dirRow]}>
+          <View style={styles.statsCard}>
+            <Text style={styles.statsValue}>{appCount}</Text>
+            <Text style={styles.statsLabel}>{t("profile.stats.applications")}</Text>
+          </View>
+          <View style={styles.statsCard}>
+            <Text style={styles.statsValue}>{chatCount}</Text>
+            <Text style={styles.statsLabel}>{t("profile.stats.interviews")}</Text>
+          </View>
+          <View style={styles.statsCard}>
+            <Text style={styles.statsValue}>14</Text>
+            <Text style={styles.statsLabel}>{t("profile.stats.saved")}</Text>
           </View>
         </View>
 
-        <View style={styles.section}>
-          <View style={{ marginTop: 10, alignItems: isRTL ? "flex-end" : "flex-start" }}>
-            <TouchableOpacity
-              onPress={() => router.push("/terms-and-rules" as any)}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={{
-                  fontSize: 12,
-                  ...textAlign,
-                  color: ORANGE,
-                  textDecorationLine: "underline",
-                }}
+        {/* Action Menu List */}
+        <View style={styles.menuCard}>
+          {menuItems.map((item, index) => (
+            <View key={item.key}>
+              <TouchableOpacity
+                style={[styles.menuRow, dirRow]}
+                activeOpacity={0.7}
+                onPress={() => handleMenuPress(item.key, item.route)}
               >
-                {t("profile.links.terms")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity
-            onPress={() => router.push("/edit" as any)}
-            style={{
-              marginTop: 16,
-              alignSelf: "center",
-              paddingHorizontal: 20,
-              paddingVertical: 10,
-              borderRadius: 999,
-              backgroundColor: ORANGE,
-            }}
-            activeOpacity={0.9}
-          >
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>
-              {t("profile.actions.editProfile")}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={goToLogout}
-            activeOpacity={0.9}
-          >
-            <LinearGradient colors={[ORANGE, "#ff9800"]} style={[styles.logoutButtonGradient, rowDir]}>
-              <Feather name="log-out" size={20} color="#fff" />
-              <Text style={styles.logoutButtonText}>
-                {t("profile.actions.logout")}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-
-          {/* ✅ حذف الحساب */}
-          <TouchableOpacity
-            style={styles.deleteAccountButton}
-            onPress={() => router.push("/auth/delete-account" as any)}
-            activeOpacity={0.9}
-          >
-            <View style={[styles.deleteAccountInner, rowDir]}>
-              <Feather name="trash-2" size={18} color="#dc2626" />
-              <Text style={styles.deleteAccountText}>
-                {isRTL ? "حذف الحساب نهائياً" : "Delete Account Permanently"}
-              </Text>
+                <View style={styles.iconCircle}>
+                  <Feather name={item.icon as any} size={18} color={ORANGE} />
+                </View>
+                <View style={[styles.menuTextContainer, dirAlign]}>
+                  <Text style={styles.menuLabel}>{item.label}</Text>
+                </View>
+                <Feather
+                  name={isRTL ? "chevron-left" : "chevron-right"}
+                  size={18}
+                  color="#9CA3AF"
+                  style={styles.chevronIcon}
+                />
+              </TouchableOpacity>
+              {index < menuItems.length - 1 && <View style={styles.divider} />}
             </View>
-          </TouchableOpacity>
+          ))}
         </View>
 
-        <View style={styles.bottomSpace} />
+        {/* Permanent Delete Account */}
+        <TouchableOpacity
+          style={[styles.deleteButton, dirRow]}
+          activeOpacity={0.8}
+          onPress={() => router.push("/auth/delete-account" as any)}
+        >
+          <Feather
+            name="trash-2"
+            size={16}
+            color="#DB162B"
+            style={{
+              marginLeft: isRTL ? 6 : 0,
+              marginRight: isRTL ? 0 : 6,
+            }}
+          />
+          <Text style={styles.deleteText}>
+            {isRTL ? "حذف الحساب نهائياً" : "Delete Account Permanently"}
+          </Text>
+        </TouchableOpacity>
+
+        {/* Logout Button */}
+        <TouchableOpacity
+          style={[styles.logoutButton, dirRow]}
+          activeOpacity={0.8}
+          onPress={handleLogout}
+        >
+          <Feather
+            name="log-out"
+            size={18}
+            color="#DB162B"
+            style={{
+              transform: [{ scaleX: isRTL ? -1 : 1 }]
+            }}
+          />
+          <Text style={[styles.logoutText, lang === "ar" && { fontSize: 11.25 }]}>{t("profile.actions.logout")}</Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
 }
 
+/** ===================== Styles ===================== */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-
-  headerGradient: { paddingBottom: 24 },
-  headerRow: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    marginBottom: 16,
-    alignItems: "center",
-    justifyContent: "space-between",
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
   },
-  headerTitle: { fontSize: 26, fontWeight: "800", color: "#fff" },
-
-  // ✅ زر موحّد للهيدر (رجوع + إعدادات)
-  headerIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  profileCard: { alignItems: "center", paddingHorizontal: 20 },
-  avatarContainer: { marginBottom: 12 },
-  avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: "#ffd700",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 6,
-    position: "relative",
-  },
-  avatarImage: { width: "100%", height: "100%", borderRadius: 48 },
-  avatarInitial: {
-    position: "absolute",
-    bottom: 4,
-    right: 8,
-    fontSize: 14,
-    fontWeight: "800",
-    color: "#1a237e",
-  },
-
-  userName: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#fff",
-    marginBottom: 4,
-    textAlign: "center",
-  },
-  userEmail: {
-    fontSize: 14,
-    color: "rgba(255,255,255,0.9)",
-    marginBottom: 10,
-    textAlign: "center",
-  },
-
-  userBadges: { gap: 8, marginBottom: 6 },
-  badge: {
-    alignItems: "center",
-    backgroundColor: "rgba(245,124,0,0.9)",
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    gap: 6,
-  },
-  badgeText: { fontSize: 12, fontWeight: "700", color: "#ffffff" },
-
-  content: { flex: 1 },
-  scrollContent: { paddingTop: 16, paddingBottom: 0 },
-
-  section: { paddingHorizontal: 20, marginBottom: 24 },
-  sectionTitle: { fontSize: 20, fontWeight: "800", color: "#1a237e" },
-
-  myAdsBigButton: {
-    marginTop: 12,
-    backgroundColor: "#FFF7ED",
-    borderWidth: 1,
-    borderColor: "rgba(245,124,0,0.35)",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  myAdsBigButtonText: { flex: 1, fontSize: 14, fontWeight: "900", color: ORANGE },
-
-  infoCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 18,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-    marginTop: 10,
-  },
-  infoRow: { alignItems: "center", gap: 12 },
-  infoContent: { flex: 1 },
-  infoLabel: { fontSize: 12, color: "#9ca3af", marginBottom: 2 },
-  infoValue: { fontSize: 14, color: "#111827", fontWeight: "700" },
-  divider: { height: 1, backgroundColor: "#f3f4f6", marginVertical: 14 },
-
-  logoutButton: {
-    borderRadius: 16,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.16,
-    shadowRadius: 6,
-    elevation: 4,
-    marginTop: 16,
-  },
-  logoutButtonGradient: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 14,
-    gap: 8,
-  },
-  logoutButtonText: { fontSize: 15, fontWeight: "800", color: "#fff" },
-
-  deleteAccountButton: {
-    marginTop: 14,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: "#dc2626",
-    backgroundColor: "#fef2f2",
-    overflow: "hidden",
-  },
-  deleteAccountInner: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 13,
-    gap: 8,
-  },
-  deleteAccountText: { fontSize: 14, fontWeight: "800", color: "#dc2626" },
-
-  bottomSpace: { height: 20 },
-
   loadingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#F9FAFB",
   },
-  loadingText: { marginTop: 10, fontSize: 14, color: "#4b5563" },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 14,
+    color: "#6F747A",
+    fontFamily: "Cairo-Regular",
+  },
+  headerContainer: {
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+    shadowColor: "#000",
+    shadowOpacity: 0.02,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+    zIndex: 10,
+  },
+  headerContent: {
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#ffffff",
+  },
+  headerIconCircle: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+    textAlign: "center",
+  },
+  content: {
+    flex: 1,
+  },
+  contentContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 32,
+  },
+  userRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    marginBottom: 20,
+    gap: 16,
+  },
+  avatarContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarBorder: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    borderWidth: 3.5,
+    borderColor: ORANGE,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 45,
+  },
+  avatarFallback: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 45,
+    backgroundColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitial: {
+    fontSize: 28,
+    fontFamily: "Cairo-Bold",
+    color: "#4B5563",
+  },
+  userDetails: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  userName: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  userProfession: {
+    fontSize: 13,
+    fontFamily: "Cairo-Regular",
+    color: "#6F747A",
+    marginTop: 2,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 6,
+    gap: 4,
+  },
+  userLocation: {
+    fontSize: 12,
+    fontFamily: "Cairo-Regular",
+    color: "#6F747A",
+  },
+  progressContainer: {
+    marginBottom: 24,
+  },
+  progressBarTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#F3F4F6",
+    overflow: "hidden",
+    marginBottom: 8,
+  },
+  progressBarFill: {
+    height: "100%",
+    borderRadius: 4,
+    backgroundColor: ORANGE,
+  },
+  progressText: {
+    fontSize: 12,
+    fontFamily: "Cairo-Regular",
+    color: "#6F747A",
+    lineHeight: 18,
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 24,
+    gap: 12,
+  },
+  statsCard: {
+    flex: 1,
+    backgroundColor: CREAM_BG,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#FFEEDD",
+  },
+  statsValue: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: ORANGE,
+  },
+  statsLabel: {
+    fontSize: 12,
+    fontFamily: "Cairo-Regular",
+    color: "#111827",
+    marginTop: 4,
+  },
+  menuCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 16,
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOpacity: 0.02,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  menuRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: LIGHT_ORANGE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  menuTextContainer: {
+    flex: 1,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  menuLabel: {
+    fontSize: 14,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  chevronIcon: {
+    alignSelf: "center",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+  },
+  deleteButton: {
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#FEE2E2",
+    borderRadius: 12,
+    marginBottom: 12,
+    backgroundColor: "#FFF5F5",
+  },
+  deleteText: {
+    fontSize: 13,
+    fontFamily: "Cairo-Bold",
+    color: "#DB162B",
+  },
+  logoutButton: {
+    backgroundColor: "#FEE8EA",
+    borderRadius: 24,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  logoutText: {
+    fontSize: 15,
+    fontFamily: "Cairo-Bold",
+    color: "#DB162B",
+  },
 });
 
-export {};

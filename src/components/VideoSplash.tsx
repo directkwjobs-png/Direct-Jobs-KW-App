@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
-import { StyleSheet, Dimensions, Animated, Easing, View, Image } from "react-native";
+import { StyleSheet, Dimensions, Animated, Easing, View, Image, Text } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
 // Defensive import for expo-video
 let ExpoVideo: any = null;
@@ -84,14 +85,18 @@ const VideoSplash: React.FC<VideoSplashProps> = ({ onFinish }) => {
           nativeControls={false}
         />
       ) : (
-        <View style={styles.fallbackContainer}>
+        <LinearGradient
+          colors={["#FFEDC7", "#FD8D08"]}
+          style={styles.fallbackContainer}
+        >
           {/* Fallback to a logo or placeholder image */}
           <Image 
-            source={require("../../assets/images/icon.png")} 
+            source={require("../../assets/images/splash-icon.png")} 
             style={styles.fallbackLogo}
             resizeMode="contain"
           />
-        </View>
+          <Text style={styles.fallbackText}>Direct Jobs</Text>
+        </LinearGradient>
       )}
     </Animated.View>
   );
@@ -114,10 +119,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
+    height: "100%",
   },
   fallbackLogo: {
-    width: 200,
-    height: 200,
+    width: width * 0.48,
+    height: width * 0.48,
+    tintColor: "#ffffff",
+  },
+  fallbackText: {
+    marginTop: 18,
+    fontSize: 26,
+    color: "#ffffff",
+    fontFamily: "Inter-Bold",
+    letterSpacing: 0.5,
+    textAlign: "center",
   },
 });
 

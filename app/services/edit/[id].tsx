@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityIndicator, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Feather } from "@expo/vector-icons";
 
 import { useI18n, useT } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
@@ -96,9 +97,21 @@ export default function EditServiceScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={styles.header}>
-          <Text style={styles.headerText}>{isRTL ? "تعديل الخدمة" : "Edit Service"}</Text>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{isRTL ? "تعديل الخدمة" : "Edit Service"}</Text>
         </View>
       </SafeAreaView>
       {isLoading ? (
@@ -160,9 +173,36 @@ export default function EditServiceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16 },
-  headerText: { color: "#fff", fontSize: 18, fontWeight: "900" },
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  header: {
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
+  },
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    zIndex: 1,
+    textAlign: "center",
+  },
   loading: { textAlign: "center", marginTop: 30, color: "#6B7280", fontWeight: "800" },
   card: {
     margin: 14,

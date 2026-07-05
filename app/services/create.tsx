@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Image as ExpoImage } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
 import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
 
@@ -119,6 +120,7 @@ export default function CreateServiceScreen() {
   const [callNumber, setCallNumber] = useState("");
   const [images, setImages] = useState<LocalImg[]>([]);
   const [step, setStep] = useState(1); // 1-root, 2-parent, 3-child, 4-form
+  const [moderating, setModerating] = useState(false);
 
   const { data: categories = [] } = useServiceCategoriesQuery();
   const { data: subs = [], isLoading: subsLoading } = useServiceSubcategoriesQuery(categoryId || undefined);
@@ -177,6 +179,7 @@ export default function CreateServiceScreen() {
   };
 
   const pickImages = async () => {
+    if (moderating || createMutation.isPending) return;
     const mediaTypes = (ImagePicker as any).MediaType?.Images
       ? [(ImagePicker as any).MediaType.Images]
       : ["images"];
@@ -188,13 +191,57 @@ export default function CreateServiceScreen() {
     });
     if (res.canceled) return;
 
-    const mapped = res.assets.map((a: any, i: number) => ({
-      uri: a.uri,
-      name: a.fileName || `service_${Date.now()}_${i}.jpg`,
-      mime: a.mimeType || "image/jpeg",
-      size: a.fileSize,
-    }));
-    setImages((prev) => [...prev, ...mapped].slice(0, 8));
+    // ── AI Content Moderation (checked per image) ─────────────────────────────
+    setModerating(true);
+    const safe: LocalImg[] = [];
+    try {
+      for (let i = 0; i < res.assets.length; i++) {
+        const a = res.assets[i] as any;
+        // Resize to 512px for a fast, low-cost moderation call
+        const m = await ImageManipulator.manipulateAsync(
+          a.uri,
+          [{ resize: { width: 512 } }],
+          { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+        );
+        const dataUrl = m.base64 ? `data:image/jpeg;base64,${m.base64}` : null;
+        if (!dataUrl) {
+          // Could not create data URL — pass through, don't block user
+          safe.push({ uri: a.uri, name: a.fileName || `service_${Date.now()}_${i}.jpg`, mime: a.mimeType || "image/jpeg", size: a.fileSize });
+          continue;
+        }
+        const { data: modResult } = await supabase.functions.invoke("moderate_image", {
+          body: { image: dataUrl },
+        });
+        if (modResult?.flagged) {
+          Alert.alert(
+            isRTL ? "صورة مرفوضة" : "Image Rejected",
+            isRTL
+              ? `الصورة رقم ${i + 1} تنتهك سياسة المحتوى وتم تجاهلها.`
+              : `Image ${i + 1} violates our content policy and was skipped.`
+          );
+          continue; // skip this image, keep going
+        }
+        if (modResult?.ok === false) {
+          // API error — pass image through with a console warning (don't block user)
+          console.warn("[services][create] moderation error for image", i, modResult?.reason);
+        }
+        safe.push({ uri: a.uri, name: a.fileName || `service_${Date.now()}_${i}.jpg`, mime: a.mimeType || "image/jpeg", size: a.fileSize });
+      }
+    } finally {
+      setModerating(false);
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
+    if (safe.length === 0 && res.assets.length > 0) {
+      Alert.alert(
+        isRTL ? "لا توجد صور مقبولة" : "No Images Accepted",
+        isRTL
+          ? "جميع الصور المختارة تنتهك سياسة المحتوى."
+          : "All selected images violated our content policy."
+      );
+      return;
+    }
+    setImages((prev) => [...prev, ...safe].slice(0, 8));
   };
 
   const uploadImages = async () => {
@@ -330,10 +377,10 @@ export default function CreateServiceScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
-        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity 
-            style={styles.back}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
             onPress={() => {
               if (step === 3) {
                 setStep(2);
@@ -347,10 +394,16 @@ export default function CreateServiceScreen() {
                 router.back();
               }
             }}
+            activeOpacity={0.8}
           >
-           <Text style={styles.backText}>{isRTL ? "رجوع" : "Back"}</Text>
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
+          <Text style={styles.headerTitle}>
             {step === 1 && (isRTL ? "اختر القطاع" : "Select Industry Vertical")}
             {step === 2 && (isRTL ? "اختر التخصص" : "Select Service Discipline")}
             {step === 3 && (isRTL ? "اختر الخدمة التنفيذية" : "Select Actionable Service")}
@@ -516,10 +569,23 @@ export default function CreateServiceScreen() {
           />
         </View>
 
-        <TouchableOpacity style={styles.attachBtn} onPress={pickImages}>
-          <Text style={styles.attachBtnText}>
-            {isRTL ? `إضافة صور (${images.length})` : `Upload images (${images.length})`}
-          </Text>
+        <TouchableOpacity
+          style={[styles.attachBtn, (moderating || createMutation.isPending) && { opacity: 0.7 }]}
+          onPress={pickImages}
+          disabled={moderating || createMutation.isPending}
+        >
+          {moderating ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <ActivityIndicator size="small" color={ORANGE} />
+              <Text style={styles.attachBtnText}>
+                {isRTL ? "جاري فحص الصور..." : "Checking images..."}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.attachBtnText}>
+              {isRTL ? `إضافة صور (${images.length})` : `Upload images (${images.length})`}
+            </Text>
+          )}
         </TouchableOpacity>
 
             <TouchableOpacity style={[styles.submit, createMutation.isPending && { opacity: 0.7 }]} onPress={submit} disabled={createMutation.isPending}>
@@ -537,11 +603,36 @@ export default function CreateServiceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
-  back: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
-  backText: { color: "#fff", fontWeight: "800" },
-  headerTitle: { flex: 1, color: "#fff", fontWeight: "900", fontSize: 18 },
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  header: {
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
+  },
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    zIndex: 1,
+    textAlign: "center",
+  },
   label: { color: "#111827", fontWeight: "900", marginBottom: 8, fontSize: 13 },
   chip: {
     paddingHorizontal: 10,

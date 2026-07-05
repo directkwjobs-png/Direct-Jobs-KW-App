@@ -127,7 +127,7 @@ export default function UnifiedCard({
       lineHeight: titleLineHeight,
       color: "#ffffff",
       textAlign: "center",
-      fontFamily: isRTL ? 'Almarai-ExtraBold' : 'Inter-Bold',
+      fontFamily: "Cairo-Bold",
       fontWeight: undefined,
       letterSpacing: isRTL ? 0 : 0.15,
     },
@@ -142,7 +142,7 @@ export default function UnifiedCard({
       textAlign: "center",
       fontSize: isRTL ? 11 : 11,
       color: "rgba(255,255,255,0.85)",
-      fontFamily: isRTL ? 'Almarai-Bold' : 'Inter-Bold',
+      fontFamily: "Cairo-Regular",
       fontWeight: undefined,
     },
   });

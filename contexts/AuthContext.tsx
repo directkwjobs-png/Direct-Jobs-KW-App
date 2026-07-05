@@ -17,8 +17,8 @@ const COL = {
 } as const;
 
 type AuthResult =
-  | { success: true; requiresTwoFactor: false }
-  | { success: false; requiresTwoFactor: false; errorKey: string; error: string };
+  | { success: true; requiresTwoFactor: false; requiresVerification?: boolean; email?: string }
+  | { success: false; requiresTwoFactor: false; requiresVerification?: boolean; email?: string; errorKey: string; error: string };
 
 interface AuthState {
   user: User | null;
@@ -33,6 +33,8 @@ type DbProfile = {
   username: string | null;
   phone: string | null;
   is_banned?: boolean | null;
+  nationality?: string | null;
+  country_of_residency?: string | null;
 };
 
 type UpdateProfilePayload = {
@@ -42,6 +44,8 @@ type UpdateProfilePayload = {
   full_name?: string;
   phone?: string | null;
   username?: string | null;
+  nationality?: string | null;
+  country_of_residency?: string | null;
 };
 
 function normalizeEmail(email: string) {
@@ -75,7 +79,20 @@ function isAccountExistsAuthError(error: any): boolean {
   );
 }
 
+function isEmailUnconfirmedAuthError(error: any): boolean {
+  const code = String(error?.code || "").toLowerCase();
+  const message = String(error?.message || "").toLowerCase();
+  return (
+    code === "email_not_confirmed" ||
+    message.includes("confirm") ||
+    message.includes("verify") ||
+    message.includes("not confirmed")
+  );
+}
+
 function normalizeRole(r: any): UserRole {
+  if (r === "employer" || r === "company") return "company" as UserRole;
+  if (r === "job_seeker" || r === "admin") return r as UserRole;
   return "job_seeker";
 }
 
@@ -181,12 +198,14 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   }, []);
 
   const ensureProfileRow = useCallback(
-    async (userId: string, role: UserRole, fullName: string) => {
+    async (userId: string, role: UserRole, fullName: string, nationality?: string, countryOfResidency?: string) => {
       const payload: UpdateProfilePayload = {
         user_id: userId,
         create_if_missing: true,
         role,
         full_name: normalizeName(fullName),
+        nationality: nationality || null,
+        country_of_residency: countryOfResidency || null,
       };
 
       const res = await updateProfileViaEdge(payload);
@@ -200,7 +219,12 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const buildUserFromDb = useCallback(
     (authUser: { id: string; email?: string | null; user_metadata?: any }, profile: DbProfile | null): User => {
       const email = normalizeEmail(authUser.email || "");
-      const role: UserRole = "job_seeker";
+      // ✅ Read role dynamically from DB profile; fallback to metadata or 'job_seeker'
+      const role: UserRole = normalizeRole(
+        profile?.role ||
+        authUser.user_metadata?.role ||
+        "job_seeker"
+      );
 
       const fullName = normalizeName(
         profile?.full_name || authUser.user_metadata?.display_name || email.split("@")[0] || "User"
@@ -214,8 +238,16 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         role,
         twoFactorEnabled: false,
         createdAt: new Date().toISOString(),
-        phone: profile?.phone || undefined,
-        username: profile?.username || undefined,
+        phone: profile?.phone || authUser.user_metadata?.phone || undefined,
+        username: profile?.username || authUser.user_metadata?.username || undefined,
+        avatar: authUser.user_metadata?.avatar_url || authUser.user_metadata?.avatar || undefined,
+        bio: authUser.user_metadata?.bio || undefined,
+        job_title: authUser.user_metadata?.job_title || undefined,
+        experience_years: authUser.user_metadata?.experience_years || undefined,
+        skills: authUser.user_metadata?.skills || undefined,
+        linkedin: authUser.user_metadata?.linkedin || undefined,
+        github: authUser.user_metadata?.github || undefined,
+        country_of_residency: profile?.country_of_residency || authUser.user_metadata?.country_of_residency || undefined,
         appliedJobs: [],
       };
 
@@ -232,15 +264,27 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       const fullName = normalizeName(
         meta.display_name || meta.full_name || email.split("@")[0] || "User"
       );
+      // ✅ Read role from metadata (set at registration); real role loaded via loadUser in background
+      const role: UserRole = normalizeRole(meta.role || "job_seeker");
 
       const baseUser: any = {
         id: authUser.id,
         email,
         name: fullName,
         fullName,
-        role: "job_seeker" as UserRole,
+        role,
         twoFactorEnabled: false,
         createdAt: new Date().toISOString(),
+        phone: meta.phone || undefined,
+        username: meta.username || undefined,
+        avatar: meta.avatar_url || meta.avatar || undefined,
+        bio: meta.bio || undefined,
+        job_title: meta.job_title || undefined,
+        experience_years: meta.experience_years || undefined,
+        skills: meta.skills || undefined,
+        linkedin: meta.linkedin || undefined,
+        github: meta.github || undefined,
+        country_of_residency: meta.country_of_residency || undefined,
         appliedJobs: [],
       };
 
@@ -285,9 +329,21 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
 
         if (!profile) {
           const email = authUser.email || "";
-          const metaName = authUser.user_metadata?.display_name || email.split("@")[0] || "User";
-          await ensureProfileRow(authUser.id, "job_seeker", metaName);
+          const metaName = authUser.user_metadata?.display_name || authUser.user_metadata?.full_name || email.split("@")[0] || "User";
+          const nationality = authUser.user_metadata?.nationality;
+          const countryOfResidency = authUser.user_metadata?.country_of_residency;
+          const expectedRole = normalizeRole(authUser.user_metadata?.role);
+          await ensureProfileRow(authUser.id, expectedRole, metaName, nationality, countryOfResidency);
           profile = await fetchProfile(authUser.id);
+        } else {
+          // ✅ Auto-heal: If DB profile is stuck on job_seeker but metadata says employer/company
+          const expectedRole = normalizeRole(authUser.user_metadata?.role);
+          if (profile.role !== "company" && expectedRole === "company") {
+            const email = authUser.email || "";
+            const metaName = profile.full_name || authUser.user_metadata?.display_name || authUser.user_metadata?.full_name || email.split("@")[0] || "User";
+            await ensureProfileRow(authUser.id, expectedRole, metaName, authUser.user_metadata?.nationality, authUser.user_metadata?.country_of_residency);
+            profile = await fetchProfile(authUser.id);
+          }
         }
 
         if (profile?.is_banned) {
@@ -329,16 +385,19 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         });
       });
 
-    const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       // ✅ إذا login لسا حاطط الـ state، ما نعمل loadUser فوراً
       if (loginJustSetRef.current) {
         // ✅ نستنى شوي وبعدين نحمّل بالخلفية
         setTimeout(() => {
-          loadUser({ silent: true });
+          loadUser({ silent: true }).catch(console.warn);
         }, 500);
         return;
       }
-      await loadUser({ silent: true });
+      // ✅ تشغيل غير متزامن لتفادي قفل الـ Client (Deadlock) في Supabase
+      setTimeout(() => {
+        loadUser({ silent: true }).catch(console.warn);
+      }, 0);
     });
 
     return () => {
@@ -347,7 +406,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   }, [loadUser, restoreLocalUser]);
 
   const register = useCallback(
-    async (email: string, password: string, name: string): Promise<AuthResult> => {
+    async (email: string, password: string, name: string, nationality?: string, countryOfResidency?: string): Promise<AuthResult> => {
       try {
         const normalizedEmail = normalizeEmail(email);
         const fullName = normalizeName(name);
@@ -360,6 +419,8 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
               role: "job_seeker",
               display_name: fullName,
               company_name: null,
+              nationality: nationality || null,
+              country_of_residency: countryOfResidency || null,
             },
           },
         });
@@ -382,6 +443,11 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
               ? "auth.errors.account_exists"
               : "auth.errors.register_failed";
           return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+        }
+
+        // If email confirmation is enabled, session will be null!
+        if (!data.session) {
+          return { success: true, requiresTwoFactor: false, requiresVerification: true, email: normalizedEmail };
         }
 
         // ✅ حطّ الـ state فوراً
@@ -414,6 +480,16 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         });
 
         if (error || !data.user?.id) {
+          if (error && isEmailUnconfirmedAuthError(error)) {
+            return {
+              success: false,
+              requiresTwoFactor: false,
+              requiresVerification: true,
+              email: normalizedEmail,
+              errorKey: "auth.errors.email_unconfirmed",
+              error: "Email not confirmed",
+            };
+          }
           const errorKey = isRateLimitedAuthError(error)
             ? "auth.errors.rate_limited"
             : "auth.errors.invalid_credentials";
@@ -444,6 +520,77 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
     [buildQuickUser, loadUser, saveUserLocal]
   );
 
+  const verifyOtp = useCallback(
+    async (email: string, token: string): Promise<AuthResult> => {
+      try {
+        const normalizedEmail = normalizeEmail(email);
+        const { data, error } = await supabase.auth.verifyOtp({
+          email: normalizedEmail,
+          token: token.trim(),
+          type: "signup",
+        });
+
+        if (error || !data.user?.id) {
+          const errorKey = isRateLimitedAuthError(error)
+            ? "auth.errors.rate_limited"
+            : "verify.alertInvalidOtp";
+          return {
+            success: false,
+            requiresTwoFactor: false,
+            errorKey,
+            error: error?.message || "Verification failed",
+          };
+        }
+
+        const quickUser = buildQuickUser(data.user);
+        loginJustSetRef.current = true;
+
+        setState({
+          user: quickUser,
+          isLoading: false,
+          isAuthenticated: true,
+        });
+
+        await saveUserLocal(quickUser);
+
+        loadUser({ silent: true }).catch(console.warn);
+
+        return { success: true, requiresTwoFactor: false };
+      } catch (e: any) {
+        return {
+          success: false,
+          requiresTwoFactor: false,
+          errorKey: "auth.errors.verify_failed",
+          error: e?.message || "Verification failed",
+        };
+      }
+    },
+    [buildQuickUser, loadUser, saveUserLocal]
+  );
+
+  const resendOtp = useCallback(
+    async (email: string): Promise<{ success: boolean; errorKey?: string; error?: string }> => {
+      try {
+        const { error } = await supabase.auth.resend({
+          type: "signup",
+          email: normalizeEmail(email),
+        });
+
+        if (error) {
+          const errorKey = isRateLimitedAuthError(error)
+            ? "auth.errors.rate_limited"
+            : "verify.alertResendError";
+          return { success: false, errorKey, error: error.message };
+        }
+
+        return { success: true };
+      } catch (e: any) {
+        return { success: false, errorKey: "verify.alertResendError", error: e?.message };
+      }
+    },
+    []
+  );
+
   const logout = useCallback(async () => {
     try {
       setLoggedOut();
@@ -459,8 +606,10 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       register,
       login,
       logout,
+      verifyOtp,
+      resendOtp,
       refreshSession: () => loadUser({ silent: true }),
     }),
-    [state, register, login, logout, loadUser]
+    [state, register, login, logout, verifyOtp, resendOtp, loadUser]
   );
 });

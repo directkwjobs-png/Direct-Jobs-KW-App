@@ -787,18 +787,17 @@ export default function SearchScreen() {
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
+        barStyle="dark-content"
         animated
         translucent={Platform.OS === "android"}
         backgroundColor="transparent"
       />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGrad}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, dirRow]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
-              <Feather name={backIcon as any} size={22} color="#fff" />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, dirRow]}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
             <Text style={[styles.title, dirText]}>{t("search.title")}</Text>
             <SmartFilterHeaderButton />
@@ -860,7 +859,6 @@ export default function SearchScreen() {
             )}
           </View>
         </SafeAreaView>
-      </LinearGradient>
 
       <FlatList
         data={[1]}
@@ -982,9 +980,19 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGrad: { paddingBottom: 14 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   headerRow: {
     paddingHorizontal: 16,
     paddingTop: 10,
@@ -992,15 +1000,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  placeholder: { width: 42, height: 42 },
-  title: { fontSize: 20, fontWeight: "900", color: "#fff" },
+  placeholder: { width: 36, height: 36 },
+  title: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
 
   modeChipsRow: {
     marginTop: 10,
@@ -1015,20 +1023,20 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: "rgba(255,255,255,0.55)",
+    borderColor: "rgba(17,24,39,0.12)",
     backgroundColor: "transparent",
   },
   modeChipActive: {
-    backgroundColor: "#fff",
-    borderColor: "#fff",
+    backgroundColor: "#111111",
+    borderColor: "#111111",
   },
   modeChipText: {
     fontSize: 13,
-    fontWeight: "800",
-    color: "rgba(255,255,255,0.95)",
+    fontFamily: "Cairo-Bold",
+    color: "#4B5563",
   },
   modeChipTextActive: {
-    color: ORANGE,
+    color: "#FFFFFF",
   },
 
   searchBar: {

@@ -24,7 +24,7 @@ export default function LogoutScreen() {
   const router = useRouter();
   const { logout } = useAuth();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const dirText = useMemo(
@@ -72,34 +72,34 @@ export default function LogoutScreen() {
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
+        barStyle="dark-content"
         translucent={Platform.OS === "android"}
         backgroundColor="transparent"
       />
 
-      <LinearGradient
-        colors={["#ff9800", "#fb8c00", ORANGE]}
-        style={styles.headerGradient}
-      >
-        <SafeAreaView edges={["top"]} style={{ flex: 0 }}>
-          <View style={[styles.header, dirRow]}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={styles.headerIconBtn}
-              activeOpacity={0.8}
-            >
-              <Feather name={backIcon as any} size={20} color="#fff" />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.header, dirRow]}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backBtn}
+            activeOpacity={0.8}
+          >
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
-            <View style={[styles.headerTitleWrap, dirRow]}>
-              <Feather name="log-out" size={18} color="#fff" />
-              <Text style={[styles.headerTitle, dirText]}>
-                {t("logout.title")}
-              </Text>
-            </View>
+          <View style={[styles.headerTitleWrap, dirRow]}>
+            <Feather
+              name="log-out"
+              size={18}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
+            <Text style={[styles.headerTitle, dirText]}>
+              {t("logout.title")}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+        </View>
+      </SafeAreaView>
 
       <View style={styles.body}>
         <View style={styles.card}>
@@ -118,10 +118,15 @@ export default function LogoutScreen() {
           >
             <LinearGradient
               colors={[ORANGE, "#ff9800"]}
-              style={styles.logoutBtnGrad}
+              style={[styles.logoutBtnGrad, dirRow]}
             >
-              <Feather name="log-out" size={18} color="#fff" />
-              <Text style={styles.logoutBtnText}>
+              <Feather
+                name="log-out"
+                size={18}
+                color="#fff"
+                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+              />
+              <Text style={[styles.logoutBtnText, lang === "ar" && { fontSize: 10.5 }]}>
                 {t("logout.card.button")}
               </Text>
             </LinearGradient>
@@ -143,22 +148,30 @@ export default function LogoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F3F4F6" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGradient: { paddingBottom: 12 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   header: {
     alignItems: "center",
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 4,
+    paddingTop: 10,
     justifyContent: "space-between",
   },
-  headerIconBtn: {
+  backBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -167,8 +180,9 @@ const styles = StyleSheet.create({
     gap: 8,
     flex: 1,
     justifyContent: "flex-start",
+    marginLeft: 12,
   },
-  headerTitle: { fontSize: 16, fontWeight: "900", color: "#fff" },
+  headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
 
   body: { flex: 1, padding: 16, justifyContent: "center" },
 
@@ -181,8 +195,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  mainText: { fontSize: 16, fontWeight: "900", color: "#111827" },
-  subText: { fontSize: 12.5, color: "#6b7280", lineHeight: 18 },
+  mainText: { fontSize: 16, fontFamily: "Cairo-Bold", color: "#111827" },
+  subText: { fontSize: 12.5, fontFamily: "Cairo-Regular", color: "#6b7280", lineHeight: 18 },
 
   logoutBtnWrap: {
     width: "100%",
@@ -197,14 +211,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
-  logoutBtnText: { color: "#fff", fontWeight: "900", fontSize: 14 },
+  logoutBtnText: { color: "#fff", fontFamily: "Cairo-Bold", fontSize: 14 },
 
   cancelBtn: { marginTop: 10 },
   cancelText: {
     color: "#64748b",
-    fontWeight: "800",
+    fontFamily: "Cairo-Bold",
     fontSize: 13,
     textDecorationLine: "underline",
   },
 });
-

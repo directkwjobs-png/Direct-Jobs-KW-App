@@ -281,24 +281,22 @@ function OrangeHeader({
   onBack: () => void;
 }) {
   return (
-    <LinearGradient colors={["#ff9800", "#fb8c00", "#f57c00"]} style={styles.headerGradient}>
-      <SafeAreaView edges={["top"]}>
-        <View style={[styles.headerTopRow, { flexDirection: rowDir }]}>
-          <TouchableOpacity onPress={onBack} activeOpacity={0.85} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-          </TouchableOpacity>
+    <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+      <View style={[styles.headerTopRow, { flexDirection: rowDir }]}>
+        <TouchableOpacity onPress={onBack} activeOpacity={0.85} style={styles.backBtn}>
+          <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+        </TouchableOpacity>
 
-          <View style={{ flex: 1 }} />
-          <View style={{ width: 38, height: 38 }} />
-        </View>
+        <View style={{ flex: 1 }} />
+        <View style={{ width: 36, height: 36 }} />
+      </View>
 
-        <View style={[styles.header, { alignItems: align === "right" ? "flex-end" : "flex-start" }]}>
-          <Text style={[styles.headerTitle, { textAlign: align }]}>{title}</Text>
-          <Text style={[styles.headerSubtitleMode, { textAlign: align }]}>{modeSubtitle}</Text>
-          <Text style={[styles.headerSubtitle, { textAlign: align }]}>{subtitle}</Text>
-        </View>
-      </SafeAreaView>
-    </LinearGradient>
+      <View style={[styles.header, { alignItems: align === "right" ? "flex-end" : "flex-start" }]}>
+        <Text style={[styles.headerTitle, { textAlign: align }]}>{title}</Text>
+        <Text style={[styles.headerSubtitleMode, { textAlign: align }]}>{modeSubtitle}</Text>
+        <Text style={[styles.headerSubtitle, { textAlign: align }]}>{subtitle}</Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -910,7 +908,7 @@ export default function JobApplicationScreen() {
   if (isAuthenticated && isCompany) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" animated translucent backgroundColor="transparent" />
+        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
         <OrangeHeader
           title={effectiveJobTitle}
@@ -1302,7 +1300,7 @@ export default function JobApplicationScreen() {
   if (!isAuthenticated) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" animated translucent backgroundColor="transparent" />
+        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
         <OrangeHeader
           title={effectiveJobTitle}
@@ -1350,7 +1348,7 @@ export default function JobApplicationScreen() {
   /* ========================= UI ========================= */
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
       <OrangeHeader
         title={effectiveJobTitle}
@@ -1847,31 +1845,37 @@ function LabeledTextArea({
 
 /* ================== Styles ================== */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f57c00" },
-  body: { flex: 1, backgroundColor: "#f5f5f5" },
-  headerGradient: {
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 6 : 0,
-    paddingBottom: 18,
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
+  body: { flex: 1, backgroundColor: "#F7F7F7" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
   },
   headerTopRow: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingTop: 10,
     alignItems: "center",
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  header: { paddingHorizontal: 20, paddingTop: 10 },
-  headerTitle: { fontSize: 24, fontWeight: "800", color: "#fff" },
-  headerSubtitleMode: { fontSize: 15, color: "#ffffff", marginTop: 4, fontWeight: "600" },
-  headerSubtitle: { fontSize: 14, color: "#ffffff", marginTop: 2 },
+  header: { paddingHorizontal: 20, paddingTop: 6 },
+  headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
+  headerSubtitleMode: { fontSize: 14, color: "#f57c00", marginTop: 4, fontFamily: "Cairo-Bold" },
+  headerSubtitle: { fontSize: 13, color: "#6F747A", marginTop: 2, fontFamily: "Cairo-Regular" },
 
   card: {
     backgroundColor: "#fff",

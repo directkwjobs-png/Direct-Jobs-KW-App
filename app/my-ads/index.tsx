@@ -726,24 +726,22 @@ export default function MyAdsListScreen() {
   if (!isAuthenticated) {
     return (
       <View style={styles.container}>
-        <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.header}>
-          <SafeAreaView edges={["top"]}>
-            <View style={[styles.headerRow, dirRow]}>
-              <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-                <Feather name="arrow-left" size={22} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-              </TouchableOpacity>
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <View style={[styles.headerRow, dirRow]}>
+            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
+              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            </TouchableOpacity>
 
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.headerTitle, dirText]}>
-                  {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
-                </Text>
-                <Text style={[styles.headerSub, dirText]}>
-                  {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
-                </Text>
-              </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitle, dirText]}>
+                {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
+              </Text>
+              <Text style={[styles.headerSub, dirText]}>
+                {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
+              </Text>
             </View>
-          </SafeAreaView>
-        </LinearGradient>
+          </View>
+        </SafeAreaView>
 
         <View style={{ padding: 16 }}>
           <View style={styles.card}>
@@ -761,26 +759,24 @@ export default function MyAdsListScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.header}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, dirRow]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={22} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, dirRow]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, dirText]}>
-                {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
-              </Text>
-              <Text style={[styles.headerSub, dirText]}>
-                {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
-              </Text>
-            </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerTitle, dirText]}>
+              {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
+            </Text>
+            <Text style={[styles.headerSub, dirText]}>
+              {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+        </View>
+      </SafeAreaView>
 
       <FlatList
         data={visibleItems}
@@ -838,21 +834,32 @@ export default function MyAdsListScreen() {
 /* ========================= styles ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  header: { paddingBottom: 16 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
   backBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: "#fff" },
-  headerSub: { marginTop: 2, fontSize: 12, fontWeight: "700", color: "rgba(255,255,255,0.95)" },
+  headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
+  headerSub: { marginTop: 2, fontSize: 12, fontFamily: "Cairo-Regular", color: "#6F747A" },
 
+  filterBar: { flex: 1 },
   filterRow: { gap: 10, alignItems: "center", justifyContent: "space-between" },
   filterBtn: {
     flex: 1,
@@ -865,7 +872,7 @@ const styles = StyleSheet.create({
   },
   filterBtnIdle: { backgroundColor: "#fff", borderColor: "rgba(17,24,39,0.10)" },
   filterBtnActive: { backgroundColor: ORANGE, borderColor: "rgba(245,124,0,0.35)" },
-  filterText: { fontSize: 12, fontWeight: "900" },
+  filterText: { fontSize: 12, fontFamily: "Cairo-Bold" },
 
   cardWrap: { marginBottom: 12 },
   card: {
@@ -897,10 +904,10 @@ const styles = StyleSheet.create({
   thumbPlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
 
   cardTopRow: { alignItems: "center", gap: 10 },
-  title: { fontSize: 16, fontWeight: "900", color: "#111827" },
-  sub: { marginTop: 4, fontSize: 12, fontWeight: "700", color: "#6B7280" },
+  title: { fontSize: 16, fontFamily: "Cairo-Bold", color: "#111827" },
+  sub: { marginTop: 4, fontSize: 12, fontFamily: "Cairo-Regular", color: "#6B7280" },
 
-  pendingHint: { marginTop: 6, fontSize: 11, fontWeight: "900", color: "#92400e" },
+  pendingHint: { marginTop: 6, fontSize: 11, fontFamily: "Cairo-Bold", color: "#92400e" },
 
   badge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
   badgeActive: {
@@ -918,10 +925,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(245,124,0,0.35)",
   },
-  badgeText: { fontSize: 12, fontWeight: "900", color: "#111827" },
+  badgeText: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#111827" },
 
   metaRow: { marginTop: 10, justifyContent: "space-between" },
-  meta: { fontSize: 12, fontWeight: "800", color: "#111827" },
+  meta: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#111827" },
 
   chipsRow: { marginTop: 10, gap: 8, flexWrap: "wrap" as any },
   chip: {
@@ -932,14 +939,14 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(17,24,39,0.06)",
   },
-  chipText: { fontSize: 12, fontWeight: "900", color: "#111827" },
+  chipText: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#111827" },
 
   footerRow: { marginTop: 12, justifyContent: "flex-end", alignItems: "center" },
   openRow: { alignItems: "center", gap: 6 },
-  openText: { fontSize: 12, fontWeight: "900", color: "#111827" },
+  openText: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#111827" },
 
   emptyBox: { paddingTop: 40, alignItems: "center" },
-  emptyTitle: { fontSize: 14, fontWeight: "800", color: "#6B7280", textAlign: "center" },
+  emptyTitle: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#6B7280", textAlign: "center" },
 
   primaryBtn: {
     backgroundColor: ORANGE,
@@ -947,9 +954,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#fff", fontSize: 14, fontWeight: "900" },
+  primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Cairo-Bold" },
 });
 
 export {};
-
-

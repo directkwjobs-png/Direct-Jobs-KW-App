@@ -674,30 +674,28 @@ export default function EditMyAdScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.header}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={22} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, dirText]}>
-                {t("myAds.edit.headerTitle", { defaultValue: "Edit Ad" } as any)}
-              </Text>
-              <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
-                {t("myAds.edit.headerSubtitle", { defaultValue: "Update your info (no payment)." } as any)}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={fetchAd} activeOpacity={0.8} style={[styles.iconBtn, loading && { opacity: 0.6 }]} disabled={loading}>
-              <Feather name="refresh-cw" size={18} color="#fff" />
-            </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerTitle, dirText]}>
+              {t("myAds.edit.headerTitle", { defaultValue: "Edit Ad" } as any)}
+            </Text>
+            <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
+              {t("myAds.edit.headerSubtitle", { defaultValue: "Update your info (no payment)." } as any)}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+
+          <TouchableOpacity onPress={fetchAd} activeOpacity={0.8} style={[styles.iconBtn, loading && { opacity: 0.6 }]} disabled={loading}>
+            <Feather name="refresh-cw" size={18} color="#333333" />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
 
       {loading ? (
         <View style={{ padding: 16 }}>
@@ -1015,22 +1013,32 @@ export default function EditMyAdScreen() {
 
 /* ========================= STYLES ========================= */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  header: { paddingBottom: 14 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
   backBtn: {
-    width: 42, height: 42, borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center", justifyContent: "center",
   },
   iconBtn: {
-    width: 42, height: 42, borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center", justifyContent: "center",
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: "#fff" },
-  headerSub: { marginTop: 2, fontSize: 12, fontWeight: "700", color: "rgba(255,255,255,0.95)" },
+  headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
+  headerSub: { marginTop: 2, fontSize: 12, fontFamily: "Cairo-Regular", color: "#6F747A" },
 
   card: {
     backgroundColor: "#fff", borderRadius: 18, padding: 14,

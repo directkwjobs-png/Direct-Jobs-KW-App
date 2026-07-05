@@ -5,11 +5,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/src/lib/supabase';
 import { useI18n, useT } from '@/i18n/I18nProvider';
 
-const BG = '#0A121D';
-const CARD = '#101827';
-const TEXT = '#fff';
-const SUB = '#9CA3AF';
-const ORANGE = '#f57c00';
+const BG = '#F7F7F7';
+const CARD = '#ffffff';
+const TEXT = '#27292B';
+const SUB = '#6b7280';
+const ORANGE = '#FF9C27';
 
 type PayRow = {
   id: string;
@@ -76,7 +76,6 @@ export default function PaymentResult() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#0B1220', '#060A12']} style={StyleSheet.absoluteFillObject} />
 
       <View style={styles.card}>
         <Text style={[styles.title, { textAlign: align }]}>{title}</Text>
@@ -125,14 +124,19 @@ const styles = StyleSheet.create({
     backgroundColor: CARD,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#1f2937',
-    padding: 16,
+    borderColor: '#e5e7eb',
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
-  title: { color: TEXT, fontSize: 20, fontWeight: '900' },
-  sub: { color: SUB, fontSize: 13, marginTop: 10, lineHeight: 18 },
-  info: { marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#0b1324', borderWidth: 1, borderColor: '#1f2937' },
-  infoText: { color: TEXT, fontSize: 13, fontWeight: '700' },
-  btn: { marginTop: 12, backgroundColor: ORANGE, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
-  btnText: { color: '#fff', fontWeight: '900' },
+  title: { color: TEXT, fontSize: 22, fontFamily: 'Cairo-Black' },
+  sub: { color: SUB, fontSize: 14, marginTop: 10, lineHeight: 20, fontFamily: 'Cairo-Regular' },
+  info: { marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#f9fafb', borderWidth: 1, borderColor: '#e5e7eb' },
+  infoText: { color: TEXT, fontSize: 14, fontFamily: 'Cairo-Bold' },
+  btn: { marginTop: 12, backgroundColor: '#27292B', paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
+  btnText: { color: '#fff', fontFamily: 'Cairo-Bold' },
 });
 

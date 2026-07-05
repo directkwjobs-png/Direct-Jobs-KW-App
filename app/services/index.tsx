@@ -8,6 +8,8 @@ import {
   FlatList,
   Modal,
   ActivityIndicator,
+  StatusBar,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -58,7 +60,9 @@ export default function ServicesHomeScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity
             style={styles.backBtn}
@@ -68,7 +72,7 @@ export default function ServicesHomeScreen() {
             <Feather
               name="arrow-left"
               size={20}
-              color="#fff"
+              color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
           </TouchableOpacity>
@@ -179,12 +183,18 @@ export default function ServicesHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, gap: 10, alignItems: "center" },
-  title: { fontSize: 22, color: "#fff", fontWeight: "900" },
-  sub: { fontSize: 12, color: "#fff" },
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+  },
+  header: { paddingHorizontal: 16, paddingTop: 10, gap: 10, alignItems: "center" },
+  title: { fontSize: 22, fontFamily: "Cairo-Black", color: "#111111" },
+  sub: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#6F747A", marginTop: 2 },
   postBtn: {
-    backgroundColor: "#1f2937",
+    backgroundColor: ORANGE,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -192,23 +202,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  postBtnText: { color: "#fff", fontWeight: "900", fontSize: 12 },
+  postBtnText: { color: "#fff", fontFamily: "Cairo-Bold", fontSize: 12 },
   content: { padding: 14, flex: 1 },
   backBtn: {
     width: 36,
     height: 36,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.22)",
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
   searchRow: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderRadius: 12,
+    backgroundColor: "#F5F5F5",
+    borderRadius: 26,
     alignItems: "center",
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     marginBottom: 12,
   },
   myBtn: {
@@ -220,9 +228,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: "center",
   },
-  myBtnText: { color: ORANGE, fontWeight: "900", fontSize: 13 },
-  searchInput: { flex: 1, paddingVertical: 10, fontWeight: "700", color: "#111827" },
-  sectionTitle: { fontSize: 14, fontWeight: "900", color: "#111827", marginBottom: 8 },
+  myBtnText: { color: ORANGE, fontFamily: "Cairo-Bold", fontSize: 13 },
+  searchInput: { flex: 1, paddingVertical: 10, fontFamily: "Cairo-Regular", fontSize: 15, color: "#222222" },
+  sectionTitle: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#111827", marginBottom: 8 },
   card: {
     flex: 1,
     backgroundColor: "#FFFFFF",
@@ -253,14 +261,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
   },
-  cardTitle: { color: "#1F2937", fontWeight: "600", fontSize: 12 },
-  loading: { textAlign: "center", color: "#6B7280", marginTop: 20, fontWeight: "700" },
+  cardTitle: { color: "#1F2937", fontFamily: "Cairo-Bold", fontSize: 12 },
+  loading: { textAlign: "center", color: "#6B7280", marginTop: 20, fontFamily: "Cairo-Bold" },
   overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", paddingHorizontal: 24 },
   modal: { backgroundColor: "#fff", borderRadius: 16, padding: 16 },
-  modalTitle: { fontSize: 18, fontWeight: "900", textAlign: "center", color: "#111827" },
-  modalMsg: { marginTop: 8, color: "#6B7280", textAlign: "center", fontWeight: "700" },
+  modalTitle: { fontSize: 18, fontFamily: "Cairo-Bold", textAlign: "center", color: "#111827" },
+  modalMsg: { marginTop: 8, color: "#6B7280", textAlign: "center", fontFamily: "Cairo-Regular" },
   primary: { marginTop: 14, backgroundColor: ORANGE, borderRadius: 12, paddingVertical: 12, alignItems: "center" },
-  primaryText: { color: "#fff", fontWeight: "900" },
+  primaryText: { color: "#fff", fontFamily: "Cairo-Bold" },
   secondary: {
     marginTop: 10,
     borderRadius: 12,
@@ -270,7 +278,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#fdba74",
   },
-  secondaryText: { color: ORANGE, fontWeight: "900" },
+  secondaryText: { color: ORANGE, fontFamily: "Cairo-Bold" },
 });
 
 

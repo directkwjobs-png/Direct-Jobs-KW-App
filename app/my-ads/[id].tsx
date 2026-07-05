@@ -297,8 +297,7 @@ export default function MyAdDetailsScreen() {
     const planLabel = activePlan
       ? formatDurationLabel(activePlan.duration_days, isRTL)
       : "-";
-
-    return { status, title, professionLabel, planLabel, paymentPending };
+    return { status, title, professionLabel, planLabel, paymentPending: Boolean(paymentPending) };
   }, [app, t, isRTL, activePlan]);
 
   const onContinuePayment = useCallback(() => {
@@ -516,24 +515,22 @@ export default function MyAdDetailsScreen() {
   if (!app || !derived) {
     return (
       <View style={styles.container}>
-        <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+        <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-        <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.header}>
-          <SafeAreaView edges={["top"]}>
-            <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} style={styles.backBtn}>
-                <Feather name="arrow-left" size={22} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-              </TouchableOpacity>
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} style={styles.backBtn}>
+              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            </TouchableOpacity>
 
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.headerTitle, dirText]}>{t("myAds.details.headerTitle")}</Text>
-                <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
-                  {t("myAds.details.headerSubtitle")}
-                </Text>
-              </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitle, dirText]}>{t("myAds.details.headerTitle")}</Text>
+              <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
+                {t("myAds.details.headerSubtitle")}
+              </Text>
             </View>
-          </SafeAreaView>
-        </LinearGradient>
+          </View>
+        </SafeAreaView>
 
         <View style={{ padding: 16 }}>
           <View style={styles.card}>
@@ -557,43 +554,41 @@ export default function MyAdDetailsScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.header}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={22} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
 
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, dirText]}>{t("myAds.details.headerTitle")}</Text>
-              <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
-                {t("myAds.details.headerSubtitle")}
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.badge,
-                derived.status === "pending"
-                  ? styles.badgePending
-                  : derived.status === "expired"
-                  ? styles.badgeExpired
-                  : styles.badgeActive,
-              ]}
-            >
-              <Text style={styles.badgeText}>
-                {derived.status === "pending"
-                  ? t("myAds.details.status.pending")
-                  : derived.status === "expired"
-                  ? t("myAds.details.status.expired")
-                  : t("myAds.details.status.active")}
-              </Text>
-            </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerTitle, dirText]}>{t("myAds.details.headerTitle")}</Text>
+            <Text style={[styles.headerSub, dirText]} numberOfLines={2}>
+              {t("myAds.details.headerSubtitle")}
+            </Text>
           </View>
-        </SafeAreaView>
-      </LinearGradient>
+
+          <View
+            style={[
+              styles.badge,
+              derived.status === "pending"
+                ? styles.badgePending
+                : derived.status === "expired"
+                ? styles.badgeExpired
+                : styles.badgeActive,
+            ]}
+          >
+            <Text style={styles.badgeText}>
+              {derived.status === "pending"
+                ? t("myAds.details.status.pending")
+                : derived.status === "expired"
+                ? t("myAds.details.status.expired")
+                : t("myAds.details.status.active")}
+            </Text>
+          </View>
+        </View>
+      </SafeAreaView>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}>
         {/* Basic */}
@@ -848,20 +843,30 @@ export default function MyAdDetailsScreen() {
 /* ========================= STYLES ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  header: { paddingBottom: 14 },
-  headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center" },
   backBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.18)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: "#fff" },
-  headerSub: { marginTop: 2, fontSize: 12, fontWeight: "700", color: "rgba(255,255,255,0.95)" },
+  headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
+  headerSub: { fontSize: 12, color: "#6F747A", marginTop: 2, fontFamily: "Cairo-Regular" },
 
   badge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
   badgeActive: {
@@ -879,7 +884,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(245,124,0,0.45)",
   },
-  badgeText: { fontSize: 12, fontWeight: "900", color: "#fff" },
+  badgeText: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#111111" },
 
   card: {
     backgroundColor: "#fff",
@@ -897,20 +902,20 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
-  cardTitle: { fontSize: 12, fontWeight: "900", color: "#6B7280" },
-  value: { marginTop: 6, fontSize: 15, fontWeight: "900", color: "#111827" },
+  cardTitle: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#6B7280" },
+  value: { marginTop: 6, fontSize: 15, fontFamily: "Cairo-Bold", color: "#111827" },
 
-  sectionTitle: { fontSize: 14, fontWeight: "900", color: "#111827", marginBottom: 10 },
+  sectionTitle: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#111827", marginBottom: 10 },
 
   sep: { height: 1, backgroundColor: "rgba(17,24,39,0.08)", marginVertical: 12 },
 
   twoCols: { gap: 12 },
-  miniLabel: { fontSize: 12, fontWeight: "900", color: "#6B7280" },
-  miniValue: { marginTop: 4, fontSize: 12, fontWeight: "900", color: "#111827" },
+  miniLabel: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#6B7280" },
+  miniValue: { marginTop: 4, fontSize: 12, fontFamily: "Cairo-Bold", color: "#111827" },
 
   rowLine: { marginTop: 10 },
-  lineLabel: { fontSize: 12, fontWeight: "900", color: "#6B7280" },
-  lineValue: { marginTop: 4, fontSize: 13, fontWeight: "900", color: "#111827" },
+  lineLabel: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#6B7280" },
+  lineValue: { marginTop: 4, fontSize: 13, fontFamily: "Cairo-Bold", color: "#111827" },
 
   primaryBtn: {
     backgroundColor: ORANGE,
@@ -918,7 +923,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#fff", fontSize: 14, fontWeight: "900" },
+  primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Cairo-Bold" },
 
   secondaryBtn: {
     backgroundColor: "rgba(245,124,0,0.10)",
@@ -928,7 +933,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  secondaryBtnText: { color: ORANGE, fontSize: 14, fontWeight: "900" },
+  secondaryBtnText: { color: ORANGE, fontSize: 14, fontFamily: "Cairo-Bold" },
   pinRow: { flexDirection: "row", alignItems: "center", gap: 6 },
 
   dangerBtn: {
@@ -939,10 +944,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  dangerBtnText: { color: "#DC2626", fontSize: 14, fontWeight: "900" },
+  dangerBtnText: { color: "#DC2626", fontSize: 14, fontFamily: "Cairo-Bold" },
 
-  notFoundTitle: { fontSize: 18, fontWeight: "900", color: "#111827", marginBottom: 6 },
-  notFoundMsg: { fontSize: 13, fontWeight: "700", color: "#6B7280", marginBottom: 16 },
+  notFoundTitle: { fontSize: 18, fontFamily: "Cairo-Bold", color: "#111827", marginBottom: 6 },
+  notFoundMsg: { fontSize: 13, fontFamily: "Cairo-Regular", color: "#6B7280", marginBottom: 16 },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", paddingHorizontal: 24 },
   modalCard: {
@@ -952,8 +957,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.4,
     borderColor: "rgba(245,124,0,0.25)",
   },
-  modalTitle: { fontSize: 17, fontWeight: "900", color: "#111827", textAlign: "center" },
-  modalSub: { marginTop: 6, fontSize: 12.5, fontWeight: "700", color: "#6B7280", textAlign: "center" },
+  modalTitle: { fontSize: 17, fontFamily: "Cairo-Bold", color: "#111827", textAlign: "center" },
+  modalSub: { marginTop: 6, fontSize: 12.5, fontFamily: "Cairo-Regular", color: "#6B7280", textAlign: "center" },
 
   // ✅ NEW: Plan display styles
   planDisplay: {
@@ -968,19 +973,19 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   planInfo: { flex: 1 },
-  planName: { fontSize: 16, fontWeight: "800", color: "#1f2937" },
-  planDuration: { fontSize: 13, color: "#6b7280", marginTop: 4 },
+  planName: { fontSize: 16, fontFamily: "Cairo-Bold", color: "#1f2937" },
+  planDuration: { fontSize: 13, fontFamily: "Cairo-Regular", color: "#6b7280", marginTop: 4 },
   planPriceBox: { alignItems: "center", paddingLeft: 16 },
-  planPriceText: { fontSize: 26, fontWeight: "900", color: ORANGE },
-  planCurrencyText: { fontSize: 12, color: "#6b7280", fontWeight: "600" },
+  planPriceText: { fontSize: 26, fontFamily: "Cairo-Bold", color: ORANGE },
+  planCurrencyText: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#6b7280" },
 
   modalSep: { height: 1, backgroundColor: "rgba(17,24,39,0.08)", marginTop: 12, marginBottom: 12 },
 
   paySummary: { justifyContent: "space-between", alignItems: "center" },
-  paySummaryLabel: { fontSize: 12, fontWeight: "900", color: "#6B7280" },
-  paySummaryValue: { fontSize: 13, fontWeight: "900", color: "#111827" },
+  paySummaryLabel: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#6B7280" },
+  paySummaryValue: { fontSize: 13, fontFamily: "Cairo-Bold", color: "#111827" },
 
-  modalHint: { marginTop: 10, fontSize: 11, color: "#9CA3AF", fontWeight: "700", textAlign: "center" },
+  modalHint: { marginTop: 10, fontSize: 11, color: "#9CA3AF", fontFamily: "Cairo-Regular", textAlign: "center" },
 });
 
 export {};

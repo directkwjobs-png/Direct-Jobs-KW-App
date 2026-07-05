@@ -9,9 +9,11 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
+  Switch,
+  StatusBar,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
@@ -21,13 +23,9 @@ import { UserRole } from "@/constants/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 
-const ORANGE = "#f57c00";
+const ORANGE = "#fd8d08";
+const LIGHT_ORANGE = "#fff4e6";
 
-/**
- * جدول إعدادات عام.
- * ملاحظة مهمة: في الـ schema عندك العمود اسمه "notifications" وليس "settings".
- * لذلك نخزن كل إعداداتنا العامة ضمن notifications كـ JSON.
- */
 const SETTINGS_TABLE = "app_user_settings";
 const SETTINGS_COLUMN = "notifications"; // ✅ العمود الصحيح
 
@@ -149,6 +147,16 @@ export default function SettingsScreen() {
     loadSettings();
   }, [loadSettings]);
 
+  /** ===================== TOGGLE SETTING ===================== */
+  const toggleSetting = useCallback(
+    (key: string, defaultValue: boolean) => {
+      const currentValue = generalSettings[key] ?? defaultValue;
+      const nextSettings = { ...generalSettings, [key]: !currentValue };
+      saveSettings(nextSettings);
+    },
+    [generalSettings, saveSettings]
+  );
+
   /** ===================== LOGOUT ===================== */
   const handleLogout = useCallback(() => {
     Alert.alert(
@@ -198,122 +206,262 @@ export default function SettingsScreen() {
     Alert.alert(title, desc, buttons);
   }, [callNumber, t]);
 
+  /** ===================== LANGUAGE SELECT ===================== */
+  const changeLanguageAlert = useCallback(() => {
+    Alert.alert(
+      t("settings.language") || "Language",
+      t("settings.language_hint") || "Choose language",
+      [
+        {
+          text: t("settings.arabic") || "Arabic",
+          onPress: () => void setLanguage("ar"),
+        },
+        {
+          text: t("settings.english") || "English",
+          onPress: () => void setLanguage("en"),
+        },
+        {
+          text: t("settings.cancel") || "Cancel",
+          style: "cancel",
+        },
+      ]
+    );
+  }, [setLanguage, t]);
+
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]} style={{ flex: 0 }}>
-          <View style={[styles.header, dirRow]}>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              style={[
-                styles.headerIconBtn,
-                { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 },
-              ]}
-              activeOpacity={0.8}
-            >
-              <Feather
-                name="chevron-left"
-                size={20}
-                color="#fff"
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
 
-            <View style={[styles.headerTitleWrap, dirRow]}>
-              <Feather name="settings" size={18} color="#fff" />
-              <Text style={[styles.headerTitle, dirText]}>{t("settings.title")}</Text>
-            </View>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+      {/* Header */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.headerContent}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={[
+              styles.headerBackButton,
+              isRTL ? { right: 16 } : { left: 16 }
+            ]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name={isRTL ? "chevron-right" : "chevron-left"}
+              size={22}
+              color="#111827"
+            />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{t("settings.title")}</Text>
+        </View>
+      </SafeAreaView>
 
       <ScrollView
         style={styles.content}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
+        contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        {/* Account */}
+        {/* Account Section */}
+        <Text style={[styles.sectionHeaderTitle, dirText]}>{t("settings.account_section")}</Text>
         <View style={styles.sectionCard}>
-          <View style={[styles.sectionHeaderRow, dirRow]}>
-            <Feather name="shield" size={18} color={ORANGE} />
-            <Text style={[styles.sectionTitle, dirText]}>{t("settings.account_section")}</Text>
-          </View>
-
-          <View style={[styles.infoRow, dirRow]}>
-            <View style={[styles.infoRight, dirAlign]}>
-              <Text style={[styles.infoLabel, dirText]}>{t("settings.full_name")}</Text>
-              <Text style={[styles.infoValue, dirText]}>{(user as any)?.fullName || "—"}</Text>
-            </View>
-          </View>
-
-          <View style={[styles.infoRow, dirRow]}>
-            <View style={[styles.infoRight, dirAlign]}>
-              <Text style={[styles.infoLabel, dirText]}>{t("settings.email")}</Text>
-              <Text style={[styles.infoValue, dirText]}>{(user as any)?.email || "—"}</Text>
-            </View>
-          </View>
-
-          <View style={[styles.infoRow, dirRow]}>
-            <View style={[styles.infoRight, dirAlign]}>
-              <Text style={[styles.infoLabel, dirText]}>{t("settings.account_type")}</Text>
-              <Text style={[styles.infoValue, dirText]}>
-                {isJobSeeker
-                  ? t("settings.account_job_seeker")
-                  : isCompany
-                  ? t("settings.account_company")
-                  : t("settings.account_unknown")}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Language */}
-        <View style={styles.sectionCard}>
-          <View style={[styles.sectionHeaderRow, dirRow]}>
-            <Feather name="globe" size={18} color={ORANGE} />
-            <Text style={[styles.sectionTitle, dirText]}>{t("settings.language_section")}</Text>
-          </View>
-
-          <Text style={[styles.sectionHint, dirText]}>{t("settings.language_hint")}</Text>
-
-          <View style={[styles.languageRow, dirRow]}>
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => singlePress(() => setLanguage("ar"))}
-              style={[styles.languageBtn, lang === "ar" && styles.languageBtnActive]}
-            >
-              <Text
-                style={[styles.languageBtnText, lang === "ar" && styles.languageBtnTextActive]}
-              >
-                {t("settings.arabic")}
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => singlePress(() => setLanguage("en"))}
-              style={[styles.languageBtn, lang === "en" && styles.languageBtnActive]}
-            >
-              <Text
-                style={[styles.languageBtnText, lang === "en" && styles.languageBtnTextActive]}
-              >
-                {t("settings.english")}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* App tour replay */}
-        <View style={styles.sectionCard}>
-          <View style={[styles.sectionHeaderRow, dirRow]}>
-            <Feather name="map" size={18} color={ORANGE} />
-            <Text style={[styles.sectionTitle, dirText]}>{t("settings.walkthrough_section")}</Text>
-          </View>
-          <Text style={[styles.sectionHint, dirText]}>{t("settings.replay_walkthrough_desc")}</Text>
+          {/* Change Password */}
           <TouchableOpacity
-            style={[styles.settingsItem, dirRow]}
-            activeOpacity={0.8}
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/auth/change-password" as any)}
+          >
+            <View style={styles.iconCircle}>
+              <Feather name="lock" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.password_security")}</Text>
+              <Text style={styles.rowSubtitle}>{t("settings.password_security")}</Text>
+            </View>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
+            />
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          {/* Email */}
+          <TouchableOpacity
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/edit" as any)}
+          >
+            <View style={styles.iconCircle}>
+              <Feather name="mail" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.email")}</Text>
+              <Text style={styles.rowSubtitle}>{(user as any)?.email || "—"}</Text>
+            </View>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
+            />
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          {/* Mobile Number */}
+          <TouchableOpacity
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/edit" as any)}
+          >
+            <View style={styles.iconCircle}>
+              <Feather name="phone" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.phone")}</Text>
+              <Text style={styles.rowSubtitle}>{(user as any)?.phone || "+965 5X XXX XXXX"}</Text>
+            </View>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Notifications Section */}
+        <Text style={[styles.sectionHeaderTitle, dirText]}>{t("settings.notifications_section")}</Text>
+        <View style={styles.sectionCard}>
+          {/* Job Notifications */}
+          <View style={[styles.rowContainer, dirRow]}>
+            <View style={styles.iconCircle}>
+              <Feather name="bell" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
+              <Text style={styles.rowTitle}>{t("settings.job_notifications")}</Text>
+            </View>
+            <Switch
+              value={generalSettings.job_notifications ?? true}
+              onValueChange={() => toggleSetting("job_notifications", true)}
+              trackColor={{ false: "#E5E7EB", true: ORANGE }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#E5E7EB"
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Message Notifications */}
+          <View style={[styles.rowContainer, dirRow]}>
+            <View style={styles.iconCircle}>
+              <Feather name="message-circle" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
+              <Text style={styles.rowTitle}>{t("settings.message_notifications")}</Text>
+            </View>
+            <Switch
+              value={generalSettings.message_notifications ?? true}
+              onValueChange={() => toggleSetting("message_notifications", true)}
+              trackColor={{ false: "#E5E7EB", true: ORANGE }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#E5E7EB"
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Application Updates */}
+          <View style={[styles.rowContainer, dirRow]}>
+            <View style={styles.iconCircle}>
+              <Feather name="file-text" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
+              <Text style={styles.rowTitle}>{t("settings.order_updates")}</Text>
+            </View>
+            <Switch
+              value={generalSettings.order_updates ?? false}
+              onValueChange={() => toggleSetting("order_updates", false)}
+              trackColor={{ false: "#E5E7EB", true: ORANGE }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#E5E7EB"
+            />
+          </View>
+        </View>
+
+        {/* Application Section */}
+        <Text style={[styles.sectionHeaderTitle, dirText]}>{t("settings.app_section")}</Text>
+        <View style={styles.sectionCard}>
+          {/* Night Mode */}
+          <View style={[styles.rowContainer, dirRow]}>
+            <View style={styles.iconCircle}>
+              <Feather name="moon" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
+              <Text style={styles.rowTitle}>{t("settings.dark_mode")}</Text>
+            </View>
+            <Switch
+              value={generalSettings.dark_mode ?? false}
+              onValueChange={() => toggleSetting("dark_mode", false)}
+              trackColor={{ false: "#E5E7EB", true: ORANGE }}
+              thumbColor="#FFFFFF"
+              ios_backgroundColor="#E5E7EB"
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Language */}
+          <TouchableOpacity
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
+            onPress={changeLanguageAlert}
+          >
+            <View style={styles.iconCircle}>
+              <Feather name="globe" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.language")}</Text>
+              <Text style={styles.rowSubtitle}>{lang === "ar" ? "العربية" : "English"}</Text>
+            </View>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Support & Tour Section */}
+        <Text style={[styles.sectionHeaderTitle, dirText]}>{t("settings.support_section")}</Text>
+        <View style={styles.sectionCard}>
+          {/* Contact Us */}
+          <TouchableOpacity
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
+            onPress={openContactUs}
+          >
+            <View style={styles.iconCircle}>
+              <Feather name="phone" size={18} color={ORANGE} />
+            </View>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.contact_us")}</Text>
+              <Text style={styles.rowSubtitle}>{t("settings.contact_desc")}</Text>
+            </View>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
+            />
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          {/* App Tour */}
+          <TouchableOpacity
+            style={[styles.rowContainer, dirRow]}
+            activeOpacity={0.7}
             onPress={() =>
               Alert.alert(
                 t("settings.replay_walkthrough_confirm_title"),
@@ -333,80 +481,38 @@ export default function SettingsScreen() {
               )
             }
           >
-            <Text style={[styles.settingsItemText, dirText]}>{t("settings.replay_walkthrough")}</Text>
-            <Feather
-              name="chevron-left"
-              size={18}
-              color="#6b7280"
-              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-            />
-          </TouchableOpacity>
-        </View>
-
-        {/* Support + Change password + Logout */}
-        <View style={styles.sectionCard}>
-          <View style={[styles.sectionHeaderRow, dirRow]}>
-            <Feather name="help-circle" size={18} color={ORANGE} />
-            <Text style={[styles.sectionTitle, dirText]}>{t("settings.support_section")}</Text>
-          </View>
-
-          {/* Contact Us */}
-          <TouchableOpacity
-            style={[styles.actionRow, dirRow]}
-            activeOpacity={0.8}
-            onPress={openContactUs}
-          >
-            <View style={[styles.actionRight, dirAlign]}>
-              <Text style={[styles.actionTitle, dirText]}>{t("settings.contact_us")}</Text>
-              <Text style={[styles.actionSubtitle, dirText]}>{t("settings.contact_desc")}</Text>
-
-              <View
-                style={{
-                  marginTop: 8,
-                  gap: 6,
-                  alignSelf: isRTL ? "flex-end" : "flex-start",
-                }}
-              >
-                {CONTACT_NUMBERS.map((n) => (
-                  <TouchableOpacity
-                    key={n}
-                    onPress={() => callNumber(n)}
-                    activeOpacity={0.85}
-                    style={[styles.phonePill, dirRow]}
-                  >
-                    <Feather name="phone" size={14} color="#111827" />
-                    <Text style={[styles.phoneText, dirText]}>{n}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+            <View style={styles.iconCircle}>
+              <Feather name="compass" size={18} color={ORANGE} />
             </View>
-          </TouchableOpacity>
-
-          {/* Change Password */}
-          <TouchableOpacity
-            onPress={() => router.push("/auth/change-password" as any)}
-            style={[styles.settingsItem, dirRow]}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.settingsItemText, dirText]}>{t("settings.change_password")}</Text>
+            <View style={[styles.rowContent, dirAlign]}>
+              <Text style={styles.rowTitle}>{t("settings.replay_walkthrough")}</Text>
+              <Text style={styles.rowSubtitle}>{t("settings.replay_walkthrough_desc")}</Text>
+            </View>
             <Feather
-              name="chevron-left"
+              name={isRTL ? "chevron-left" : "chevron-right"}
               size={18}
-              color="#6b7280"
-              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+              color="#9CA3AF"
+              style={styles.chevronIcon}
             />
           </TouchableOpacity>
-
-          {/* Logout */}
-          <TouchableOpacity
-            style={[styles.logoutRow, dirRow]}
-            activeOpacity={0.9}
-            onPress={handleLogout}
-          >
-            <Feather name="log-out" size={18} color="#b91c1c" />
-            <Text style={[styles.logoutText, dirText]}>{t("settings.logout")}</Text>
-          </TouchableOpacity>
         </View>
+
+        {/* Logout Button */}
+        <TouchableOpacity
+          style={[styles.logoutButton, dirRow]}
+          activeOpacity={0.8}
+          onPress={handleLogout}
+        >
+          <Feather
+            name="log-out"
+            size={18}
+            color="#DB162B"
+            style={{
+              transform: [{ scaleX: isRTL ? -1 : 1 }]
+            }}
+          />
+          <Text style={[styles.logoutText, lang === "ar" && { fontSize: 11.25 }]}>{t("settings.logout")}</Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -414,142 +520,124 @@ export default function SettingsScreen() {
 
 /** ===================== Styles ===================== */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F3F4F6" },
-
-  headerGradient: { paddingBottom: 12 },
-  header: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 4,
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#F9FAFB",
   },
-  headerIconBtn: {
+  headerContainer: {
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F3F4F6",
+    shadowColor: "#000",
+    shadowOpacity: 0.02,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+    zIndex: 10,
+  },
+  headerContent: {
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#ffffff",
+  },
+  headerBackButton: {
+    position: "absolute",
     width: 36,
     height: 36,
     borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.5)",
+    backgroundColor: "#F3F4F6",
     alignItems: "center",
     justifyContent: "center",
-    marginLeft: 8,
   },
-  headerTitleWrap: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 8,
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+    textAlign: "center",
+  },
+  content: {
     flex: 1,
-    justifyContent: "flex-start",
   },
-  headerTitle: { fontSize: 18, fontWeight: "900", color: "#fff" },
-
-  content: { flex: 1 },
-
+  contentContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 32,
+  },
+  sectionHeaderTitle: {
+    fontSize: 14,
+    fontFamily: "Cairo-Bold",
+    color: "#6F747A",
+    marginBottom: 8,
+    marginTop: 10,
+    paddingHorizontal: 4,
+  },
   sectionCard: {
     backgroundColor: "#ffffff",
     borderRadius: 16,
-    padding: 14,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "rgba(15,23,42,0.04)",
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
-  },
-
-  sectionHeaderRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  sectionTitle: { fontSize: 15, fontWeight: "800", color: "#111827" },
-  sectionHint: { fontSize: 12, color: "#6b7280", marginBottom: 8, lineHeight: 18 },
-
-  infoRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: "#f3f4f6",
-    marginTop: 2,
-  },
-  infoRight: { flex: 1, alignItems: "flex-end" },
-  infoLabel: { fontSize: 11, color: "#9ca3af", fontWeight: "700" },
-  infoValue: { fontSize: 13, color: "#111827", fontWeight: "700", marginTop: 2 },
-
-  languageRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 6,
-  },
-  languageBtn: {
-    flex: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-    paddingVertical: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#ffffff",
-  },
-  languageBtnActive: { borderColor: ORANGE, backgroundColor: "#FFF7ED" },
-  languageBtnText: { fontSize: 13, color: "#4b5563", fontWeight: "700" },
-  languageBtnTextActive: { color: ORANGE },
-
-  actionRow: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#f3f4f6",
-    marginTop: 4,
-  },
-  actionRight: { flex: 1, alignItems: "flex-end" },
-  actionTitle: { fontSize: 13, fontWeight: "800", color: "#111827" },
-  actionSubtitle: { fontSize: 11, color: "#6b7280", marginTop: 2, lineHeight: 17 },
-
-  phonePill: {
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(17,24,39,0.06)",
-    alignSelf: "flex-start",
-  },
-  phoneText: { fontSize: 12, fontWeight: "800", color: "#111827" },
-
-  settingsItem: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    marginTop: 10,
-    marginBottom: 8,
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: "#E5E7EB",
+    shadowColor: "#000",
+    shadowOpacity: 0.02,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+    overflow: "hidden",
   },
-  settingsItemText: { fontSize: 14, fontWeight: "700", color: "#111827" },
-
-  logoutRow: {
-    marginTop: 10,
-    flexDirection: "row-reverse",
+  rowContainer: {
+    flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#f3f4f6",
+    paddingVertical: 12,
   },
-  logoutText: { fontSize: 13, fontWeight: "900", color: "#b91c1c" },
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: LIGHT_ORANGE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowContent: {
+    flex: 1,
+    paddingHorizontal: 12,
+  },
+  rowTitle: {
+    fontSize: 14,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  rowSubtitle: {
+    fontSize: 12,
+    fontFamily: "Cairo-Regular",
+    color: "#6F747A",
+    marginTop: 2,
+  },
+  chevronIcon: {
+    alignSelf: "center",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+  },
+  logoutButton: {
+    backgroundColor: "#FEE8EA",
+    borderRadius: 24,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12,
+    marginBottom: 8,
+    gap: 8,
+  },
+  logoutText: {
+    fontSize: 15,
+    fontFamily: "Cairo-Bold",
+    color: "#DB162B",
+  },
 });
 
-export {};
 

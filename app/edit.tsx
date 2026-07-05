@@ -12,24 +12,24 @@ import {
   Platform,
   Alert,
   StatusBar,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import * as ImageManipulator from "expo-image-manipulator";
+import * as FileSystem from "expo-file-system/legacy";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/src/lib/supabase";
 import { useI18n, useT } from "@/i18n/I18nProvider";
 
-const ORANGE = "#f57c00";
-
-const POLICY = {
-  allowEditFullName: true,
-  allowEditEmail: false,
-} as const;
-
+const ORANGE = "#fd8d08";
 const PROFILE_TABLE = "app_profiles";
+const BUCKET = "applications";
+const FN_MODERATE_IMAGE = "moderate_image";
+
 const COLP = {
   id: "id",
   fullName: "full_name",
@@ -43,10 +43,77 @@ function isValidFullName(s: string) {
   const v = normalizeSpaces(s);
   return v.length >= 2;
 }
-function isValidEmail(s: string) {
-  const v = (s || "").trim();
-  if (!v) return false;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+// File name safety helper from my-ads edit
+function safeFileName(name: string) {
+  return name.replace(/[^\w.-]+/g, "").replace(/\+/g, "_").slice(0, 120);
+}
+
+async function ensureUploadsDir() {
+  const base = FileSystem.documentDirectory;
+  if (!base) throw new Error("No storage directory");
+  const dir = `${base}uploads/`;
+  const info = await FileSystem.getInfoAsync(dir);
+  if (!info.exists) await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
+  return dir;
+}
+
+async function persistPickedAsset(asset: any, fallbackName: string) {
+  const from = asset?.fileCopyUri || asset?.uri;
+  const name = safeFileName(asset?.name || fallbackName);
+  if (!from) throw new Error("No file uri");
+  if (Platform.OS === "web") return from;
+  const dir = await ensureUploadsDir();
+  const to = `${dir}${Date.now()}_${name}`;
+  try {
+    await FileSystem.copyAsync({ from, to });
+    return to;
+  } catch {
+    const base64 = await FileSystem.readAsStringAsync(from, { encoding: "base64" as any });
+    await FileSystem.writeAsStringAsync(to, base64, { encoding: "base64" as any });
+    return to;
+  }
+}
+
+async function fileUriToUint8Array(uri: string): Promise<Uint8Array> {
+  try {
+    const res = await fetch(uri);
+    if (res.ok) return new Uint8Array(await res.arrayBuffer());
+  } catch {}
+  const base64 = await FileSystem.readAsStringAsync(uri, { encoding: "base64" as any });
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function imageUriToModerationDataUrl(uri: string) {
+  if (Platform.OS === "web") {
+    if (uri.startsWith("data:")) return uri;
+    if (uri.startsWith("http")) return uri;
+    const res = await fetch(uri);
+    const blob = await res.blob();
+    const b64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read image"));
+      reader.onloadend = () => {
+        const out = String(reader.result || "");
+        const part = out.includes(",") ? out.split(",")[1] : "";
+        resolve(part);
+      };
+      reader.readAsDataURL(blob);
+    });
+    return `data:${blob.type || "image/jpeg"};base64,${b64}`;
+  }
+
+  const manipulated = await ImageManipulator.manipulateAsync(
+    uri,
+    [{ resize: { width: 512 } }],
+    { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG, base64: true }
+  );
+
+  if (!manipulated.base64) throw new Error("No base64 produced for moderation");
+  return `data:image/jpeg;base64,${manipulated.base64}`;
 }
 
 export default function EditProfileScreen() {
@@ -57,12 +124,24 @@ export default function EditProfileScreen() {
   const isRTL = dir === "rtl";
 
   const [initialLoading, setInitialLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const [fullName, setFullName] = useState("");
+  // Form states
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [cityCountry, setCityCountry] = useState("");
+  const [bio, setBio] = useState("");
+  const [experience, setExperience] = useState("");
+  const [skills, setSkills] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [github, setGithub] = useState("");
 
-  const [isSaving, setIsSaving] = useState(false);
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [pickedAvatar, setPickedAvatar] = useState<{ uri: string; name: string; mime?: string } | null>(null);
+  const [isCheckingImage, setIsCheckingImage] = useState(false);
 
   const dirText = useMemo(
     () =>
@@ -90,32 +169,45 @@ export default function EditProfileScreen() {
     setInitialLoading(true);
     try {
       const { data: authUserRes } = await supabase.auth.getUser();
-      const authEmail = (authUserRes.user?.email || (user.email as string) || "").trim();
+      const authUser = authUserRes.user;
+      const metadata = authUser?.user_metadata || {};
+
+      const authEmail = (authUser?.email || (user.email as string) || "").trim();
       setEmail(authEmail);
 
-      const { data, error } = await supabase
+      const { data: dbData, error } = await supabase
         .from(PROFILE_TABLE)
-        .select(`${COLP.fullName}, ${COLP.phone}`)
+        .select(`${COLP.fullName}, ${COLP.phone}, country_of_residency`)
         .eq(COLP.id, user.id)
         .maybeSingle();
 
-      if (error) {
-        console.warn("[edit-profile] loadProfile error:", error.message);
-        setFullName(normalizeSpaces((user.fullName as string) || (user.name as string) || ""));
-        setPhone(((user.phone as string) || "").trim());
-        return;
-      }
+      const dbName = dbData?.[COLP.fullName] || metadata.full_name || metadata.display_name || "";
+      const dbPhone = dbData?.[COLP.phone] || metadata.phone || "";
+      const dbCountry = dbData?.country_of_residency || metadata.country_of_residency || "";
 
-      const nameFromDb = normalizeSpaces((data?.[COLP.fullName] as string) || "");
-      const phoneFromDb = ((data?.[COLP.phone] as string) || "").trim();
+      // Split Name into First & Last visually
+      const nameParts = normalizeSpaces(dbName).split(" ");
+      const fName = nameParts[0] || "";
+      const lName = nameParts.slice(1).join(" ") || "";
+      setFirstName(fName);
+      setLastName(lName);
 
-      setFullName(nameFromDb || normalizeSpaces((user.fullName as string) || (user.name as string) || ""));
-      setPhone(phoneFromDb || ((user.phone as string) || "").trim());
+      setPhone(dbPhone);
+      setCityCountry(dbCountry);
+
+      // Load additional fields from user metadata
+      setJobTitle(metadata.job_title || "");
+      setBio(metadata.bio || "");
+      setExperience(metadata.experience_years !== undefined && metadata.experience_years !== null ? String(metadata.experience_years) : "");
+      setSkills(metadata.skills || "");
+      setLinkedin(metadata.linkedin || "");
+      setGithub(metadata.github || "");
+
+      const loadedAvatar = metadata.avatar_url || metadata.avatar || null;
+      setAvatarUri(loadedAvatar);
+
     } catch (e: any) {
       console.warn("[edit-profile] loadProfile exception:", e?.message || e);
-      setFullName(normalizeSpaces((user.fullName as string) || (user.name as string) || ""));
-      setPhone(((user.phone as string) || "").trim());
-      setEmail(((user.email as string) || "").trim());
     } finally {
       setInitialLoading(false);
     }
@@ -126,33 +218,104 @@ export default function EditProfileScreen() {
     loadProfile();
   }, [user?.id, loadProfile]);
 
+  const mediaTypes = (ImagePicker as any).MediaType?.Images ?? ImagePicker.MediaTypeOptions.Images;
+
+  const pickAvatar = useCallback(async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+      mediaTypes,
+    });
+
+    if (!r.canceled && r.assets?.[0]) {
+      const a = r.assets[0];
+      const uri = await persistPickedAsset({ uri: a.uri, name: (a as any).fileName || "photo.jpg" }, "photo.jpg");
+      
+      const bad = ["nude", "naked", "sex", "boobs", "xxx"];
+      const n = ((a as any).fileName || "photo.jpg").toLowerCase();
+      if (bad.some((w) => n.includes(w))) {
+        Alert.alert(
+          t("jobs.application.alerts.imageRejectedTitle", { defaultValue: "الصورة مرفوضة" }),
+          t("jobs.application.alerts.imageRejectedBody", { defaultValue: "رجاءً اختر صورة محترمة." })
+        );
+        return;
+      }
+
+      setIsCheckingImage(true);
+      try {
+        const dataUrlOrUrl = await imageUriToModerationDataUrl(uri);
+        const { data: modRes, error: modErr } = await supabase.functions.invoke(FN_MODERATE_IMAGE, {
+          body: { image: dataUrlOrUrl }
+        });
+
+        if (modErr || modRes?.flagged) {
+          Alert.alert(
+            t("jobs.application.alerts.imageRejectedTitle", { defaultValue: "الصورة مرفوضة" }),
+            t("jobs.application.alerts.imageRejectedBody", { defaultValue: "رجاءً اختر صورة محترمة." })
+          );
+          return;
+        }
+      } catch (e) {
+        console.warn("[edit-profile] Image moderation failed (non-critical, continuing):", e);
+      } finally {
+        setIsCheckingImage(false);
+      }
+
+      setPickedAvatar({
+        uri,
+        name: safeFileName((a as any).fileName || "photo.jpg"),
+        mime: (a as any).mimeType || "image/jpeg"
+      });
+      setAvatarUri(uri);
+    }
+  }, [mediaTypes, t]);
+
   const handleSave = useCallback(async () => {
     if (!user?.id) return;
 
-    const trimmedName = normalizeSpaces(fullName);
-    const trimmedEmail = (email || "").trim();
+    const fName = firstName.trim();
+    const lName = lastName.trim();
+    const combinedName = `${fName} ${lName}`.trim();
 
-    if (POLICY.allowEditFullName) {
-      if (!isValidFullName(trimmedName)) {
-        Alert.alert(t("common.alert.warningTitle"), t("editProfile.alerts.enterFullName"));
-        return;
-      }
-    }
-
-    if (POLICY.allowEditEmail) {
-      if (!isValidEmail(trimmedEmail)) {
-        Alert.alert(t("common.alert.warningTitle"), t("editProfile.alerts.emailInvalid"));
-        return;
-      }
+    if (!fName || !lName) {
+      Alert.alert(t("common.alert.warningTitle"), t("editProfile.alerts.enterFullName"));
+      return;
     }
 
     setIsSaving(true);
     try {
-      // ✅ 1) تحديث مباشر على app_profiles
-      const updateFields: Record<string, any> = {};
-      if (POLICY.allowEditFullName) updateFields[COLP.fullName] = trimmedName;
+      let finalAvatarUrl = avatarUri;
 
-      console.log("[edit-profile] updating DB with:", updateFields);
+      // 1. Upload picked avatar if any
+      if (pickedAvatar) {
+        const ext = pickedAvatar.name.split(".").pop() || "jpg";
+        const safeName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const storagePath = `avatars/${user.id}/${safeName}`;
+        const contentType = pickedAvatar.mime || "image/jpeg";
+
+        const bytes = await fileUriToUint8Array(pickedAvatar.uri);
+        const { error: upErr } = await supabase.storage
+          .from(BUCKET)
+          .upload(storagePath, bytes, { contentType, upsert: true });
+
+        if (upErr) {
+          console.warn("[edit-profile] Storage upload error:", upErr.message);
+        } else {
+          const { data: pubData } = supabase.storage
+            .from(BUCKET)
+            .getPublicUrl(storagePath);
+          finalAvatarUrl = pubData?.publicUrl || null;
+        }
+      }
+
+      // 2. Update Direct DB Fields
+      const updateFields: Record<string, any> = {
+        [COLP.fullName]: combinedName,
+        [COLP.phone]: phone.trim(),
+        country_of_residency: cityCountry.trim(),
+        updated_at: new Date().toISOString(),
+      };
 
       const { error: dbErr } = await supabase
         .from(PROFILE_TABLE)
@@ -160,91 +323,85 @@ export default function EditProfileScreen() {
         .eq(COLP.id, user.id);
 
       if (dbErr) {
-        console.warn("[edit-profile] update error:", dbErr.message, "— trying upsert...");
-        const { error: upsertErr } = await supabase
+        console.warn("[edit-profile] DB update error:", dbErr.message, "— attempting upsert...");
+        await supabase
           .from(PROFILE_TABLE)
           .upsert({ [COLP.id]: user.id, ...updateFields }, { onConflict: "id" });
-
-        if (upsertErr) {
-          console.warn("[edit-profile] upsert error:", upsertErr.message);
-          setIsSaving(false);
-          Alert.alert(t("common.alert.errorTitle"), t("editProfile.alerts.saveError"));
-          return;
-        }
       }
 
-      console.log("[edit-profile] DB updated ✅");
+      // 3. Update Supabase Auth User Metadata (schema-less custom fields)
+      const metadataPatch: Record<string, any> = {
+        display_name: combinedName,
+        full_name: combinedName,
+        phone: phone.trim(),
+        country_of_residency: cityCountry.trim(),
+        job_title: jobTitle.trim(),
+        bio: bio.trim(),
+        experience_years: experience.trim() ? Number(experience.trim()) : null,
+        skills: skills.trim(),
+        linkedin: linkedin.trim(),
+        github: github.trim(),
+        avatar_url: finalAvatarUrl,
+      };
 
-      // ✅ 2) تحديث user_metadata بالـ Auth (fire and forget — لا ننتظره)
-      if (POLICY.allowEditFullName) {
-        supabase.auth.updateUser({
-          data: { display_name: trimmedName, full_name: trimmedName },
-        }).then(() => {
-          console.log("[edit-profile] Auth metadata updated ✅");
-        }).catch((err) => {
-          console.warn("[edit-profile] Auth metadata failed (non-critical):", err);
-        });
+      const { error: authErr } = await supabase.auth.updateUser({
+        data: metadataPatch,
+      });
+
+      if (authErr) {
+        console.warn("[edit-profile] Auth metadata update error:", authErr.message);
       }
 
-      // ✅ 3) تحديث Auth Email فقط إذا policy تسمح
-      if (POLICY.allowEditEmail) {
-        const currentAuthEmail = ((user.email as string) || "").trim();
-        if (trimmedEmail && trimmedEmail !== currentAuthEmail) {
-          supabase.auth.updateUser({ email: trimmedEmail }).then(({ error: authErr }) => {
-            if (authErr) {
-              console.warn("[edit-profile] auth email update error:", authErr.message);
-            }
-          }).catch(() => {});
-        }
-      }
-
-      // ✅ 4) أوقف اللودينق واعرض النتيجة فوراً
       setIsSaving(false);
-
       Alert.alert(t("editProfile.alerts.savedTitle"), t("editProfile.alerts.savedMsg"), [
         { text: t("common.actions.ok"), onPress: () => router.back() },
       ]);
 
-      // ✅ 5) حدّث الكونتكست (fire and forget)
       refreshSession?.().catch(() => {});
 
-      return;
     } catch (e: any) {
-      console.warn("[edit-profile] save exception:", e?.message || e);
+      console.warn("[edit-profile] Save exception:", e?.message || e);
       setIsSaving(false);
       Alert.alert(t("common.alert.errorTitle"), t("editProfile.alerts.saveError"));
     }
-  }, [user?.id, user?.email, fullName, email, t, router, refreshSession]);
+  }, [
+    user?.id, firstName, lastName, phone, cityCountry, jobTitle, bio,
+    experience, skills, linkedin, github, avatarUri, pickedAvatar, t,
+    router, refreshSession
+  ]);
 
   if (!user) return <View style={styles.container} />;
 
-  const emailEditable = POLICY.allowEditEmail;
-  const nameEditable = POLICY.allowEditFullName;
-
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="light-content"
-        translucent={Platform.OS === "android"}
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="dark-content" translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]} style={{ flex: 0 }}>
-          <View style={[styles.header, dirRow]}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.headerIconBtn} activeOpacity={0.8}>
-              <Feather
-                name="chevron-left"
-                size={20}
-                color="#fff"
-                style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
-              />
-            </TouchableOpacity>
+      {/* Modern Figma Plain White Header */}
+      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
+        <View style={[styles.header, dirRow]}>
+          {/* Right Chevron Back Button (RTL-oriented chevron-right) */}
+          <TouchableOpacity onPress={() => router.back()} style={styles.headerIconBtn} activeOpacity={0.8}>
+            <Feather
+              name="chevron-left"
+              size={20}
+              color="#27292B"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
+          </TouchableOpacity>
 
-            <Text style={[styles.headerTitle, dirText]}>{t("editProfile.headerTitle")}</Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+          {/* Centered Arabic Screen Title */}
+          <Text style={[styles.headerTitle, dirText]}>{t("editProfile.headerTitle")}</Text>
+
+          {/* Left Bold Orange Save Button */}
+          <TouchableOpacity onPress={handleSave} style={styles.saveHeaderBtn} activeOpacity={0.8} disabled={isSaving}>
+            {isSaving ? (
+              <ActivityIndicator size="small" color={ORANGE} />
+            ) : (
+              <Text style={styles.saveHeaderText}>{t("editProfile.actions.save") || "حفظ"}</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
 
       {initialLoading ? (
         <View style={styles.loadingBox}>
@@ -257,106 +414,195 @@ export default function EditProfileScreen() {
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <ScrollView
             style={styles.content}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
+            contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View style={styles.card}>
-              <Text style={[styles.cardTitle, dirText]}>{t("editProfile.card.title")}</Text>
-
-              {/* الاسم الكامل */}
-              <View style={styles.fieldBlock}>
-                <View style={[styles.labelRow, dirRow]}>
-                  <Text style={[styles.label, dirText]}>{t("editProfile.fields.fullNameLabel")}</Text>
-                  {!nameEditable && (
-                    <View style={[styles.lockBadge, dirRow]}>
-                      <Feather name="lock" size={12} color="#6B7280" />
-                      <Text style={styles.lockText}>{t("common.readOnly") || "Read-only"}</Text>
-                    </View>
-                  )}
-                </View>
-
-                <View style={[styles.inputWrap, dirRow, !nameEditable && styles.inputWrapDisabled]}>
-                  <View style={styles.inputIcon}>
-                    <Feather name="user" size={18} color="#6b7280" />
+            {/* Centered Circular Profile Photo Upload Section */}
+            <View style={styles.avatarSection}>
+              <TouchableOpacity onPress={pickAvatar} activeOpacity={0.9} style={styles.avatarWrapper}>
+                {avatarUri ? (
+                  <Image source={{ uri: avatarUri }} style={styles.avatarImg} />
+                ) : (
+                  <View style={styles.avatarPlaceholder}>
+                    <Feather name="user" size={48} color="#A0A0A0" />
                   </View>
-                  <TextInput
-                    style={[styles.input, dirText]}
-                    value={fullName}
-                    onChangeText={setFullName}
-                    placeholder={t("editProfile.fields.fullNamePlaceholder")}
-                    placeholderTextColor="#9ca3af"
-                    editable={nameEditable && !isSaving}
-                    selectTextOnFocus={nameEditable}
-                  />
-                </View>
-              </View>
-
-              {/* البريد الإلكتروني */}
-              <View style={styles.fieldBlock}>
-                <View style={[styles.labelRow, dirRow]}>
-                  <Text style={[styles.label, dirText]}>
-                    {emailEditable
-                      ? (t("editProfile.fields.emailLabel") || "Email")
-                      : (t("editProfile.fields.emailReadOnlyLabel") || "Email (Read-only)")}
-                  </Text>
-                  {!emailEditable && (
-                    <View style={[styles.lockBadge, dirRow]}>
-                      <Feather name="lock" size={12} color="#6B7280" />
-                      <Text style={styles.lockText}>
-                        {t("editProfile.fields.cantEditEmail") || "لا يمكن تعديل البريد"}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-
-                <View style={[styles.inputWrap, dirRow, !emailEditable && styles.inputWrapDisabled]}>
-                  <View style={styles.inputIcon}>
-                    <Feather name="mail" size={18} color="#6b7280" />
-                  </View>
-                  <TextInput
-                    style={[styles.input, dirText]}
-                    value={email}
-                    onChangeText={setEmail}
-                    placeholder={t("editProfile.fields.emailPlaceholder") as any}
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    editable={emailEditable && !isSaving}
-                    selectTextOnFocus={emailEditable}
-                  />
-                </View>
-
-                {!emailEditable && (
-                  <Text style={[styles.miniNote, dirText]}>
-                    {t("editProfile.notes.emailReadOnly") ||
-                      "البريد مرتبط بحساب تسجيل الدخول (Auth) ولا يمكن تغييره من صفحة الملف الشخصي."}
-                  </Text>
                 )}
-              </View>
-
-              {/* زر الحفظ */}
-              <TouchableOpacity
-                style={[styles.saveButton, isSaving && { opacity: 0.8 }]}
-                onPress={handleSave}
-                activeOpacity={0.9}
-                disabled={isSaving}
-              >
-                <LinearGradient colors={[ORANGE, "#ff9800"]} style={styles.saveButtonGradient}>
-                  {isSaving ? (
+                {isCheckingImage && (
+                  <View style={styles.avatarLoadingOverlay}>
                     <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <Text style={styles.saveButtonText}>{t("editProfile.actions.save")}</Text>
-                  )}
-                </LinearGradient>
+                  </View>
+                )}
+                {/* Camera Overlay Icon at bottom-right */}
+                <View style={styles.cameraIconBadge}>
+                  <Feather name="camera" size={14} color="#FFF" />
+                </View>
               </TouchableOpacity>
+              <TouchableOpacity onPress={pickAvatar} activeOpacity={0.8} style={styles.avatarTextBtn}>
+                <Text style={styles.avatarText}>{t("jobs.application.attachments.avatarLabel") || "تغيير الصورة الشخصية"}</Text>
+              </TouchableOpacity>
+            </View>
 
-              <View style={{ marginTop: 10 }}>
-                <Text style={[styles.policyNote, dirText]}>
-                  {t("editProfile.notes.policy") ||
-                    "ملاحظة: بعض الحقول غير قابلة للتعديل حسب سياسة التطبيق لتجنب تضارب (Auth vs Profile)."}
-                </Text>
+            {/* Inputs Form */}
+            <View style={styles.form}>
+              
+              {/* Row 1: side-by-side Name Inputs */}
+              <View style={[styles.row, dirRow]}>
+                <View style={styles.rowField}>
+                  <Text style={[styles.label, dirText]}>{t("editProfile.fields.firstNameLabel") || "الاسم الأول"}</Text>
+                  <TextInput
+                    style={[styles.inputCapsule, dirText]}
+                    value={firstName}
+                    onChangeText={setFirstName}
+                    placeholder={t("editProfile.fields.firstNamePlaceholder") || "الاسم الأول"}
+                    placeholderTextColor="#A1A1A5"
+                    editable={!isSaving}
+                  />
+                </View>
+                <View style={styles.rowSpacing} />
+                <View style={styles.rowField}>
+                  <Text style={[styles.label, dirText]}>{t("editProfile.fields.lastNameLabel") || "اسم العائلة"}</Text>
+                  <TextInput
+                    style={[styles.inputCapsule, dirText]}
+                    value={lastName}
+                    onChangeText={setLastName}
+                    placeholder={t("editProfile.fields.lastNamePlaceholder") || "اسم العائلة"}
+                    placeholderTextColor="#A1A1A5"
+                    editable={!isSaving}
+                  />
+                </View>
               </View>
+
+              {/* Row 2: Job Title */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.jobTitleLabel") || "المسمى الوظيفي"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={jobTitle}
+                  onChangeText={setJobTitle}
+                  placeholder={t("editProfile.fields.jobTitlePlaceholder") || "المسمى الوظيفي"}
+                  placeholderTextColor="#A1A1A5"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 3: Email (Read-Only by policy) */}
+              <View style={styles.fieldBlock}>
+                <View style={[styles.labelRow, dirRow]}>
+                  <Text style={[styles.label, dirText]}>{t("editProfile.fields.emailLabel") || "البريد الإلكتروني"}</Text>
+                  <View style={[styles.lockBadge, dirRow]}>
+                    <Feather name="lock" size={11} color="#8E8E93" style={{ marginRight: 3 }} />
+                    <Text style={styles.lockText}>{t("editProfile.fields.cantEditEmail") || "لا يمكن تعديل البريد"}</Text>
+                  </View>
+                </View>
+                <TextInput
+                  style={[styles.inputCapsule, styles.disabledCapsule, dirText]}
+                  value={email}
+                  editable={false}
+                  placeholderTextColor="#8E8E93"
+                />
+              </View>
+
+              {/* Row 4: Phone */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.phoneLabel") || "رقم الجوال"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={phone}
+                  onChangeText={setPhone}
+                  placeholder={t("editProfile.fields.phonePlaceholder") || "رقم الجوال"}
+                  placeholderTextColor="#A1A1A5"
+                  keyboardType="phone-pad"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 5: City/Country */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.cityCountryLabel") || "المدينة/ الدولة"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={cityCountry}
+                  onChangeText={setCityCountry}
+                  placeholder={t("editProfile.fields.cityCountryPlaceholder") || "المدينة/ الدولة"}
+                  placeholderTextColor="#A1A1A5"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 6: About You / Bio (Multiline) */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.bioLabel") || "نبذة عنك"}</Text>
+                <TextInput
+                  style={[styles.inputBio, dirText]}
+                  value={bio}
+                  onChangeText={setBio}
+                  placeholder={t("editProfile.fields.bioPlaceholder") || "اكتب نبذة قصيرة عنك..."}
+                  placeholderTextColor="#A1A1A5"
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 7: Years of Experience */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.experienceLabel") || "الخبرات( السنوات)"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={experience}
+                  onChangeText={setExperience}
+                  placeholder={t("editProfile.fields.experiencePlaceholder") || "الخبرات( السنوات)"}
+                  placeholderTextColor="#A1A1A5"
+                  keyboardType="number-pad"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 8: Skills */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.skillsLabel") || "المهارات"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={skills}
+                  onChangeText={setSkills}
+                  placeholder={t("editProfile.fields.skillsPlaceholder") || "المهارات"}
+                  placeholderTextColor="#A1A1A5"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 9: LinkedIn */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.linkedinLabel") || "LinkedIn"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={linkedin}
+                  onChangeText={setLinkedin}
+                  placeholder={t("editProfile.fields.linkedinPlaceholder") || "LinkedIn URL"}
+                  placeholderTextColor="#A1A1A5"
+                  keyboardType="url"
+                  autoCapitalize="none"
+                  editable={!isSaving}
+                />
+              </View>
+
+              {/* Row 10: GitHub */}
+              <View style={styles.fieldBlock}>
+                <Text style={[styles.label, dirText]}>{t("editProfile.fields.githubLabel") || "GitHub"}</Text>
+                <TextInput
+                  style={[styles.inputCapsule, dirText]}
+                  value={github}
+                  onChangeText={setGithub}
+                  placeholder={t("editProfile.fields.githubPlaceholder") || "GitHub URL"}
+                  placeholderTextColor="#A1A1A5"
+                  keyboardType="url"
+                  autoCapitalize="none"
+                  editable={!isSaving}
+                />
+              </View>
+
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -366,87 +612,177 @@ export default function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F3F4F6" },
-
-  headerGradient: { paddingBottom: 12 },
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerSafeArea: { backgroundColor: "#FFFFFF" },
   header: {
+    height: 56,
     alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 4,
-    gap: 8,
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F2F2F7",
   },
   headerIconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 999,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: "800", color: "#fff" },
-
-  content: { flex: 1 },
-
-  loadingBox: { flex: 1, alignItems: "center", justifyContent: "center" },
-  loadingText: { marginTop: 10, fontSize: 13, fontWeight: "800", color: "#374151" },
-
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 16,
+    borderColor: "#E5E5EA",
     shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1.5 },
+    elevation: 2,
   },
-  cardTitle: { fontSize: 16, fontWeight: "800", color: "#111827", marginBottom: 4 },
-
-  fieldBlock: { marginBottom: 14 },
-  labelRow: { alignItems: "center", justifyContent: "space-between" },
-  label: { fontSize: 13, fontWeight: "700", color: "#374151", marginBottom: 6 },
-
-  lockBadge: {
+  headerTitle: {
+    flex: 1,
+    fontSize: 17,
+    fontFamily: "Cairo-Bold",
+    color: "#27292B",
+    textAlign: "center",
+    marginHorizontal: 12,
+  },
+  saveHeaderBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    justifyContent: "center",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(17,24,39,0.06)",
-    marginBottom: 6,
   },
-  lockText: { fontSize: 11, fontWeight: "800", color: "#6B7280" },
-
-  inputWrap: {
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    height: 46,
-    borderWidth: 1.4,
-    borderColor: ORANGE,
+  saveHeaderText: {
+    fontSize: 16,
+    fontFamily: "Cairo-Bold",
+    color: ORANGE,
+  },
+  content: { flex: 1 },
+  scrollContent: {
+    paddingTop: 16,
+    paddingBottom: 40,
+  },
+  loadingBox: { flex: 1, alignItems: "center", justifyContent: "center" },
+  loadingText: { marginTop: 10, fontSize: 14, fontFamily: "Cairo-Bold", color: "#374151" },
+  
+  avatarSection: {
     alignItems: "center",
-    paddingHorizontal: 10,
-    gap: 10,
+    marginVertical: 20,
   },
-  inputWrapDisabled: {
-    borderColor: "rgba(17,24,39,0.15)",
-    backgroundColor: "rgba(17,24,39,0.03)",
+  avatarWrapper: {
+    position: "relative",
+    width: 100,
+    height: 100,
+    borderRadius: 50,
   },
-
-  input: { flex: 1, color: "#0f172a", fontSize: 14.5, height: 46 },
-  inputIcon: { width: 26, alignItems: "center", justifyContent: "center" },
-
-  miniNote: { marginTop: 6, fontSize: 11, color: "#6b7280", lineHeight: 16 },
-  policyNote: { fontSize: 11, color: "#6b7280", lineHeight: 16 },
-
-  saveButton: { marginTop: 10 },
-  saveButtonGradient: {
-    borderRadius: 999,
-    paddingVertical: 12,
+  avatarImg: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+  },
+  avatarPlaceholder: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "#F2F2F7",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#E5E5EA",
+  },
+  avatarLoadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 50,
+    backgroundColor: "rgba(0,0,0,0.4)",
     alignItems: "center",
     justifyContent: "center",
   },
-  saveButtonText: { color: "#fff", fontSize: 15, fontWeight: "800" },
+  cameraIconBadge: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: ORANGE,
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  avatarTextBtn: {
+    marginTop: 10,
+  },
+  avatarText: {
+    fontSize: 14,
+    fontFamily: "Cairo-SemiBold",
+    color: "#6F747A",
+  },
+  form: {
+    paddingHorizontal: 20,
+  },
+  row: {
+    marginBottom: 16,
+  },
+  rowField: {
+    flex: 1,
+  },
+  rowSpacing: {
+    width: 12,
+  },
+  fieldBlock: {
+    marginBottom: 16,
+  },
+  labelRow: {
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  label: {
+    fontSize: 14,
+    fontFamily: "Cairo-SemiBold",
+    color: "#27292B",
+    marginBottom: 8,
+  },
+  lockBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F2F2F7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  lockText: {
+    fontSize: 11,
+    fontFamily: "Cairo-Bold",
+    color: "#8E8E93",
+  },
+  inputCapsule: {
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#F5F5F7",
+    paddingHorizontal: 16,
+    color: "#27292B",
+    fontSize: 14.5,
+    fontFamily: "Cairo-Regular",
+  },
+  disabledCapsule: {
+    backgroundColor: "#F2F2F7",
+    color: "#8E8E93",
+  },
+  inputBio: {
+    height: 120,
+    borderRadius: 16,
+    backgroundColor: "#F5F5F7",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: "#27292B",
+    fontSize: 14.5,
+    fontFamily: "Cairo-Regular",
+  },
 });
-

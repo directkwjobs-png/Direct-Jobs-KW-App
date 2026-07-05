@@ -26,6 +26,7 @@ import { WebView } from "react-native-webview";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 
 const { width } = Dimensions.get("window");
 const IMG_H = 260;
@@ -261,6 +262,7 @@ type ApplicationRow = {
   nationality_code: string | null;
   experience_years: string | null;
   bio: string | null;
+  applicant_user_id: string | null;  // ✅ needed for chat
 
   apply_case?: string | null;
   part_time_type?: string | null;
@@ -313,6 +315,10 @@ export default function AdDetailsScreen() {
 
   const { t, dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { user } = useAuth();
+
+  // ✅ Chat state
+  const [chatLoading, setChatLoading] = useState(false);
 
   const dirText = useMemo(
     () =>
@@ -378,6 +384,7 @@ export default function AdDetailsScreen() {
           nationality_code,
           experience_years,
           bio,
+          applicant_user_id,
           apply_case,
           part_time_type,
           profession:app_professions!app_applications_profession_id_fkey(name_key)
@@ -623,6 +630,86 @@ export default function AdDetailsScreen() {
   // UserAgent يساعد أحياناً ضد صفحة بيضاء في بعض أجهزة أندرويد
   const WEB_UA =
     "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+
+  // ✅ Chat handler: find/create room and navigate to it
+  const handleOpenChat = useCallback(async () => {
+    if (!user?.id) {
+      Alert.alert("", t("chat.loginRequired"));
+      return;
+    }
+
+    const applicantUserId = (appRow as any)?.applicant_user_id;
+    if (!applicantUserId) {
+      Alert.alert("", t("chat.cannotStart"));
+      return;
+    }
+
+    setChatLoading(true);
+    try {
+      // ── Path 1: Look up company via app_company_members (standard path) ──
+      let companyId: string | null = null;
+
+      const { data: memberRow, error: memberErr } = await supabase
+        .from("app_company_members")
+        .select("company_id")
+        .eq("user_id", user.id)
+        .limit(1)
+        .maybeSingle();
+
+      if (!memberErr && memberRow?.company_id) {
+        companyId = memberRow.company_id;
+      }
+
+      // ── Path 2: Fallback – look up via app_companies.owner_user_id ──
+      // Handles employers who registered before the auto-member trigger existed
+      if (!companyId) {
+        const { data: ownedCompany, error: ownedErr } = await supabase
+          .from("app_companies")
+          .select("id")
+          .eq("owner_user_id", user.id)
+          .limit(1)
+          .maybeSingle();
+
+        if (!ownedErr && ownedCompany?.id) {
+          companyId = ownedCompany.id;
+
+          // Opportunistically create the missing member row so future queries work
+          await supabase
+            .from("app_company_members")
+            .upsert(
+              { company_id: companyId, user_id: user.id, role: "owner" },
+              { onConflict: "company_id,user_id", ignoreDuplicates: true }
+            );
+        }
+      }
+
+      if (!companyId) {
+        Alert.alert("", t("chat.noCompany"));
+        return;
+      }
+
+      // ── Upsert the chat room ──
+      const { data: upserted, error: upsertErr } = await supabase
+        .from("app_chat_rooms")
+        .upsert(
+          { company_id: companyId, applicant_user_id: applicantUserId },
+          { onConflict: "company_id,applicant_user_id", ignoreDuplicates: false }
+        )
+        .select("id")
+        .single();
+
+      if (upsertErr || !upserted?.id) {
+        throw new Error(upsertErr?.message || "upsert failed");
+      }
+
+      router.push(`/chats/${upserted.id}` as any);
+    } catch (e: any) {
+      console.warn("[ad-details] handleOpenChat error:", e?.message || e);
+      Alert.alert("", t("chat.roomError"));
+    } finally {
+      setChatLoading(false);
+    }
+  }, [user, appRow, router, t]);
 
   return (
     <View style={styles.wrap}>
@@ -903,6 +990,22 @@ export default function AdDetailsScreen() {
         <TouchableOpacity style={[styles.actionBtn, styles.whatsappBtn]} activeOpacity={0.9} onPress={() => openWhatsApp(phoneNumber)} disabled={!phoneNumber}>
           <Image source={{ uri: WHATSAPP_ICON_URL }} style={styles.whatsappIcon} resizeMode="contain" />
         </TouchableOpacity>
+
+        {/* ✅ Chat button — only visible if logged in */}
+        {user && (
+          <TouchableOpacity
+            style={[styles.actionBtn, styles.chatBtn]}
+            activeOpacity={0.9}
+            onPress={handleOpenChat}
+            disabled={chatLoading}
+          >
+            {chatLoading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Feather name="message-circle" size={26} color="#ffffff" />
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -1121,6 +1224,8 @@ const styles = StyleSheet.create({
   phoneBtn: { backgroundColor: ORANGE },
   whatsappBtn: { backgroundColor: "#ffffff", borderWidth: 2, borderColor: ORANGE },
   whatsappIcon: { width: 30, height: 30 },
+  chatBtn: { backgroundColor: "#0284c7" }, // Blue chat button
+
 
   // ✅ Modal preview styles
   modalWrap: { flex: 1, backgroundColor: "#ffffff" },

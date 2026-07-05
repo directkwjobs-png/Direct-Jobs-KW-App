@@ -8,7 +8,8 @@ import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
 
 export default function SmartFilterHeaderButton() {
   const t = useT();
-  const { isRTL } = useI18n();
+  const { dir } = useI18n();
+  const isRTL = dir === "rtl";
   const { applyHandler, open } = useSmartFilterOverlay();
   const { selectedSectorCode, selectedGroupId, selectedProfessionDbId } = useGlobalCatalogFilter();
 

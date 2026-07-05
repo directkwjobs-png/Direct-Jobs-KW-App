@@ -192,6 +192,46 @@
     "check_condition": null
   },
   {
+    "table_name": "app_chat_messages",
+    "policy_name": "insert_chat_messages",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "((sender_user_id = auth.uid()) AND (EXISTS ( SELECT 1\n   FROM app_chat_rooms r\n  WHERE ((r.id = app_chat_messages.room_id) AND ((r.applicant_user_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM app_company_members cm\n          WHERE ((cm.company_id = r.company_id) AND (cm.user_id = auth.uid())))))))))"
+  },
+  {
+    "table_name": "app_chat_messages",
+    "policy_name": "select_chat_messages",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "(EXISTS ( SELECT 1\n   FROM app_chat_rooms r\n  WHERE ((r.id = app_chat_messages.room_id) AND ((r.applicant_user_id = auth.uid()) OR (EXISTS ( SELECT 1\n           FROM app_company_members cm\n          WHERE ((cm.company_id = r.company_id) AND (cm.user_id = auth.uid()))))))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_chat_rooms",
+    "policy_name": "insert_chat_rooms",
+    "operation": "INSERT",
+    "roles": "{authenticated}",
+    "using_condition": null,
+    "check_condition": "(EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_chat_rooms.company_id) AND (cm.user_id = auth.uid()))))"
+  },
+  {
+    "table_name": "app_chat_rooms",
+    "policy_name": "select_chat_rooms",
+    "operation": "SELECT",
+    "roles": "{authenticated}",
+    "using_condition": "((auth.uid() = applicant_user_id) OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_chat_rooms.company_id) AND (cm.user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_chat_rooms",
+    "policy_name": "update_chat_rooms",
+    "operation": "UPDATE",
+    "roles": "{authenticated}",
+    "using_condition": "((auth.uid() = applicant_user_id) OR (EXISTS ( SELECT 1\n   FROM app_company_members cm\n  WHERE ((cm.company_id = app_chat_rooms.company_id) AND (cm.user_id = auth.uid())))))",
+    "check_condition": null
+  },
+  {
     "table_name": "app_commercial_ads",
     "policy_name": "Enable management for all users",
     "operation": "ALL",
@@ -389,6 +429,14 @@
     "operation": "SELECT",
     "roles": "{anon,authenticated}",
     "using_condition": "((is_active = true) OR (EXISTS ( SELECT 1\n   FROM app_profiles\n  WHERE ((app_profiles.id = auth.uid()) AND (app_profiles.is_admin = true)))))",
+    "check_condition": null
+  },
+  {
+    "table_name": "app_notifications",
+    "policy_name": "Users can read relevant notifications",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "(auth.role() = 'authenticated'::text)",
     "check_condition": null
   },
   {
@@ -870,5 +918,37 @@
     "roles": "{public}",
     "using_condition": "(auth.uid() = id)",
     "check_condition": "(auth.uid() = id)"
+  },
+  {
+    "table_name": "push_tokens",
+    "policy_name": "Users can manage their own push tokens",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "push_tokens",
+    "policy_name": "admin read all push_tokens",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": null
+  },
+  {
+    "table_name": "user_notifications",
+    "policy_name": "Users can manage their own notification read status",
+    "operation": "ALL",
+    "roles": "{public}",
+    "using_condition": "(auth.uid() = user_id)",
+    "check_condition": null
+  },
+  {
+    "table_name": "user_notifications",
+    "policy_name": "admin read all user_notifications",
+    "operation": "SELECT",
+    "roles": "{public}",
+    "using_condition": "is_admin(auth.uid())",
+    "check_condition": null
   }
 ]

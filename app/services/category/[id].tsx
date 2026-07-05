@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Dimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -9,7 +9,8 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useServiceCategoriesQuery, useServiceSubcategoriesQuery } from "@/src/lib/servicesMarketplace";
 
 const ORANGE = "#f57c00";
-
+const { width: SCREEN_W } = Dimensions.get("window");
+const CARD_W = Math.floor((SCREEN_W - 32 - 32) / 3);
 const SUBCATEGORY_ICON_MAP: Record<string, string> = {
   // Extend with real slugs as the taxonomy grows
   cleaning: "broom",
@@ -56,30 +57,29 @@ export default function ServiceCategoryScreen() {
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={["top"]} style={{ backgroundColor: ORANGE }}>
-        <View style={[styles.header, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-            <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={[styles.backBtn, isRTL ? { right: 16 } : { left: 16 }]}
+            activeOpacity={0.8}
+          >
+            <Feather
+              name="arrow-left"
+              size={20}
+              color="#333333"
+              style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
+            />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            {/* Small category icon badge in header */}
-            <View style={styles.headerIconWrap}>
-              {catIsIconUrl ? (
-                <ExpoImage source={{ uri: catIcon! }} style={styles.headerIconImg} contentFit="contain" />
-              ) : (
-                <MaterialCommunityIcons name="briefcase-outline" size={18} color="#fff" />
-              )}
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-                {cat ? (isRTL ? cat.name_ar : cat.name_en || cat.name_ar) : isRTL ? "الفئة" : "Category"}
-              </Text>
-              <Text style={[styles.sub, { textAlign: isRTL ? "right" : "left" }]}>
-                {!isLoading && subs.length === 0
-                  ? isRTL ? "تصفح الخدمات في هذه الفئة" : "Browse services in this category"
-                  : isRTL ? "اختر التخصص" : "Choose a discipline"}
-              </Text>
-            </View>
+            <Text style={styles.headerTitle}>
+              {cat ? (isRTL ? cat.name_ar : cat.name_en || cat.name_ar) : (isRTL ? "الفئة" : "Category")}
+            </Text>
+            <Text style={styles.headerSub}>
+              {!isLoading && subs.length === 0
+                ? (isRTL ? "تصفح الخدمات في هذه الفئة" : "Browse services in this category")
+                : (isRTL ? "اختر التخصص" : "Choose a discipline")}
+            </Text>
           </View>
         </View>
       </SafeAreaView>
@@ -104,8 +104,8 @@ export default function ServiceCategoryScreen() {
           data={subs}
           keyExtractor={(i) => i.id}
           numColumns={3}
-          columnWrapperStyle={{ gap: 12 }}
-          contentContainerStyle={{ padding: 14, gap: 12 }}
+          columnWrapperStyle={{ gap: 16 }}
+          contentContainerStyle={{ padding: 16, gap: 16 }}
           renderItem={({ item }) => {
             const isIconUrl = !!item.icon && (item.icon.startsWith("http") || item.icon.startsWith("https"));
             const iconName = item.icon && !isIconUrl
@@ -123,12 +123,12 @@ export default function ServiceCategoryScreen() {
                   {isIconUrl ? (
                     <ExpoImage source={{ uri: item.icon! }} style={styles.iconImg} contentFit="contain" />
                   ) : (
-                    <MaterialCommunityIcons name={iconName as any} size={36} color={ORANGE} />
+                    <MaterialCommunityIcons name={iconName as any} size={32} color={ORANGE} />
                   )}
                 </View>
                 <View style={styles.titleArea}>
                   <Text
-                    style={[styles.cardTitle, { textAlign: "center", fontSize: isRTL ? 12 : 10, fontWeight: isRTL ? "800" : "700" }]}
+                    style={[styles.cardTitle, { textAlign: "center", fontSize: isRTL ? 11 : 11, fontWeight: isRTL ? "800" : "700" }]}
                     numberOfLines={2}
                   >
                     {isRTL ? item.name_ar : item.name_en || item.name_ar}
@@ -144,28 +144,32 @@ export default function ServiceCategoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
-  header: { backgroundColor: ORANGE, padding: 16, alignItems: "center", gap: 10 },
-  back: {
-    width: 38,
-    height: 38,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.24)",
+  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  header: {
+    height: 60,
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+    backgroundColor: "#FFFFFF",
   },
-  headerCenter: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
-  headerIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: "rgba(255,255,255,0.22)",
+  backBtn: {
+    position: "absolute",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 2,
   },
-  headerIconImg: { width: 20, height: 20 },
-  title: { fontSize: 18, color: "#fff", fontWeight: "900" },
-  sub: { marginTop: 2, color: "#fff", fontSize: 12, fontWeight: "700" },
+  headerCenter: { alignItems: "center", justifyContent: "center", zIndex: 1 },
+  headerTitle: { fontSize: 18, fontFamily: "Cairo-Bold", color: "#111111", textAlign: "center" },
+  headerSub: { marginTop: 2, color: "#6F747A", fontSize: 12, fontFamily: "Cairo-Regular", textAlign: "center" },
   emptyRow: {
     backgroundColor: "#fff",
     borderRadius: 14,
@@ -179,41 +183,36 @@ const styles = StyleSheet.create({
   },
   emptyRowText: { flex: 1, color: "#111827", fontWeight: "800", fontSize: 14 },
   card: {
-    flex: 1,
-    backgroundColor: "#fff",
+    width: CARD_W,
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
-    overflow: "hidden",
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "flex-start",
     shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.03)",
   },
   iconBg: {
-    width: "100%",
-    aspectRatio: 1,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-    borderBottomWidth: 0,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#FFF7ED",
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 8,
   },
   titleArea: {
-    paddingHorizontal: 6,
-    paddingVertical: 8,
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderTopWidth: 0,
-    borderColor: "#e5e7eb",
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
-    minHeight: 36,
-    justifyContent: "center",
+    width: "100%",
+    minHeight: 32,
+    justifyContent: "flex-start",
   },
-  cardTitle: { color: "#1F2937", fontWeight: "700", fontSize: 11 },
-  iconImg: { width: 52, height: 52 },
+  cardTitle: { color: "#1F2937", fontWeight: "700", fontSize: 11, lineHeight: 16 },
+  iconImg: { width: 32, height: 32 },
 });

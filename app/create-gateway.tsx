@@ -100,7 +100,7 @@ export default function CreateGatewayScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: "#F8F9FA",
   },
   backgroundAccent: {
     position: "absolute",
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     width: width,
     height: width,
     borderRadius: width / 2,
-    backgroundColor: "#fff7ed",
+    backgroundColor: "#FFF4E6",
     opacity: 0.7,
   },
   header: {
@@ -131,14 +131,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: "900",
-    color: "#111827",
+    fontFamily: "Cairo-Black",
+    color: "#27292B",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: "#6b7280",
-    fontWeight: "600",
+    color: "#6B6B6B",
+    fontFamily: "Cairo-SemiBold",
     marginBottom: 40,
   },
   cardsContainer: {

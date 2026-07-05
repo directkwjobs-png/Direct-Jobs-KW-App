@@ -12,16 +12,21 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  Modal,
+  FlatList,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
+import { countries } from "countries-list";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
+import { Brand, Colors, Shadows } from "@/src/theme/designTokens";
+import PremiumButton from "@/src/components/PremiumButton";
 
-const ORANGE = "#f57c00";
+const ORANGE = Brand.primary;
 
 type UserRole = "job_seeker";
 const REGISTER_COOLDOWN_MS = 2500;
@@ -95,8 +100,35 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [nationality, setNationality] = useState("");
+  const [countryOfResidency, setCountryOfResidency] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [dropdownVisible, setDropdownVisible] = useState(false);
+  const [dropdownType, setDropdownType] = useState<"nationality" | "countryOfResidency" | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const countryList = useMemo(() => {
+    return Object.values(countries).map((c) => c.name).sort();
+  }, []);
+
+  const filteredCountries = useMemo(() => {
+    if (!searchQuery) return countryList;
+    return countryList.filter((c) => c.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [searchQuery, countryList]);
+
+  const openDropdown = (type: "nationality" | "countryOfResidency") => {
+    setDropdownType(type);
+    setSearchQuery("");
+    setDropdownVisible(true);
+  };
+
+  const selectCountry = (country: string) => {
+    if (dropdownType === "nationality") setNationality(country);
+    else if (dropdownType === "countryOfResidency") setCountryOfResidency(country);
+    setDropdownVisible(false);
+  };
 
   const single = useSinglePress();
   const lastRegisterAtRef = useRef<number>(0);
@@ -128,7 +160,7 @@ export default function RegisterScreen() {
     const e = email.trim().toLowerCase();
     const p = password;
 
-    if (!name.trim() || !isEmailValid(e) || !p || !confirmPassword) {
+    if (!name.trim() || !isEmailValid(e) || !p || !confirmPassword || !nationality.trim() || !countryOfResidency.trim()) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
         t("register.alertFillJobseeker") || "املأ كل الحقول المطلوبة."
@@ -176,12 +208,32 @@ export default function RegisterScreen() {
       setLoading(true);
 
       // ✅ استخدام authRegister من AuthContext — يحطّ الـ state فوراً
-      const result = await authRegister(e, p, displayName);
+      const result = await authRegister(e, p, displayName, nationality.trim(), countryOfResidency.trim());
 
       if (!result.success) {
         Alert.alert(
           t("register.alertErrorTitle") || "خطأ",
           t(result.errorKey) || safeErrorMsg
+        );
+        return;
+      }
+
+      if (result.requiresVerification) {
+        hasNavigatedRef.current = true;
+        Alert.alert(
+          t("register.alertSuccessTitle") || "تم",
+          t("register.verifyEmailMsg") || "تم إنشاء الحساب. يرجى التحقق من البريد الإلكتروني لتفعيل الحساب.",
+          [
+            {
+              text: t("register.alertSuccessGoLogin") || "متابعة",
+              onPress: () => {
+                router.replace({
+                  pathname: "/auth/verify",
+                  params: { email: e },
+                } as any);
+              },
+            },
+          ]
         );
         return;
       }
@@ -232,7 +284,7 @@ export default function RegisterScreen() {
 
               {/* FORM */}
               <View style={styles.form}>
-                {/* الاسم الكامل */}
+                {/* الاسم  */}
                 <View style={[styles.inputContainer, dirRow]}>
                   <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
                     <Feather name="user" size={20} color={ORANGE} />
@@ -302,6 +354,28 @@ export default function RegisterScreen() {
                   />
                 </View>
 
+                {/* Nationality */}
+                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("nationality")} activeOpacity={0.8}>
+                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
+                    <Feather name="flag" size={20} color={ORANGE} />
+                  </View>
+                  <Text style={[styles.input, dirText, !nationality && { color: "#999" }]}>
+                    {nationality || t("register.nationalityPlaceholder")}
+                  </Text>
+                  <Feather name="chevron-down" size={20} color="#999" />
+                </TouchableOpacity>
+
+                {/* Country of Residency */}
+                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("countryOfResidency")} activeOpacity={0.8}>
+                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
+                    <Feather name="map-pin" size={20} color={ORANGE} />
+                  </View>
+                  <Text style={[styles.input, dirText, !countryOfResidency && { color: "#999" }]}>
+                    {countryOfResidency || t("register.countryPlaceholder")}
+                  </Text>
+                  <Feather name="chevron-down" size={20} color="#999" />
+                </TouchableOpacity>
+
                 {/* ✅ Terms checkbox (✅ الصح أبيض) */}
                 <TouchableOpacity
                   activeOpacity={0.9}
@@ -322,42 +396,41 @@ export default function RegisterScreen() {
                 </TouchableOpacity>
 
                 {/* Create Account */}
-                <TouchableOpacity
-                  style={[styles.button, loading && styles.buttonDisabled]}
+                <PremiumButton
+                  label={t("register.buttonJobseeker") || "إنشاء حساب"}
                   onPress={() => single(handleRegister)}
-                  disabled={loading}
-                  activeOpacity={0.85}
-                >
-                  <LinearGradient colors={[ORANGE, "#ff9800"]} style={[styles.buttonGradient, dirRow]}>
-                    {loading ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <>
-                        <Text style={styles.buttonText}>
-                          {t("register.buttonJobseeker") || "إنشاء حساب"}
-                        </Text>
-                        <Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />
-                      </>
-                    )}
-                  </LinearGradient>
-                </TouchableOpacity>
+                  variant="gradient"
+                  size="lg"
+                  loading={loading}
+                  rightIcon={<Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />}
+                  style={{ marginTop: 18 }}
+                />
 
                 {/* Divider */}
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
-                  <Text style={styles.dividerText}>{t("register.dividerText")}</Text>
+                  <Text style={[styles.dividerText, { fontFamily: "Cairo-Bold" }]}>{t("register.dividerText")}</Text>
                   <View style={styles.dividerLine} />
                 </View>
 
                 {/* Go Login */}
-                <TouchableOpacity style={styles.secondaryButton} onPress={goToLogin} activeOpacity={0.9}>
-                  <Text style={styles.secondaryButtonText}>{t("register.loginCta")}</Text>
-                </TouchableOpacity>
+                <PremiumButton
+                  label={t("register.loginCta") || ""}
+                  onPress={goToLogin}
+                  variant="outline"
+                  size="md"
+                  labelStyle={{ color: "#fff" }}
+                />
 
                 {/* Back */}
-                <TouchableOpacity style={styles.backButton} onPress={() => router.back()} activeOpacity={0.8}>
-                  <Text style={styles.backButtonText}>{t("register.backToHome")}</Text>
-                </TouchableOpacity>
+                <PremiumButton
+                  label={t("register.backToHome") || ""}
+                  onPress={() => router.back()}
+                  variant="ghost"
+                  size="sm"
+                  style={{ marginTop: 12 }}
+                  labelStyle={{ textDecorationLine: "underline", color: "#fff" }}
+                />
 
                 {/* Terms text */}
                 <View style={{ marginTop: 12 }}>
@@ -377,6 +450,40 @@ export default function RegisterScreen() {
           </KeyboardAvoidingView>
         </SafeAreaView>
       </LinearGradient>
+
+      {/* Dropdown Modal */}
+      <Modal visible={dropdownVisible} transparent animationType="slide" onRequestClose={() => setDropdownVisible(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalHeader, dirRow]}>
+              <Text style={styles.modalTitle}>
+                {dropdownType === "nationality" ? t("register.selectNationalityTitle") : t("register.selectCountryTitle")}
+              </Text>
+              <TouchableOpacity onPress={() => setDropdownVisible(false)}>
+                <Feather name="x" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={[styles.searchInput, dirText]}
+              placeholder={t("register.dropdownSearch")}
+              placeholderTextColor="#999"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            <FlatList
+              data={filteredCountries}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity style={[styles.countryItem, dirRow]} onPress={() => selectCountry(item)}>
+                  <Text style={[styles.countryText, dirText]}>{item}</Text>
+                </TouchableOpacity>
+              )}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
@@ -389,8 +496,8 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 0 },
 
   header: { alignItems: "center", marginTop: 30, marginBottom: 24 },
-  title: { fontSize: 28, fontWeight: "800", color: "#fff", marginBottom: 6, textAlign: "center" },
-  subtitle: { fontSize: 15, color: "#fff", textAlign: "center" },
+  title: { fontSize: 28, fontFamily: "Cairo-Black", color: "#fff", marginBottom: 6, textAlign: "center" },
+  subtitle: { fontSize: 15, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center" },
 
   form: { flex: 1 },
 
@@ -410,11 +517,11 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   inputIcon: { marginLeft: 4, marginRight: 6 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 12, color: "#333", textAlign: "left" },
+  input: { flex: 1, fontSize: 15, paddingVertical: 12, color: "#333", textAlign: "left", fontFamily: "Cairo-Regular" },
 
   termsRow: { marginTop: 6, marginBottom: 6, gap: 10, alignItems: "flex-start" },
-  termsText: { flex: 1, fontSize: 12, color: "#ffffff", fontWeight: "700", lineHeight: 18 },
-  termsLink: { color: "#fff", textDecorationLine: "underline", fontWeight: "900" },
+  termsText: { flex: 1, fontSize: 12, color: "#ffffff", fontFamily: "Cairo-Bold", lineHeight: 18 },
+  termsLink: { color: "#fff", textDecorationLine: "underline", fontFamily: "Cairo-Black" },
 
   // ✅ checkbox جديد: الخلفية برتقالي + الصح أبيض
   checkbox: {
@@ -433,41 +540,16 @@ const styles = StyleSheet.create({
     borderColor: "#fff",
   },
 
-  button: {
-    borderRadius: 22,
-    overflow: "hidden",
-    marginTop: 18,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  buttonDisabled: { opacity: 0.65 },
-  buttonGradient: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 14,
-    gap: 8,
-  },
-  buttonText: { fontSize: 17, fontWeight: "800", color: "#fff" },
-
   divider: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
   dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.5)" },
-  dividerText: { marginHorizontal: 12, fontSize: 14, color: "#fff", textAlign: "center" },
+  dividerText: { marginHorizontal: 12, fontSize: 14, color: "#fff", textAlign: "center", fontFamily: "Cairo-Bold" },
 
-  secondaryButton: {
-    backgroundColor: "#ffffff",
-    borderRadius: 22,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: ORANGE,
-  },
-  secondaryButtonText: { fontSize: 15, fontWeight: "700", color: ORANGE, textAlign: "center" },
-
-  backButton: { marginTop: 12, paddingVertical: 8, alignItems: "center" },
-  backButtonText: { fontSize: 14, color: "#ffffff", textDecorationLine: "underline", textAlign: "center" },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
+  modalContainer: { backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "80%", padding: 20 },
+  modalHeader: { justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
+  modalTitle: { fontSize: 18, fontFamily: "Cairo-Bold", color: "#333" },
+  searchInput: { backgroundColor: "#f0f0f0", borderRadius: 10, padding: 12, fontSize: 16, marginBottom: 12, color: "#333", textAlign: "left", fontFamily: "Cairo-Regular" },
+  countryItem: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#eee" },
+  countryText: { fontSize: 16, color: "#333", fontFamily: "Cairo-Regular" },
 });
 

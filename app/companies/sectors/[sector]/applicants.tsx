@@ -860,37 +860,23 @@ export default function ApplicantsScreen() {
   if (isInitialLoad) {
     return (
       <View style={styles.screenWrap}>
-        <StatusBar
-          barStyle="light-content"
-          animated
-          translucent={Platform.OS === "android"}
-          backgroundColor="transparent"
-        />
+        <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-        <LinearGradient colors={HEADER_ORANGE} style={styles.headerGradient}>
-          <SafeAreaView edges={["top"]}>
-            <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-                <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-              </TouchableOpacity>
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }} />
+            <SmartFilterHeaderButton />
+          </View>
 
-              <View style={{ flex: 1 }} />
-              <SmartFilterHeaderButton />
-            </View>
-
-            <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-              {/* ✅ بدل sectors.xxx -> اسم المهنة من DB */}
-              <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>
-                {professionTitle}
-              </Text>
-              <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>
-  {isRTL ? "المتقدمين" : "Applicants"}
-</Text>
-
-              <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
-            </View>
-          </SafeAreaView>
-        </LinearGradient>
+          <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
+            <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>{professionTitle}</Text>
+            <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>{isRTL ? "المتقدمين" : "Applicants"}</Text>
+            <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
+          </View>
+        </SafeAreaView>
 
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 16 }}>
           <ActivityIndicator size="large" color={ORANGE} />
@@ -904,38 +890,23 @@ export default function ApplicantsScreen() {
 
   return (
     <View style={styles.screenWrap}>
-      <StatusBar
-        barStyle="light-content"
-        animated
-        translucent={Platform.OS === "android"}
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
-      <LinearGradient colors={HEADER_ORANGE} style={styles.headerGradient}>
-        <SafeAreaView edges={["top"]}>
-          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#fff" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }} />
+          <SmartFilterHeaderButton />
+        </View>
 
-            <View style={{ flex: 1 }} />
-            <SmartFilterHeaderButton />
-          </View>
-
-          <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-            {/* ✅ بدل sectors.xxx -> اسم المهنة من DB */}
-            <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>
-              {professionTitle}
-            </Text>
-
-            <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>
-              {isRTL ? "المتقدمين" : "Applicants"}
-            </Text>
-
-            <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
+        <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
+          <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>{professionTitle}</Text>
+          <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>{isRTL ? "المتقدمين" : "Applicants"}</Text>
+          <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
+        </View>
+      </SafeAreaView>
 
       {banners.length > 0 ? (
         <View style={styles.bannerPlacementTop}>
@@ -1102,30 +1073,35 @@ export default function ApplicantsScreen() {
 
 /* ================== STYLES ================== */
 const styles = StyleSheet.create({
-  screenWrap: { flex: 1, backgroundColor: "#f5f5f5" },
+  screenWrap: { flex: 1, backgroundColor: "#F7F7F7" },
 
-  headerGradient: { paddingBottom: 14 },
-
+  headerContainer: {
+    backgroundColor: "#FFFFFF",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+    paddingBottom: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
   headerTopRow: {
-    paddingHorizontal: 12,
-    paddingTop: 8,
+    paddingHorizontal: 16,
+    paddingTop: 10,
     alignItems: "center",
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.55)",
-    alignItems: "center",
-    justifyContent: "center",
+    width: 36, height: 36, borderRadius: 18,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center", justifyContent: "center",
   },
 
-  headerContent: { paddingHorizontal: 16, paddingTop: 4 },
-  headerSector: { fontSize: 20, fontWeight: "900", color: "#fff" },
-  headerRole: { fontSize: 15, fontWeight: "700", color: "#fff", marginTop: 4 },
-  headerCase: { fontSize: 18, fontWeight: "700", color: "#fff", marginTop: 4 },
+  headerContent: { paddingHorizontal: 16, paddingTop: 6 },
+  headerSector: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
+  headerRole: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#6F747A", marginTop: 2 },
+  headerCase: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#6F747A", marginTop: 2 },
 
   filtersWrapOuter: {
     backgroundColor: "#f5f5f5",
