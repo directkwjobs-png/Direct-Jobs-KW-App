@@ -14,6 +14,7 @@ import {
   ActivityIndicator,
   Modal,
   FlatList,
+  ImageBackground,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -22,7 +23,7 @@ import { Feather } from "@expo/vector-icons";
 import { countries } from "countries-list";
 
 import { useI18n } from "@/i18n/I18nProvider";
-import { useAuth } from "@/contexts/AuthContext"; // ✅ عدّل المسار حسب مشروعك
+import { useAuth } from "@/contexts/AuthContext";
 import { Brand, Colors, Shadows } from "@/src/theme/designTokens";
 import PremiumButton from "@/src/components/PremiumButton";
 
@@ -75,8 +76,9 @@ function sanitizeNext(nextRaw: string) {
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const isRTL = dir === "rtl";
+  const isArabic = lang === "ar";
 
   // ✅ استخدام useAuth
   const { register: authRegister, isAuthenticated } = useAuth();
@@ -91,15 +93,30 @@ export default function RegisterScreen() {
   );
   const dirRow = useMemo(() => ({ flexDirection: isRTL ? "row-reverse" : "row" } as const), [isRTL]);
 
+  const F = useMemo(
+    () => ({
+      black: { fontFamily: isArabic ? "Cairo-Black" : "Inter-Black" },
+      bold: { fontFamily: isArabic ? "Cairo-Bold" : "Inter-Bold" },
+      semibold: { fontFamily: isArabic ? "Cairo-SemiBold" : "Inter-SemiBold" },
+      medium: { fontFamily: isArabic ? "Cairo-Medium" : "Inter-Medium" },
+      regular: { fontFamily: isArabic ? "Cairo-Regular" : "Inter-Regular" },
+    }),
+    [isArabic]
+  );
+
   const params = useLocalSearchParams<{ type?: string | string[]; next?: string | string[] }>();
   const nextParam = useMemo(() => sanitizeNext(firstParam(params.next)), [params.next]);
 
   const selectedRole: UserRole = "job_seeker";
 
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [name, setName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [nationality, setNationality] = useState("");
   const [countryOfResidency, setCountryOfResidency] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -159,8 +176,10 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     const e = email.trim().toLowerCase();
     const p = password;
+    const fName = firstName.trim();
+    const lName = lastName.trim();
 
-    if (!name.trim() || !isEmailValid(e) || !p || !confirmPassword || !nationality.trim() || !countryOfResidency.trim()) {
+    if (!fName || !lName || !isEmailValid(e) || !p || !confirmPassword || !nationality.trim() || !countryOfResidency.trim()) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
         t("register.alertFillJobseeker") || "املأ كل الحقول المطلوبة."
@@ -202,7 +221,7 @@ export default function RegisterScreen() {
     }
     lastRegisterAtRef.current = now;
 
-    const displayName = name.trim();
+    const displayName = `${fName} ${lName}`.trim();
 
     try {
       setLoading(true);
@@ -266,7 +285,11 @@ export default function RegisterScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.gradient}>
+      <ImageBackground
+        source={require("../../assets/images/login/bg.png")}
+        style={styles.gradient}
+        resizeMode="cover"
+      >
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
           <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardView}>
             <ScrollView
@@ -276,39 +299,78 @@ export default function RegisterScreen() {
             >
               {/* HEADER */}
               <View style={styles.header}>
-                <Text style={styles.title}>{t("register.title")}</Text>
-                <Text style={[styles.subtitle, dirText]}>
-                  {t("register.subtitleJobseeker") || "إنشاء حساب باحث عن عمل"}
+                <Text style={[styles.title, F.black]}>
+                  {isArabic ? "إنشاء حسابك" : "Create Your Account"}
+                </Text>
+                <Text style={[styles.subtitle, F.medium]}>
+                  {isArabic ? "أدخل جميع البيانات المطلوبة" : "Enter all required information"}
                 </Text>
               </View>
 
               {/* FORM */}
               <View style={styles.form}>
-                {/* الاسم  */}
+
+                {/* ── First Name ─────────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "اسم الأول" : "First Name"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="user" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="user" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("register.fullNamePlaceholder")}
-                    placeholderTextColor="#999"
-                    value={name}
-                    onChangeText={setName}
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "اسم الأول" : "First Name"}
+                    placeholderTextColor="#9CA3AF"
+                    value={firstName}
+                    onChangeText={setFirstName}
                     autoCorrect={false}
-                    maxLength={100}
+                    maxLength={50}
                   />
                 </View>
 
-                {/* Email */}
+                {/* ── Last Name ──────────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "اسم العائلة" : "Last Name"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="mail" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="user" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("register.emailPlaceholder")}
-                    placeholderTextColor="#999"
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "اسم العائلة" : "Last Name"}
+                    placeholderTextColor="#9CA3AF"
+                    value={lastName}
+                    onChangeText={setLastName}
+                    autoCorrect={false}
+                    maxLength={50}
+                  />
+                </View>
+
+                {/* ── Phone Number ───────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "رقم الجوال" : "Phone Number"}
+                </Text>
+                <View style={[styles.inputContainer, dirRow]}>
+                  <Feather name="phone" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+                  <TextInput
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "أدخل الرقم" : "Enter phone number"}
+                    placeholderTextColor="#9CA3AF"
+                    value={phone}
+                    onChangeText={setPhone}
+                    keyboardType="phone-pad"
+                    maxLength={20}
+                  />
+                </View>
+
+                {/* ── Email ──────────────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "البريد الإلكتروني" : "Email Address"}
+                </Text>
+                <View style={[styles.inputContainer, dirRow]}>
+                  <Feather name="mail" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+                  <TextInput
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder="Example@email.com"
+                    placeholderTextColor="#9CA3AF"
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -318,65 +380,83 @@ export default function RegisterScreen() {
                   />
                 </View>
 
-                {/* Password */}
+                {/* ── Nationality ────────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "الجنسية" : "Nationality"}
+                </Text>
+                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("nationality")} activeOpacity={0.8}>
+                  <Feather name="flag" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+                  <Text style={[styles.dropdownText, dirText, F.regular, !nationality && { color: "#9CA3AF" }]}>
+                    {nationality || (isArabic ? "اختر الجنسية" : "Select Nationality")}
+                  </Text>
+                  <Feather name="chevron-down" size={18} color="#9CA3AF" />
+                </TouchableOpacity>
+
+                {/* ── Country of Residency ───────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "بلد الإقامة" : "Country of Residence"}
+                </Text>
+                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("countryOfResidency")} activeOpacity={0.8}>
+                  <Feather name="map-pin" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+                  <Text style={[styles.dropdownText, dirText, F.regular, !countryOfResidency && { color: "#9CA3AF" }]}>
+                    {countryOfResidency || (isArabic ? "اختر بلد الإقامة" : "Select Country")}
+                  </Text>
+                  <Feather name="chevron-down" size={18} color="#9CA3AF" />
+                </TouchableOpacity>
+
+                {/* ── Password ───────────────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "كلمة المرور" : "Password"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="lock" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="lock" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("register.passwordPlaceholder")}
-                    placeholderTextColor="#999"
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "+8 أحرف وأرقام" : "8+ characters and numbers"}
+                    placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
-                    secureTextEntry
+                    secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     autoCorrect={false}
                     maxLength={200}
                   />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    activeOpacity={0.7}
+                    style={styles.eyeIconContainer}
+                  >
+                    <Feather name={showPassword ? "eye" : "eye-off"} size={20} color="#9CA3AF" />
+                  </TouchableOpacity>
                 </View>
 
-                {/* Confirm Password */}
+                {/* ── Confirm Password ───────────────────────────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "تأكيد كلمة المرور" : "Confirm Password"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="lock" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="lock" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("register.confirmPasswordPlaceholder")}
-                    placeholderTextColor="#999"
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "أعد كتابة كلمة المرور" : "Re-enter password"}
+                    placeholderTextColor="#9CA3AF"
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
-                    secureTextEntry
+                    secureTextEntry={!showConfirmPassword}
                     autoCapitalize="none"
                     autoCorrect={false}
                     maxLength={200}
                   />
+                  <TouchableOpacity
+                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                    activeOpacity={0.7}
+                    style={styles.eyeIconContainer}
+                  >
+                    <Feather name={showConfirmPassword ? "eye" : "eye-off"} size={20} color="#9CA3AF" />
+                  </TouchableOpacity>
                 </View>
 
-                {/* Nationality */}
-                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("nationality")} activeOpacity={0.8}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="flag" size={20} color={ORANGE} />
-                  </View>
-                  <Text style={[styles.input, dirText, !nationality && { color: "#999" }]}>
-                    {nationality || t("register.nationalityPlaceholder")}
-                  </Text>
-                  <Feather name="chevron-down" size={20} color="#999" />
-                </TouchableOpacity>
-
-                {/* Country of Residency */}
-                <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("countryOfResidency")} activeOpacity={0.8}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="map-pin" size={20} color={ORANGE} />
-                  </View>
-                  <Text style={[styles.input, dirText, !countryOfResidency && { color: "#999" }]}>
-                    {countryOfResidency || t("register.countryPlaceholder")}
-                  </Text>
-                  <Feather name="chevron-down" size={20} color="#999" />
-                </TouchableOpacity>
-
-                {/* ✅ Terms checkbox (✅ الصح أبيض) */}
+                {/* ── Terms Checkbox ─────────────────────────────────── */}
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => setAcceptedTerms((v) => !v)}
@@ -386,77 +466,55 @@ export default function RegisterScreen() {
                     {acceptedTerms ? <Feather name="check" size={16} color="#fff" /> : null}
                   </View>
 
-                  <Text style={[styles.termsText, dirText]}>
-                    {t("register.acceptTerms") || "أوافق على الشروط والأحكام"}
-                    {"  "}
-                    <Text style={styles.termsLink} onPress={() => router.push("/terms-and-rules" as any)}>
-                      {t("register.termsLink") || "عرض الشروط"}
+                  <Text style={[styles.termsText, dirText, F.medium]}>
+                    {isArabic ? "أوافق على " : "I agree to the "}
+                    <Text style={[styles.termsLink, F.bold]} onPress={() => router.push("/terms-and-rules" as any)}>
+                      {isArabic ? "شروط الاستخدام" : "Terms of Use"}
+                    </Text>
+                    {isArabic ? " و " : " and "}
+                    <Text style={[styles.termsLink, F.bold]} onPress={() => router.push("/privacy-policy" as any)}>
+                      {isArabic ? "سياسة الخصوصية" : "Privacy Policy"}
                     </Text>
                   </Text>
                 </TouchableOpacity>
 
-                {/* Create Account */}
+                {/* ── Create Account Button ──────────────────────────── */}
                 <PremiumButton
-                  label={t("register.buttonJobseeker") || "إنشاء حساب"}
+                  label={isArabic ? "إنشاء الحساب" : "Create Account"}
                   onPress={() => single(handleRegister)}
                   variant="gradient"
                   size="lg"
                   loading={loading}
-                  rightIcon={<Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />}
-                  style={{ marginTop: 18 }}
+                  fullWidth
+                  gradientColors={["#FFEDC7", "#FD8D08"]}
+                  labelStyle={[F.bold, { color: "#242424", fontSize: 16 }]}
+                  style={styles.createBtnOverride}
                 />
 
-                {/* Divider */}
-                <View style={styles.divider}>
-                  <View style={styles.dividerLine} />
-                  <Text style={[styles.dividerText, { fontFamily: "Cairo-Bold" }]}>{t("register.dividerText")}</Text>
-                  <View style={styles.dividerLine} />
-                </View>
-
-                {/* Go Login */}
-                <PremiumButton
-                  label={t("register.loginCta") || ""}
-                  onPress={goToLogin}
-                  variant="outline"
-                  size="md"
-                  labelStyle={{ color: "#fff" }}
-                />
-
-                {/* Back */}
-                <PremiumButton
-                  label={t("register.backToHome") || ""}
-                  onPress={() => router.back()}
-                  variant="ghost"
-                  size="sm"
-                  style={{ marginTop: 12 }}
-                  labelStyle={{ textDecorationLine: "underline", color: "#fff" }}
-                />
-
-                {/* Terms text */}
-                <View style={{ marginTop: 12 }}>
-                  <Text style={{ fontSize: 11, color: "#ffff", textAlign: isRTL ? "right" : "left" }}>
-                    {t("register.termsTextPart1")}
-                    <Text
-                      style={{ color: "#ffff", fontWeight: "700" }}
-                      onPress={() => router.push("/terms-and-rules" as any)}
-                    >
-                      {t("register.termsLink")}
-                    </Text>
-                    {t("register.termsTextPart2")}
+                {/* ── Login Link ─────────────────────────────────────── */}
+                <View style={[styles.loginLinkRow, dirRow]}>
+                  <Text style={[styles.loginLinkText, F.medium]}>
+                    {isArabic ? "لديك حساب بالفعل ؟ " : "Already have an account? "}
                   </Text>
+                  <TouchableOpacity onPress={goToLogin}>
+                    <Text style={[styles.loginLinkAction, F.bold]}>
+                      {isArabic ? "تسجيل دخول" : "Log In"}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
         </SafeAreaView>
-      </LinearGradient>
+      </ImageBackground>
 
       {/* Dropdown Modal */}
       <Modal visible={dropdownVisible} transparent animationType="slide" onRequestClose={() => setDropdownVisible(false)}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
             <View style={[styles.modalHeader, dirRow]}>
-              <Text style={styles.modalTitle}>
+              <Text style={[styles.modalTitle, F.bold]}>
                 {dropdownType === "nationality" ? t("register.selectNationalityTitle") : t("register.selectCountryTitle")}
               </Text>
               <TouchableOpacity onPress={() => setDropdownVisible(false)}>
@@ -464,7 +522,7 @@ export default function RegisterScreen() {
               </TouchableOpacity>
             </View>
             <TextInput
-              style={[styles.searchInput, dirText]}
+              style={[styles.searchInput, dirText, F.regular]}
               placeholder={t("register.dropdownSearch")}
               placeholderTextColor="#999"
               value={searchQuery}
@@ -475,7 +533,7 @@ export default function RegisterScreen() {
               keyExtractor={(item) => item}
               renderItem={({ item }) => (
                 <TouchableOpacity style={[styles.countryItem, dirRow]} onPress={() => selectCountry(item)}>
-                  <Text style={[styles.countryText, dirText]}>{item}</Text>
+                  <Text style={[styles.countryText, dirText, F.regular]}>{item}</Text>
                 </TouchableOpacity>
               )}
               keyboardShouldPersistTaps="handled"
@@ -493,63 +551,149 @@ const styles = StyleSheet.create({
   gradient: { flex: 1 },
   safeArea: { flex: 1 },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 0 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 24 },
 
-  header: { alignItems: "center", marginTop: 30, marginBottom: 24 },
-  title: { fontSize: 28, fontFamily: "Cairo-Black", color: "#fff", marginBottom: 6, textAlign: "center" },
-  subtitle: { fontSize: 15, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center" },
+  header: { alignItems: "center", marginTop: 32, marginBottom: 24 },
+  title: { fontSize: 28, color: "#1D1D1D", marginBottom: 8, textAlign: "center" },
+  subtitle: { fontSize: 14, color: "#6B7280", textAlign: "center", paddingHorizontal: 10, lineHeight: 22 },
 
   form: { flex: 1 },
 
+  inputLabel: {
+    fontSize: 14,
+    color: "#1D1D1D",
+    marginBottom: 6,
+    marginTop: 10,
+  },
   inputContainer: {
     backgroundColor: "#fff",
-    borderRadius: 18,
-    marginBottom: 10,
-    flexDirection: "row-reverse",
+    borderRadius: 16,
+    marginBottom: 4,
     alignItems: "center",
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "#ffe0b2",
+    borderColor: "#E5E7EB",
+    height: 52,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowOpacity: 0.03,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  inputIcon: { marginLeft: 4, marginRight: 6 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 12, color: "#333", textAlign: "left", fontFamily: "Cairo-Regular" },
+  fieldIcon: {
+    marginHorizontal: 4,
+  },
+  eyeIconContainer: {
+    padding: 4,
+    marginHorizontal: 4,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    color: "#1D1D1D",
+    height: "100%",
+    paddingHorizontal: 8,
+  },
+  dropdownText: {
+    flex: 1,
+    fontSize: 15,
+    color: "#1D1D1D",
+    paddingHorizontal: 8,
+  },
 
-  termsRow: { marginTop: 6, marginBottom: 6, gap: 10, alignItems: "flex-start" },
-  termsText: { flex: 1, fontSize: 12, color: "#ffffff", fontFamily: "Cairo-Bold", lineHeight: 18 },
-  termsLink: { color: "#fff", textDecorationLine: "underline", fontFamily: "Cairo-Black" },
+  termsRow: {
+    marginTop: 16,
+    marginBottom: 8,
+    gap: 10,
+    alignItems: "flex-start",
+  },
+  termsText: {
+    flex: 1,
+    fontSize: 13,
+    color: "#27292B",
+    lineHeight: 20,
+  },
+  termsLink: {
+    color: ORANGE,
+    textDecorationLine: "underline",
+  },
 
-  // ✅ checkbox جديد: الخلفية برتقالي + الصح أبيض
   checkbox: {
-    width: 22,
-    height: 22,
+    width: 24,
+    height: 24,
     borderRadius: 6,
-    borderWidth: 2,
-    borderColor: "#fff",
-    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#D1D5DB",
+    backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
     marginTop: 1,
   },
   checkboxChecked: {
     backgroundColor: ORANGE,
-    borderColor: "#fff",
+    borderColor: ORANGE,
   },
 
-  divider: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.5)" },
-  dividerText: { marginHorizontal: 12, fontSize: 14, color: "#fff", textAlign: "center", fontFamily: "Cairo-Bold" },
+  createBtnOverride: {
+    marginTop: 16,
+    height: 56,
+    borderRadius: 20,
+  },
 
-  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
-  modalContainer: { backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, height: "80%", padding: 20 },
-  modalHeader: { justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontFamily: "Cairo-Bold", color: "#333" },
-  searchInput: { backgroundColor: "#f0f0f0", borderRadius: 10, padding: 12, fontSize: 16, marginBottom: 12, color: "#333", textAlign: "left", fontFamily: "Cairo-Regular" },
-  countryItem: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: "#eee" },
-  countryText: { fontSize: 16, color: "#333", fontFamily: "Cairo-Regular" },
+  loginLinkRow: {
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+    marginBottom: 12,
+    gap: 4,
+  },
+  loginLinkText: {
+    fontSize: 14,
+    color: "#27292B",
+  },
+  loginLinkAction: {
+    fontSize: 14,
+    color: ORANGE,
+  },
+
+  // ── Modal styles ────────────────────────────────────────────
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
+  },
+  modalContainer: {
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    height: "80%",
+    padding: 20,
+  },
+  modalHeader: {
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  modalTitle: {
+    fontSize: 18,
+    color: "#333",
+  },
+  searchInput: {
+    backgroundColor: "#f0f0f0",
+    borderRadius: 10,
+    padding: 12,
+    fontSize: 16,
+    marginBottom: 12,
+    color: "#333",
+    textAlign: "left",
+  },
+  countryItem: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+  countryText: {
+    fontSize: 16,
+    color: "#333",
+  },
 });
-

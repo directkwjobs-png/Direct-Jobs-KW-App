@@ -12,11 +12,12 @@ import {
   ScrollView,
   Alert,
   ActivityIndicator,
+  ImageBackground,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { Feather } from "@expo/vector-icons";
+import { Feather, FontAwesome } from "@expo/vector-icons";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
@@ -71,8 +72,9 @@ function sanitizeNext(nextRaw: string) {
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const isRTL = dir === "rtl";
+  const isArabic = lang === "ar";
 
   const { login: authLogin, isAuthenticated } = useAuth();
 
@@ -89,6 +91,17 @@ export default function LoginScreen() {
     [isRTL]
   );
 
+  const F = useMemo(
+    () => ({
+      black: { fontFamily: isArabic ? "Cairo-Black" : "Inter-Black" },
+      bold: { fontFamily: isArabic ? "Cairo-Bold" : "Inter-Bold" },
+      semibold: { fontFamily: isArabic ? "Cairo-SemiBold" : "Inter-SemiBold" },
+      medium: { fontFamily: isArabic ? "Cairo-Medium" : "Inter-Medium" },
+      regular: { fontFamily: isArabic ? "Cairo-Regular" : "Inter-Regular" },
+    }),
+    [isArabic]
+  );
+
   const params = useLocalSearchParams<{
     type?: string | string[];
     next?: string | string[];
@@ -101,6 +114,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -238,8 +252,8 @@ export default function LoginScreen() {
   if (checkingSession) {
     return (
       <View style={styles.loadingWrap}>
-        <ActivityIndicator size="large" color={ORANGE} />
-        <Text style={[styles.loadingText, dirText]}>
+        <ActivityIndicator size="large" color="#FF9E66" />
+        <Text style={[styles.loadingText, dirText, { color: "#FF9E66" }]}>
           {t("login.checkingSession") || "جارٍ التحقق..."}
         </Text>
       </View>
@@ -248,7 +262,11 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.gradient}>
+      <ImageBackground
+        source={require("../../assets/images/login/bg.png")}
+        style={styles.gradient}
+        resizeMode="cover"
+      >
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -260,26 +278,25 @@ export default function LoginScreen() {
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.header}>
-                <View style={styles.iconContainer}>
-                  <Feather name="shield" size={64} color="#ffffff" />
-                </View>
-                <Text style={styles.title}>{t("login.title")}</Text>
-                <Text style={styles.subtitleTop}>{t("login.subtitleTop")}</Text>
-                <Text style={styles.subtitleSmall}>{t("login.subtitleSmall")}</Text>
-                <Text style={[styles.subtitle, dirText]}>
-                  {t("login.modeJobseeker") || "تسجيل دخول الباحثين عن عمل"}
+                <Text style={[styles.title, F.black]}>
+                  {isArabic ? "مرحبا بعودتك ! 👋" : "Welcome Back! 👋"}
+                </Text>
+                <Text style={[styles.subtitle, F.medium]}>
+                  {isArabic ? "سجل الدخول للوصول الي فرصتك الوظيفية" : "Log in to access your job opportunity"}
                 </Text>
               </View>
 
               <View style={styles.form}>
+                {/* Email Field */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "البريد الالكتروني" : "Email Address"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="mail" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="mail" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("login.emailPlaceholder")}
-                    placeholderTextColor="#999"
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder="Example@email.com"
+                    placeholderTextColor="#9CA3AF"
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -289,75 +306,108 @@ export default function LoginScreen() {
                   />
                 </View>
 
+                {/* Password Field */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "كلمة المرور" : "Password"}
+                </Text>
                 <View style={[styles.inputContainer, dirRow]}>
-                  <View style={[styles.inputIcon, { marginLeft: isRTL ? 8 : 0, marginRight: isRTL ? 0 : 8 }]}>
-                    <Feather name="lock" size={20} color={ORANGE} />
-                  </View>
+                  <Feather name="lock" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
-                    style={[styles.input, dirText]}
-                    placeholder={t("login.passwordPlaceholder")}
-                    placeholderTextColor="#999"
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={isArabic ? "+8 أحرف وأرقام" : "8+ characters and numbers"}
+                    placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
-                    secureTextEntry
+                    secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     autoCorrect={false}
                     maxLength={200}
                   />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    activeOpacity={0.7}
+                    style={styles.eyeIconContainer}
+                  >
+                    <Feather name={showPassword ? "eye" : "eye-off"} size={20} color="#9CA3AF" />
+                  </TouchableOpacity>
                 </View>
 
+                {/* Forgot Password */}
+                <TouchableOpacity
+                  onPress={() => router.push("/auth/forgot-password" as any)}
+                  style={[styles.forgotContainer, { alignItems: isRTL ? "flex-start" : "flex-end" }]}
+                >
+                  <Text style={[styles.forgotText, F.bold]}>
+                    {t("login.forgotPassword")}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Login Button */}
                 <PremiumButton
                   label={t("login.buttonJobseeker") || "تسجيل الدخول"}
                   onPress={() => single(handleLogin)}
                   variant="gradient"
                   size="lg"
                   loading={loading}
-                  rightIcon={<Feather name={isRTL ? "arrow-left" : "arrow-right"} size={20} color="#fff" />}
-                  style={{ marginTop: 24 }}
+                  fullWidth
+                  gradientColors={["#FFEDC7", "#FD8D08"]}
+                  labelStyle={[F.bold, { color: "#242424", fontSize: 16 }]}
+                  style={styles.loginBtnOverride}
                 />
 
+                {/* Create Account Inline Link */}
+                <View style={[styles.registerContainer, dirRow]}>
+                  <Text style={[styles.registerText, F.medium]}>
+                    {isArabic ? "ليس لديك حساب ؟ " : "Don't have an account? "}
+                  </Text>
+                  <TouchableOpacity onPress={goToRegister}>
+                    <Text style={[styles.registerLink, F.bold]}>
+                      {isArabic ? "إنشاء حساب" : "Create Account"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Divider */}
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
-                  <Text style={[styles.dividerText, { fontFamily: "Cairo-Bold" }]}>{t("login.dividerText")}</Text>
+                  <Text style={[styles.dividerText, F.bold]}>
+                    {t("login.dividerText")}
+                  </Text>
                   <View style={styles.dividerLine} />
                 </View>
 
-                <PremiumButton
-                  label={t("login.registerText") || ""}
-                  onPress={goToRegister}
-                  variant="outline"
-                  size="md"
-                  style={{ marginTop: 14 }}
-                  labelStyle={{ color: "#fff" }}
-                />
-
-                <TouchableOpacity onPress={() => router.push("/auth/forgot-password" as any)} style={{ marginTop: 12 }}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: "#ffffff",
-                      textAlign: isRTL ? "right" : "left",
-                      fontFamily: "Cairo-Bold",
-                      textDecorationLine: "underline",
-                    }}
+                {/* Social Login Buttons */}
+                <View style={styles.socialRow}>
+                  <TouchableOpacity
+                    style={styles.socialBtn}
+                    activeOpacity={0.85}
+                    onPress={() => Alert.alert(t("common.alert.warningTitle") || "تنبيه", isArabic ? "تسجيل الدخول بواسطة Google قيد التطوير حالياً." : "Google login is currently under development.")}
                   >
-                    {t("login.forgotPassword")}
+                    <FontAwesome name="google" size={24} color="#DB4437" />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.socialBtn}
+                    activeOpacity={0.85}
+                    onPress={() => Alert.alert(t("common.alert.warningTitle") || "تنبيه", isArabic ? "تسجيل الدخول بواسطة Apple قيد التطوير حالياً." : "Apple login is currently under development.")}
+                  >
+                    <FontAwesome name="apple" size={26} color="#000000" />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Back to Home Link */}
+                <TouchableOpacity
+                  onPress={() => router.replace("/" as any)}
+                  style={styles.backHomeLink}
+                >
+                  <Text style={[styles.backHomeText, F.semibold]}>
+                    {t("login.backToHome")}
                   </Text>
                 </TouchableOpacity>
-
-                <PremiumButton
-                  label={t("login.backToHome") || ""}
-                  onPress={() => router.replace("/" as any)}
-                  variant="ghost"
-                  size="sm"
-                  style={{ marginTop: 18 }}
-                  labelStyle={{ textDecorationLine: "underline", color: "#fff" }}
-                />
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
         </SafeAreaView>
-      </LinearGradient>
+      </ImageBackground>
     </View>
   );
 }
@@ -367,41 +417,132 @@ const styles = StyleSheet.create({
   gradient: { flex: 1 },
   safeArea: { flex: 1 },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 0 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingBottom: 16 },
 
   loadingWrap: { flex: 1, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   loadingText: { marginTop: 10, fontSize: 14, fontFamily: "Cairo-Bold", color: "#111827" },
 
-  header: { alignItems: "center", marginTop: 30, marginBottom: 24 },
-  iconContainer: { marginBottom: 12 },
-
-  title: { fontSize: 26, fontFamily: "Cairo-Black", color: "#fff", marginBottom: 4, textAlign: "center" },
-  subtitleTop: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center" },
-  subtitleSmall: { fontSize: 13, fontFamily: "Cairo-Medium", color: "#fff", textAlign: "center", marginTop: 4, opacity: 0.95 },
-  subtitle: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#fff", textAlign: "center", marginTop: 16 },
+  header: { alignItems: "center", marginTop: 40, marginBottom: 28 },
+  title: { fontSize: 28, color: "#1D1D1D", marginBottom: 8, textAlign: "center" },
+  subtitle: { fontSize: 14, color: "#6B7280", textAlign: "center", paddingHorizontal: 10, lineHeight: 22 },
 
   form: { flex: 1 },
 
+  inputLabel: {
+    fontSize: 14,
+    color: "#1D1D1D",
+    marginBottom: 6,
+    marginTop: 14,
+  },
   inputContainer: {
     backgroundColor: "#fff",
-    borderRadius: 24,
-    marginBottom: 14,
+    borderRadius: 16,
+    marginBottom: 6,
     alignItems: "center",
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: "#ffe0b2",
+    borderColor: "#E5E7EB",
+    height: 56,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
+    shadowOpacity: 0.03,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  fieldIcon: {
+    marginHorizontal: 4,
+  },
+  eyeIconContainer: {
+    padding: 4,
+    marginHorizontal: 4,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    color: "#1D1D1D",
+    height: "100%",
+    paddingHorizontal: 8,
+  },
+
+  forgotContainer: {
+    alignSelf: "stretch",
+    paddingVertical: 8,
+    marginBottom: 20,
+  },
+  forgotText: {
+    fontSize: 14,
+    color: ORANGE,
+  },
+
+  loginBtnOverride: {
+    marginTop: 10,
+    height: 56,
+    borderRadius: 20,
+  },
+
+  registerContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+    gap: 4,
+  },
+  registerText: {
+    fontSize: 14,
+    color: "#27292B",
+  },
+  registerLink: {
+    fontSize: 14,
+    color: ORANGE,
+  },
+
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 24,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#E5E7EB",
+  },
+  dividerText: {
+    color: ORANGE,
+    paddingHorizontal: 14,
+    fontSize: 14,
+  },
+
+  socialRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 20,
+    marginBottom: 24,
+  },
+  socialBtn: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: "#FFF6ED",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#FFEBD6",
+    shadowColor: "#FD8D08",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
     elevation: 2,
   },
-  inputIcon: { marginLeft: 6, marginRight: 4 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 14, color: "#333", fontFamily: "Cairo-Regular" },
 
-  divider: { flexDirection: "row", alignItems: "center", marginTop: 16 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.35)" },
-  dividerText: { color: "#fff", paddingHorizontal: 10, fontSize: 12, fontFamily: "Cairo-Bold" },
+  backHomeLink: {
+    alignItems: "center",
+    marginVertical: 8,
+  },
+  backHomeText: {
+    fontSize: 14,
+    color: "#9CA3AF",
+    textDecorationLine: "underline",
+  },
 });
 
 

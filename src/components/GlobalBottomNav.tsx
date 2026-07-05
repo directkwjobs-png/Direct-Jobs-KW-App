@@ -198,15 +198,8 @@ export default function GlobalBottomNav() {
   const navItems = useMemo(() => {
     const items = [
       {
-        key: "profile",
-        icon: (c: string) => <Feather name="user" size={22} color={c} />,
-        label: labels.profile,
-        onPress: goProfile,
-        isActive: checkActive("/profile"),
-      },
-      {
         key: "chats",
-        icon: (c: string) => <Feather name="message-circle" size={22} color={c} />,
+        icon: (c: string) => <Feather name="message-circle" size={23} color={c} />,
         label: labels.chats,
         onPress: goChats,
         isActive: checkActive("/chats"),
@@ -214,7 +207,7 @@ export default function GlobalBottomNav() {
       },
       {
         key: "search",
-        icon: (c: string) => <Feather name="search" size={22} color={c} />,
+        icon: (c: string) => <Feather name="search" size={23} color={c} />,
         label: labels.search,
         onPress: goSearch,
         isActive: checkActive("/search"),
@@ -222,7 +215,7 @@ export default function GlobalBottomNav() {
       },
       {
         key: "commercial",
-        icon: (c: string) => <MaterialCommunityIcons name="bullhorn-outline" size={24} color={c} />,
+        icon: (c: string) => <MaterialCommunityIcons name="bullhorn-outline" size={26} color={c} />,
         label: labels.commercial,
         onPress: goCommercialAds,
         isActive: checkActive("/commercial"),
@@ -231,7 +224,7 @@ export default function GlobalBottomNav() {
       },
       {
         key: "home",
-        icon: (c: string) => <Feather name="home" size={22} color={c} />,
+        icon: (c: string) => <Feather name="home" size={23} color={c} />,
         label: labels.home,
         onPress: goHome,
         isActive: checkActive("/"),
@@ -242,7 +235,7 @@ export default function GlobalBottomNav() {
     const createBtn = {
       key: "create_gateway",
       isFab: true,
-      icon: (c: string) => <Feather name="plus" size={28} color={c} />,
+      icon: (c: string) => <Feather name="plus" size={30} color={c} />,
       label: labels.create,
       onPress: goCreateGateway,
       isActive: false,
@@ -277,7 +270,7 @@ export default function GlobalBottomNav() {
                   end={{ x: 0, y: 1 }}
                   style={styles.fabGrad}
                 >
-                  <Feather name="plus" size={30} color="#fff" />
+                  <Feather name="plus" size={32} color="#fff" />
                 </LinearGradient>
               </TouchableOpacity>
             </WalkthroughStep>

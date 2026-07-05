@@ -115,7 +115,9 @@ export default function UnifiedCard({
     textContainer: {
       flex: 1,
       width: "100%",
-      backgroundColor: ORANGE,
+      backgroundColor: "#ffffff",
+      borderTopWidth: 1,
+      borderTopColor: "rgba(17,24,39,0.06)",
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 8,
@@ -125,7 +127,7 @@ export default function UnifiedCard({
       width: "100%",
       fontSize: titleFontSize,
       lineHeight: titleLineHeight,
-      color: "#ffffff",
+      color: ORANGE,
       textAlign: "center",
       fontFamily: "Cairo-Bold",
       fontWeight: undefined,
@@ -141,7 +143,7 @@ export default function UnifiedCard({
     subtitleText: {
       textAlign: "center",
       fontSize: isRTL ? 11 : 11,
-      color: "rgba(255,255,255,0.85)",
+      color: "#6b7280",
       fontFamily: "Cairo-Regular",
       fontWeight: undefined,
     },
@@ -185,7 +187,7 @@ export default function UnifiedCard({
           {subtitle && (
             <View style={styles.subtitleRow}>
               {showSubtitleIcon && (
-                <Feather name="layers" size={12} color="rgba(255,255,255,0.85)" />
+                <Feather name="layers" size={12} color="#6b7280" />
               )}
               <Text style={styles.subtitleText} numberOfLines={1}>
                 {subtitle}

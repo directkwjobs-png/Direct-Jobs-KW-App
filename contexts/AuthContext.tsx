@@ -198,7 +198,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   }, []);
 
   const ensureProfileRow = useCallback(
-    async (userId: string, role: UserRole, fullName: string, nationality?: string, countryOfResidency?: string) => {
+    async (userId: string, role: UserRole, fullName: string, nationality?: string, countryOfResidency?: string, phone?: string) => {
       const payload: UpdateProfilePayload = {
         user_id: userId,
         create_if_missing: true,
@@ -206,6 +206,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         full_name: normalizeName(fullName),
         nationality: nationality || null,
         country_of_residency: countryOfResidency || null,
+        phone: phone || null,
       };
 
       const res = await updateProfileViaEdge(payload);
@@ -333,7 +334,8 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
           const nationality = authUser.user_metadata?.nationality;
           const countryOfResidency = authUser.user_metadata?.country_of_residency;
           const expectedRole = normalizeRole(authUser.user_metadata?.role);
-          await ensureProfileRow(authUser.id, expectedRole, metaName, nationality, countryOfResidency);
+          const phone = authUser.user_metadata?.phone;
+          await ensureProfileRow(authUser.id, expectedRole, metaName, nationality, countryOfResidency, phone);
           profile = await fetchProfile(authUser.id);
         } else {
           // ✅ Auto-heal: If DB profile is stuck on job_seeker but metadata says employer/company
@@ -406,7 +408,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   }, [loadUser, restoreLocalUser]);
 
   const register = useCallback(
-    async (email: string, password: string, name: string, nationality?: string, countryOfResidency?: string): Promise<AuthResult> => {
+    async (email: string, password: string, name: string, nationality?: string, countryOfResidency?: string, phone?: string): Promise<AuthResult> => {
       try {
         const normalizedEmail = normalizeEmail(email);
         const fullName = normalizeName(name);
@@ -421,6 +423,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
               company_name: null,
               nationality: nationality || null,
               country_of_residency: countryOfResidency || null,
+              phone: phone || null,
             },
           },
         });

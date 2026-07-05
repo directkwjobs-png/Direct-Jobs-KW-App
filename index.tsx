@@ -220,9 +220,9 @@ export default function HomeScreen() {
   // ✅ شاشة تحميل
   if (booting) {
     return (
-      <View style={{ flex: 1, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator size="large" color="#fff" />
-        <Text style={{ color: "#fff", marginTop: 10, fontWeight: "900" }}>Loading...</Text>
+      <View style={{ flex: 1, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator size="large" color="#FF9E66" />
+        <Text style={{ color: "#FF9E66", marginTop: 10, fontWeight: "900" }}>Loading...</Text>
       </View>
     );
   }
@@ -259,6 +259,13 @@ export default function HomeScreen() {
         </SafeAreaView>
       </LinearGradient>
 
+      {/* Banner Carousel (Fixed) */}
+      {homeBanners.length > 0 && (
+        <View style={styles.bannerPlacement}>
+          <ImageBannerCarousel banners={homeBanners} aspectRatio={2} />
+        </View>
+      )}
+
       <FlatList
         ref={listRef}
         contentContainerStyle={{ paddingBottom: 0 }}
@@ -266,12 +273,6 @@ export default function HomeScreen() {
         keyExtractor={(i) => i.key}
         renderItem={() => (
           <View style={styles.section}>
-            {homeBanners.length > 0 && (
-              <View style={styles.bannerPlacement}>
-                <ImageBannerCarousel banners={homeBanners} aspectRatio={2} />
-              </View>
-            )}
-
             <Text style={[styles.sectionTitle, dirStyles.textAlign]}>{t("home.chooseAccountType")}</Text>
 
             <WalkthroughStep tutorialKey="services_card">

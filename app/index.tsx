@@ -102,9 +102,9 @@ function IconBubble({
 }
 
 // ─── Arrow Chip ───────────────────────────────────────────────────────────────
-function ArrowChip({ isRTL, color = ORANGE }: { isRTL: boolean; color?: string }) {
+function ArrowChip({ isRTL, color = ORANGE, bgColor = BUBBLE_ORANGE }: { isRTL: boolean; color?: string; bgColor?: string }) {
   return (
-    <View style={[styles.arrowChip, { backgroundColor: BUBBLE_ORANGE }]}>
+    <View style={[styles.arrowChip, { backgroundColor: bgColor }]}>
       <Feather
         name={isRTL ? "chevron-left" : "chevron-right"}
         size={18}
@@ -189,6 +189,13 @@ export default function HomeScreen() {
   // ── Handlers ───────────────────────────────────────────────────────────────
   const goCompaniesView       = useCallback(() => singlePress(() => router.push("/companies/view" as any)), [router, singlePress]);
   const goServicesMarketplace  = useCallback(() => singlePress(() => router.push("/services" as any)), [router, singlePress]);
+  const goProfile = useCallback(() => {
+    singlePress(() => {
+      if (isLoading) return;
+      if (!isAuthenticated) { goLogin(); return; }
+      router.push("/profile" as any);
+    });
+  }, [goLogin, isAuthenticated, isLoading, router, singlePress]);
   const goJobSeekerInsideKW   = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
@@ -207,9 +214,9 @@ export default function HomeScreen() {
 
   if (booting) {
     return (
-      <View style={{ flex: 1, backgroundColor: ORANGE, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator size="large" color="#fff" />
-        <Text style={{ color: "#fff", marginTop: 10, fontFamily: "Cairo-Bold", fontSize: 14 }}>Loading...</Text>
+      <View style={{ flex: 1, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator size="large" color="#FF9E66" />
+        <Text style={{ color: "#FF9E66", marginTop: 10, fontFamily: "Cairo-Bold", fontSize: 14 }}>Loading...</Text>
       </View>
     );
   }
@@ -225,18 +232,30 @@ export default function HomeScreen() {
         style={[styles.headerGrad, { paddingTop: insets.top + 6 }]}
       >
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between" }]}>
-          <TouchableOpacity
-            style={styles.notificationHeaderBtn}
-            onPress={() => router.push("/notifications")}
-            activeOpacity={0.85}
-          >
-            <Feather name="bell" size={20} color="#FFFFFF" />
-            {unreadCount > 0 && (
-              <View style={styles.headerBadge}>
-                <Text style={styles.headerBadgeTxt}>{unreadCount}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
+          <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 10 }}>
+            <WalkthroughStep tutorialKey="nav_profile">
+              <TouchableOpacity
+                style={styles.profileHeaderBtn}
+                onPress={goProfile}
+                activeOpacity={0.85}
+              >
+                <Feather name="user" size={20} color="#FFFFFF" />
+              </TouchableOpacity>
+            </WalkthroughStep>
+
+            <TouchableOpacity
+              style={styles.notificationHeaderBtn}
+              onPress={() => router.push("/notifications")}
+              activeOpacity={0.85}
+            >
+              <Feather name="bell" size={20} color="#FFFFFF" />
+              {unreadCount > 0 && (
+                <View style={styles.headerBadge}>
+                  <Text style={styles.headerBadgeTxt}>{unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
           <View style={styles.langPill}>
             {(["ar", "en"] as const).map((l) => (
               <TouchableOpacity
@@ -259,6 +278,13 @@ export default function HomeScreen() {
         </View>
       </LinearGradient>
 
+      {/* Banner Carousel (Fixed) */}
+      {homeBanners.length > 0 && (
+        <View style={styles.bannerWrap}>
+          <ImageBannerCarousel banners={homeBanners} aspectRatio={2} />
+        </View>
+      )}
+
       {/* ══ CONTENT ═══════════════════════════════════════════════════════════ */}
       <FlatList
         ref={listRef}
@@ -268,16 +294,7 @@ export default function HomeScreen() {
         contentContainerStyle={styles.listContent}
         renderItem={() => (
           <View>
-
-            {/* Banner Carousel */}
-            {homeBanners.length > 0 && (
-              <View style={styles.bannerWrap}>
-                <ImageBannerCarousel banners={homeBanners} aspectRatio={2} />
-              </View>
-            )}
-
             <View style={styles.section}>
-
               {/* Section Title */}
               <Text style={[styles.sectionTitle, dirStyles.textAlign, F.bold]}>
                 {t("home.chooseAccountType")}
@@ -287,7 +304,11 @@ export default function HomeScreen() {
                   1. SERVICES MARKETPLACE (White Card)
                ════════════════════════════════════════════════════════════ */}
               <WalkthroughStep tutorialKey="services_card">
-                <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={goServicesMarketplace}>
+                <TouchableOpacity
+                  style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }]}
+                  activeOpacity={0.85}
+                  onPress={goServicesMarketplace}
+                >
                   <View style={[styles.cardInner, dirStyles.row]}>
                     <IconBubble bgColor={BUBBLE_ORANGE} size={52}>
                       <Feather name="tool" size={24} color={ICON_ORANGE} />
@@ -300,7 +321,7 @@ export default function HomeScreen() {
                         {isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service"}
                       </Text>
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} />
+                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} bgColor={BUBBLE_ORANGE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
@@ -316,7 +337,11 @@ export default function HomeScreen() {
                   2. COMPANIES (White Card)
                ════════════════════════════════════════════════════════════ */}
               <WalkthroughStep tutorialKey="companies">
-                <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={goCompaniesView}>
+                <TouchableOpacity
+                  style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }]}
+                  activeOpacity={0.85}
+                  onPress={goCompaniesView}
+                >
                   <View style={[styles.cardInner, dirStyles.row]}>
                     <IconBubble bgColor={BUBBLE_ORANGE} size={52}>
                       <Feather name="briefcase" size={24} color={ICON_ORANGE} />
@@ -329,7 +354,7 @@ export default function HomeScreen() {
                         {t("home.companies_desc") || t("home.TEST")}
                       </Text>
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} />
+                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} bgColor={BUBBLE_ORANGE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
@@ -354,7 +379,11 @@ export default function HomeScreen() {
                   3. JOB SEEKER — INSIDE KUWAIT (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
               <WalkthroughStep tutorialKey="jobs_local">
-                <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={goJobSeekerInsideKW}>
+                <TouchableOpacity
+                  style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
+                  activeOpacity={0.85}
+                  onPress={goJobSeekerInsideKW}
+                >
                   <View style={[styles.cardInner, dirStyles.row]}>
                     <IconBubble bgColor={BUBBLE_ORANGE} size={52}>
                       <Feather name="users" size={24} color={ICON_ORANGE} />
@@ -367,7 +396,7 @@ export default function HomeScreen() {
                         {t("home.jobSeeker_inside_desc")}
                       </Text>
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} />
+                    <ArrowChip isRTL={isRTL} color={ICON_ORANGE} bgColor={BUBBLE_ORANGE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
@@ -383,7 +412,11 @@ export default function HomeScreen() {
                   4. JOB SEEKER — OUTSIDE KUWAIT (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
               <WalkthroughStep tutorialKey="jobs_intl">
-                <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={goJobSeekerOutsideKW}>
+                <TouchableOpacity
+                  style={[styles.card, { shadowColor: ICON_ROSE, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
+                  activeOpacity={0.85}
+                  onPress={goJobSeekerOutsideKW}
+                >
                   <View style={[styles.cardInner, dirStyles.row]}>
                     <IconBubble bgColor={BUBBLE_ROSE} size={52}>
                       <Feather name="globe" size={24} color={ICON_ROSE} />
@@ -396,7 +429,7 @@ export default function HomeScreen() {
                         {t("home.jobSeeker_outside_desc")}
                       </Text>
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_ROSE} />
+                    <ArrowChip isRTL={isRTL} color={ICON_ROSE} bgColor={BUBBLE_ROSE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: ICON_ROSE }]}>
@@ -412,7 +445,11 @@ export default function HomeScreen() {
                   5. JOB SEEKER — PART-TIME (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
               <WalkthroughStep tutorialKey="jobs_part">
-                <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={goJobSeekerPartTime}>
+                <TouchableOpacity
+                  style={[styles.card, { shadowColor: ICON_AMBER, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
+                  activeOpacity={0.85}
+                  onPress={goJobSeekerPartTime}
+                >
                   <View style={[styles.cardInner, dirStyles.row]}>
                     <IconBubble bgColor={BUBBLE_AMBER} size={52}>
                       <Feather name="clock" size={24} color={ICON_AMBER} />
@@ -429,7 +466,7 @@ export default function HomeScreen() {
                         <Text style={[styles.partBadgeTxt, F.bold]}>{t("home.jobSeeker_partTime_d")}</Text>
                       </View>
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_AMBER} />
+                    <ArrowChip isRTL={isRTL} color={ICON_AMBER} bgColor={BUBBLE_AMBER} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: ICON_AMBER }]}>
@@ -472,6 +509,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
+  },
+  profileHeaderBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerBadge: {
     position: "absolute",
@@ -542,11 +587,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BORDER_CARD,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-    overflow: "hidden",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.10,
+    shadowRadius: 10,
+    elevation: 4,
   },
   cardInner: {
     alignItems: "center",
