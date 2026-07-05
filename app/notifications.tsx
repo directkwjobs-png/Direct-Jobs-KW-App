@@ -174,7 +174,7 @@ const groupNotifications = (items: NotificationItem[], isRTL: boolean): GroupedN
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { refreshUnreadCount } = useNotifications();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
@@ -186,23 +186,26 @@ export default function NotificationsScreen() {
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null);
 
   useEffect(() => {
-    let interval: any = null;
+    if (authLoading) return;
 
-    if (user) {
-      fetchNotifications(true);
-
-      // Auto-refresh notifications list in background every 120 seconds
-      interval = setInterval(() => {
-        fetchNotifications(false);
-      }, 120000);
+    if (!user) {
+      setLoading(false);
+      return;
     }
+
+    fetchNotifications(true);
+
+    // Auto-refresh notifications list in background every 120 seconds
+    const interval = setInterval(() => {
+      fetchNotifications(false);
+    }, 120000);
 
     return () => {
       if (interval) {
         clearInterval(interval);
       }
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   const fetchNotifications = async (showLoading = true) => {
     try {
@@ -299,10 +302,13 @@ export default function NotificationsScreen() {
           onPress={() => handleNotificationClick(item)}
           activeOpacity={0.85}
         >
+          {/* Accent vertical line indicator */}
+          <View style={[styles.unreadLineIndicator, isRTL ? { right: 0, borderTopRightRadius: 16, borderBottomRightRadius: 16 } : { left: 0, borderTopLeftRadius: 16, borderBottomLeftRadius: 16 }]} />
+          
           <View style={[styles.cardContent, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             {/* Icon Container with Badge */}
             <View style={styles.unreadIconContainer}>
-              <MaterialCommunityIcons name={iconName} size={24} color="#F57C00" />
+              <MaterialCommunityIcons name={iconName} size={22} color="#E47F07" />
               <View style={styles.unreadDot} />
             </View>
 
@@ -327,41 +333,63 @@ export default function NotificationsScreen() {
 
     // Read Notification
     return (
-      <View>
-        <TouchableOpacity 
-          style={styles.readItem}
-          onPress={() => handleNotificationClick(item)}
-          activeOpacity={0.85}
-        >
-          <View style={[styles.cardContent, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            {/* Icon Container */}
-            <View style={styles.readIconContainer}>
-              <MaterialCommunityIcons name={iconName} size={24} color="#F57C00" />
-            </View>
+      <TouchableOpacity 
+        style={styles.readCard}
+        onPress={() => handleNotificationClick(item)}
+        activeOpacity={0.85}
+      >
+        <View style={[styles.cardContent, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+          {/* Icon Container */}
+          <View style={styles.readIconContainer}>
+            <MaterialCommunityIcons name={iconName} size={22} color="#94A3B8" />
+          </View>
 
-            {/* Title & Description */}
-            <View style={[styles.textContainer, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-              <Text style={[styles.title, { textAlign: isRTL ? "right" : "left" }]}>
-                {title}
-              </Text>
-              <Text style={[styles.description, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={2}>
-                {description}
-              </Text>
-            </View>
-
-            {/* Relative Time */}
-            <Text style={[styles.timeText, { textAlign: isRTL ? "left" : "right" }]}>
-              {formatRelativeTime(item.created_at, isRTL)}
+          {/* Title & Description */}
+          <View style={[styles.textContainer, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
+            <Text style={[styles.readTitle, { textAlign: isRTL ? "right" : "left" }]}>
+              {title}
+            </Text>
+            <Text style={[styles.description, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={2}>
+              {description}
             </Text>
           </View>
-        </TouchableOpacity>
-        {/* Indented Divider Line - only render if not the last item in the group */}
-        {index < section.data.length - 1 && (
-          <View style={[styles.dividerLine, { marginStart: isRTL ? 16 : 76, marginEnd: isRTL ? 76 : 16 }]} />
-        )}
-      </View>
+
+          {/* Relative Time */}
+          <Text style={[styles.timeText, { textAlign: isRTL ? "left" : "right" }]}>
+            {formatRelativeTime(item.created_at, isRTL)}
+          </Text>
+        </View>
+      </TouchableOpacity>
     );
   };
+
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+        {/* Header */}
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <View style={styles.header}>
+            {/* Back Button */}
+            <TouchableOpacity onPress={() => router.back()} style={[styles.backButton, isRTL ? { right: 16 } : { left: 16 }]}>
+              <Feather name={isRTL ? "chevron-right" : "chevron-left"} size={22} color="#333333" />
+            </TouchableOpacity>
+
+            {/* Centered Title */}
+            <Text style={styles.headerTitle}>{isRTL ? "الإشعارات" : "Notifications"}</Text>
+          </View>
+        </SafeAreaView>
+
+        <View style={styles.center}>
+          <Feather name="lock" size={52} color="#ddd" style={{ marginBottom: 16 }} />
+          <Text style={styles.emptyText}>
+            {isRTL ? "يرجى تسجيل الدخول لعرض الإشعارات الخاصة بك." : "Please log in to view your notifications."}
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -413,7 +441,7 @@ export default function NotificationsScreen() {
         />
       )}
 
-      {/* Description Popup Modal (Sustained logic) */}
+      {/* Description Popup Modal (Modern UI matching global modal) */}
       <Modal 
         transparent 
         visible={!!selectedNotification} 
@@ -424,18 +452,20 @@ export default function NotificationsScreen() {
           <View style={styles.popupContainer}>
             <TouchableOpacity 
               style={styles.closeButton} 
+              activeOpacity={0.85}
               onPress={() => setSelectedNotification(null)}
             >
-              <Feather name="x" size={24} color="#666" />
+              <Feather name="x" size={18} color="#64748B" />
             </TouchableOpacity>
             
             <View style={[styles.popupHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <MaterialCommunityIcons 
-                name={selectedNotification ? getNotificationIcon(selectedNotification.app_notifications.title, selectedNotification.app_notifications.description) : "bell-outline"} 
-                size={24} 
-                color="#F57C00" 
-                style={isRTL ? { marginLeft: 10 } : { marginRight: 10 }} 
-              />
+              <View style={styles.popupIconBubble}>
+                <MaterialCommunityIcons 
+                  name={selectedNotification ? getNotificationIcon(selectedNotification.app_notifications.title, selectedNotification.app_notifications.description) : "bell-outline"} 
+                  size={22} 
+                  color="#E47F07" 
+                />
+              </View>
               <Text style={[styles.popupTitle, { textAlign: isRTL ? "right" : "left" }]}>
                 {selectedNotification?.app_notifications?.title}
               </Text>
@@ -446,6 +476,7 @@ export default function NotificationsScreen() {
             
             <TouchableOpacity 
               style={styles.actionButton} 
+              activeOpacity={0.85}
               onPress={() => setSelectedNotification(null)}
             >
               <Text style={styles.actionButtonText}>{isRTL ? "إغلاق" : "Close"}</Text>
@@ -460,14 +491,16 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#F8FAFC", // soft page background
   },
   headerContainer: {
     backgroundColor: "#FFFFFF",
     zIndex: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
   },
   header: {
-    height: 56,
+    height: 60,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
@@ -475,23 +508,18 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: "absolute",
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#FFFFFF",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#F8FAFC",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 3,
     zIndex: 2,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: "Cairo-Bold",
-    color: "#111111",
+    color: "#0F172A", // slate-900
     zIndex: 1,
   },
   markAllButton: {
@@ -500,36 +528,45 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   markAllText: {
-    color: "#F57C00",
+    color: "#E47F07",
     fontFamily: "Cairo-Bold",
-    fontSize: 14,
+    fontSize: 13,
   },
   listContent: {
-    paddingBottom: 24,
+    paddingVertical: 14,
   },
   sectionHeader: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: "Cairo-Bold",
-    color: "#111111",
-    marginTop: 20,
+    color: "#475569", // slate-600
+    marginTop: 18,
     marginBottom: 8,
     paddingHorizontal: 16,
   },
   
-  // Unread Card Styles
+  // Unread Card Styles (Premium Slack-like cards)
   unreadCard: {
-    backgroundColor: "#FFF9F2",
-    borderRadius: 12,
+    position: "relative",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#FFA726",
-    padding: 14,
+    borderColor: "#F1F5F9",
+    padding: 16,
     marginHorizontal: 16,
     marginVertical: 6,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    shadowRadius: 10,
+    elevation: 2,
+    overflow: "hidden",
+  },
+  unreadLineIndicator: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 4,
+    backgroundColor: "#E47F07",
   },
   cardContent: {
     alignItems: "center",
@@ -538,34 +575,44 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 12,
-    backgroundColor: "#FFECC8",
+    backgroundColor: "#FFF4E6", // warm tint
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
   unreadDot: {
     position: "absolute",
-    top: -3,
-    left: -3,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    top: -2,
+    right: -2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: "#EF5350",
     borderWidth: 1.5,
-    borderColor: "#FFF9F2",
+    borderColor: "#FFFFFF",
   },
 
-  // Read Item Styles
-  readItem: {
+  // Read Card Styles
+  readCard: {
     backgroundColor: "#FFFFFF",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#F8FAFC",
+    padding: 16,
+    marginHorizontal: 16,
+    marginVertical: 6,
+    opacity: 0.76,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.02,
+    shadowRadius: 8,
+    elevation: 1,
   },
   readIconContainer: {
     width: 46,
     height: 46,
     borderRadius: 12,
-    backgroundColor: "#FFF8F2",
+    backgroundColor: "#F1F5F9", // soft gray tint
     alignItems: "center",
     justifyContent: "center",
   },
@@ -578,91 +625,115 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontFamily: "Cairo-Bold",
-    color: "#27292B",
+    color: "#1E293B", // slate-800
+  },
+  readTitle: {
+    fontSize: 14,
+    fontFamily: "Cairo-SemiBold",
+    color: "#64748B", // slate-500
   },
   description: {
     fontSize: 12,
     fontFamily: "Cairo-Regular",
-    color: "#6B6B6B",
-    marginTop: 2,
+    color: "#475569", // slate-600
+    marginTop: 3,
     lineHeight: 18,
   },
   timeText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Cairo-Regular",
-    color: "#999999",
+    color: "#94A3B8", // slate-400
     alignSelf: "center",
-  },
-  dividerLine: {
-    height: 1,
-    backgroundColor: "#EBEBEB",
   },
 
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    padding: 24,
   },
   emptyText: {
     fontSize: 15,
     fontFamily: "Cairo-Regular",
-    color: "#888",
+    color: "#64748B",
+    marginTop: 8,
   },
   
-  // Popup Styles (Sustained)
+  // Popup Styles (Premium modern UI)
   popupOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(15, 23, 42, 0.45)", // Slate dark overlay
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 24,
   },
   popupContainer: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    backgroundColor: "#ffffff",
+    borderRadius: 24,
     padding: 24,
     width: "100%",
     maxWidth: 400,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
     elevation: 8,
+    borderWidth: 1,
+    borderColor: "rgba(15, 23, 42, 0.05)",
   },
   closeButton: {
     position: "absolute",
-    top: 12,
-    right: 12,
-    padding: 8,
+    top: 18,
+    right: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F8FAFC",
+    alignItems: "center",
+    justifyContent: "center",
     zIndex: 10,
   },
   popupHeader: {
     alignItems: "center",
     marginBottom: 16,
-    paddingRight: 24,
+    gap: 12,
+  },
+  popupIconBubble: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#FFF4E6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   popupTitle: {
     fontSize: 18,
     fontFamily: "Cairo-Bold",
-    color: "#333",
+    color: "#1E293B", // slate-800
     flex: 1,
+    lineHeight: 26,
   },
   popupBody: {
-    fontSize: 15,
-    color: "#555",
-    lineHeight: 24,
+    fontSize: 14,
+    color: "#475569", // slate-600
+    lineHeight: 22,
     marginBottom: 24,
     fontFamily: "Cairo-Regular",
   },
   actionButton: {
-    backgroundColor: "#F57C00",
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: "#E47F07",
+    paddingVertical: 14,
+    borderRadius: 14,
     alignItems: "center",
+    shadowColor: "#E47F07",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 2,
   },
   actionButtonText: {
-    color: "#fff",
+    color: "#ffffff",
     fontFamily: "Cairo-Bold",
-    fontSize: 16,
+    fontSize: 15,
   },
 });

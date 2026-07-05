@@ -49,7 +49,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
+  const isRTL = dir === "rtl";
 
   // 1. Fetch unread count
   const refreshUnreadCount = async () => {
@@ -115,14 +116,21 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     // Handle notification tap (background -> foreground or fully closed)
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
       // User tapped the system notification.
-      setPopupVisible(false);
-      
-      // Route to chat room if it's a chat notification
       const data = response.notification.request.content.data as any;
       if (data?.type === "chat_message" && data?.room_id) {
         router.push(`/chats/${data.room_id}` as any);
       } else {
-        router.push("/notifications" as any);
+        const title = response.notification.request.content.title || t("chat.notificationFallback");
+        const body = response.notification.request.content.body || "";
+        
+        setPopupData({ 
+          title, 
+          body,
+          type: data?.type,
+          room_id: data?.room_id,
+        });
+        setPopupVisible(true);
+        router.push("/" as any);
       }
     });
 
@@ -166,25 +174,36 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     <NotificationContext.Provider value={{ expoPushToken, unreadCount, refreshUnreadCount }}>
       {children}
 
-      {/* Custom Foreground Popup */}
+      {/* Custom Foreground Popup (Modern Premium UI) */}
       <Modal transparent visible={popupVisible} animationType="fade">
         <View style={styles.popupOverlay}>
           <View style={styles.popupContainer}>
-            <TouchableOpacity style={styles.closeButton} onPress={closePopup}>
-              <Feather name="x" size={24} color="#666" />
+            {/* Close Button */}
+            <TouchableOpacity style={styles.closeButton} onPress={closePopup} activeOpacity={0.85}>
+              <Feather name="x" size={18} color="#64748B" />
             </TouchableOpacity>
             
-            <View style={styles.popupHeader}>
-              <Feather name="bell" size={24} color="#f57c00" style={styles.popupIcon} />
-              <Text style={styles.popupTitle}>{popupData?.title}</Text>
+            {/* Header: Icon Bubble + Title */}
+            <View style={[styles.popupHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <View style={styles.popupIconBubble}>
+                <Feather name="bell" size={22} color="#E47F07" />
+              </View>
+              <Text style={[styles.popupTitle, { textAlign: isRTL ? "right" : "left" }]}>
+                {popupData?.title}
+              </Text>
             </View>
-            <Text style={styles.popupBody}>{popupData?.body}</Text>
+
+            {/* Body Description */}
+            <Text style={[styles.popupBody, { textAlign: isRTL ? "right" : "left" }]}>
+              {popupData?.body}
+            </Text>
             
+            {/* Action Button */}
             <TouchableOpacity 
               style={styles.actionButton} 
+              activeOpacity={0.85}
               onPress={() => {
                 closePopup();
-                // Route to chat room or generic notifications
                 if (popupData?.type === "chat_message" && popupData?.room_id) {
                   router.push(`/chats/${popupData.room_id}` as any);
                 } else {
@@ -244,60 +263,78 @@ async function registerForPushNotificationsAsync() {
 const styles = StyleSheet.create({
   popupOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: "rgba(15, 23, 42, 0.45)", // Slate dark overlay
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 24,
   },
   popupContainer: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
+    backgroundColor: "#ffffff",
+    borderRadius: 24,
     padding: 24,
     width: "100%",
     maxWidth: 400,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
     elevation: 8,
+    borderWidth: 1,
+    borderColor: "rgba(15, 23, 42, 0.05)",
   },
   closeButton: {
     position: "absolute",
-    top: 12,
-    right: 12,
-    padding: 8,
+    top: 18,
+    right: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#F8FAFC",
+    alignItems: "center",
+    justifyContent: "center",
     zIndex: 10,
   },
   popupHeader: {
-    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
-    paddingRight: 24, // Make room for close button
+    marginBottom: 16,
+    gap: 12,
   },
-  popupIcon: {
-    marginRight: 10,
+  popupIconBubble: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#FFF4E6",
+    alignItems: "center",
+    justifyContent: "center",
   },
   popupTitle: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#333",
+    fontFamily: "Cairo-Bold",
+    color: "#1E293B", // slate-800
     flex: 1,
+    lineHeight: 26,
   },
   popupBody: {
-    fontSize: 15,
-    color: "#555",
+    fontSize: 14,
+    color: "#475569", // slate-600
     lineHeight: 22,
-    marginBottom: 20,
+    marginBottom: 24,
+    fontFamily: "Cairo-Regular",
   },
   actionButton: {
-    backgroundColor: "#f57c00",
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: "#E47F07",
+    paddingVertical: 14,
+    borderRadius: 14,
     alignItems: "center",
+    shadowColor: "#E47F07",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 2,
   },
   actionButtonText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 16,
+    color: "#ffffff",
+    fontFamily: "Cairo-Bold",
+    fontSize: 15,
   },
 });
