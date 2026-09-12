@@ -19,6 +19,9 @@
       "usesIcloudStorage": true,
       "buildNumber": "1",
       "statusBarStyle": "light",
+      "associatedDomains": [
+        "applinks:directjobs.app"
+      ],
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
         "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera",
@@ -27,6 +30,7 @@
       }
     },
     "android": {
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#fb8c00"
@@ -34,6 +38,22 @@
       "package": "app.tadabeer.amatran",
       "googleServicesFile": "./google-services.json",
       "versionCode": 18,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "directjobs.app"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -55,7 +75,7 @@
       [
         "expo-router",
         {
-          "origin": "https://tadabeer-amatran.app/"
+          "origin": "https://directjobs.app/"
         }
       ],
       [
@@ -64,21 +84,37 @@
           "photosPermission": "The app accesses your photos to let you share them with your friends."
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to save images to your device.",
+          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save images to your device."
+        }
+      ],
       "expo-font",
       "expo-video",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-image",
+      "expo-sharing",
+      "expo-splash-screen",
+      "expo-status-bar",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true
     },
     "extra": {
       "router": {
-        "origin": "https://tadabeer-amatran.app/"
+        "origin": "https://directjobs.app/"
       },
       "eas": {
         "projectId": "7dd395cd-2cd1-4b50-8d92-ff9d3553659b"
       }
     },
-    "owner": "androemad080"
+    "owner": "androemad080",
+    "notification": {
+      "icon": "./assets/images/icon.png",
+      "color": "#E47F07"
+    }
   }
 }
