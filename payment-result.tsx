@@ -76,7 +76,7 @@ export default function PaymentResult() {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#0B1220', '#060A12']} style={StyleSheet.absoluteFillObject} />
+      <LinearGradient colors={['#0B1220', '#060A12']} style={StyleSheet.absoluteFill} />
 
       <View style={styles.card}>
         <Text style={[styles.title, { textAlign: align }]}>{title}</Text>

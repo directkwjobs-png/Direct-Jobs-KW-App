@@ -37,7 +37,7 @@ export default function CommercialPaymentScreen() {
           return;
         }
         if (!adId) throw new Error("adId missing");
-        const { data, error } = await supabase.functions.invoke("payzah_init", {
+        const { data, error } = await supabase.functions.invoke("init_payment", {
           body: { ad_type: "commercial", ad_id: adId, payment_kind: paymentKind || "direct_ad" },
         });
         if (error) {

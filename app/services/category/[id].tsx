@@ -123,7 +123,7 @@ export default function ServiceCategoryScreen() {
                   {isIconUrl ? (
                     <ExpoImage source={{ uri: item.icon! }} style={styles.iconImg} contentFit="contain" />
                   ) : (
-                    <MaterialCommunityIcons name={iconName as any} size={32} color={ORANGE} />
+                    <MaterialCommunityIcons name={iconName as any} size={72} color={ORANGE} />
                   )}
                 </View>
                 <View style={styles.titleArea}>
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   emptyRowText: { flex: 1, color: "#111827", fontWeight: "800", fontSize: 14 },
   card: {
     width: CARD_W,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFF7ED",
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 6,
@@ -196,23 +196,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.03)",
+    borderColor: "#FFEDD5",
   },
   iconBg: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#FFF7ED",
+    width: 70,
+    height: 70,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
+    marginBottom: 4,
+    backgroundColor: "transparent",
   },
   titleArea: {
     alignItems: "center",
     width: "100%",
     minHeight: 32,
     justifyContent: "flex-start",
+    backgroundColor: "transparent",
   },
   cardTitle: { color: "#1F2937", fontWeight: "700", fontSize: 11, lineHeight: 16 },
-  iconImg: { width: 32, height: 32 },
+  iconImg: { width: 72, height: 72 },
 });

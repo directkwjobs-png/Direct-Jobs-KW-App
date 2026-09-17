@@ -41,16 +41,12 @@ export default function LogoutScreen() {
     [isRTL]
   );
 
-  const backIcon = isRTL ? "chevron-right" : "chevron-left";
-
   const doLogout = useCallback(() => {
-    // ✅ روح فوراً لصفحة الدخول مع skip=1 حتى ما تعلق على "جار تحقق"
     router.replace({
       pathname: "/auth/login",
       params: { skip: "1", ts: String(Date.now()) },
     } as any);
 
-    // ✅ نفّذ تسجيل الخروج بالخلفية
     logout().catch(() => {});
   }, [logout, router]);
 
@@ -84,7 +80,7 @@ export default function LogoutScreen() {
             style={styles.backBtn}
             activeOpacity={0.8}
           >
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={[styles.headerTitleWrap, dirRow]}>
@@ -168,9 +164,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",

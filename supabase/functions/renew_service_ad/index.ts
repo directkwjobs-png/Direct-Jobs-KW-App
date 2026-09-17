@@ -49,6 +49,15 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: existingService, error: serviceErr } = await admin
+      .from("app_services")
+      .select("id, market_code")
+      .eq("id", id)
+      .eq("provider_user_id", userRes.user.id)
+      .maybeSingle();
+
+    if (serviceErr || !existingService) return json({ ok: false, error: "Not found or no permission" }, 404);
+
     const { data: plan, error: planErr } = await admin
       .from("app_plans")
       .select("duration_days, price")
@@ -59,13 +68,25 @@ Deno.serve(async (req) => {
 
     if (planErr || !plan) return json({ ok: false, error: "No active plan" }, 500);
 
+    const marketCode = (existingService as any)?.market_code || "KW";
+    const { data: marketData } = await admin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", marketCode)
+      .maybeSingle();
+
+    const rate = Number(marketData?.exchange_rate || 1);
+    const paymentAmount = Math.round(Number(plan.price || 0) * rate * 1000) / 1000;
+    const currency = marketData?.currency_code || "KWD";
+
     const { data: updated, error: updErr } = await admin
       .from("app_services")
       .update({
         status: "pending",
         payment_status: "pending",
         payment_id: null,
-        payment_amount: Number(plan.price || 0),
+        payment_amount: paymentAmount,
+        currency: currency,
         ad_duration: `${Number(plan.duration_days || 30)}d`,
         expires_at: null,
         updated_at: new Date().toISOString(),

@@ -171,9 +171,8 @@ export default function LoginScreen() {
 
   const goToRegister = () => {
     router.push({
-      pathname: "/auth/register",
+      pathname: "/auth/account-selection",
       params: {
-        type: "jobseeker",
         ...(nextParam ? { next: nextParam } : {}),
       },
     } as any);
@@ -268,13 +267,11 @@ export default function LoginScreen() {
         resizeMode="cover"
       >
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.keyboardView}
-          >
+          <View style={styles.keyboardView}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets={true}
               showsVerticalScrollIndicator={false}
             >
               <View style={styles.header}>
@@ -314,7 +311,7 @@ export default function LoginScreen() {
                   <Feather name="lock" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
                     style={[styles.input, dirText, F.regular]}
-                    placeholder={isArabic ? "+8 أحرف وأرقام" : "8+ characters and numbers"}
+                    placeholder={isArabic ? "ادخل كلمة السر" : "enter password"}
                     placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
@@ -368,16 +365,16 @@ export default function LoginScreen() {
                 </View>
 
                 {/* Divider */}
-                <View style={styles.divider}>
+                {/* <View style={styles.divider}>
                   <View style={styles.dividerLine} />
                   <Text style={[styles.dividerText, F.bold]}>
                     {t("login.dividerText")}
                   </Text>
                   <View style={styles.dividerLine} />
-                </View>
+                </View> */}
 
                 {/* Social Login Buttons */}
-                <View style={styles.socialRow}>
+                {/* <View style={styles.socialRow}>
                   <TouchableOpacity
                     style={styles.socialBtn}
                     activeOpacity={0.85}
@@ -392,7 +389,7 @@ export default function LoginScreen() {
                   >
                     <FontAwesome name="apple" size={26} color="#000000" />
                   </TouchableOpacity>
-                </View>
+                </View> */}
 
                 {/* Back to Home Link */}
                 <TouchableOpacity
@@ -405,7 +402,7 @@ export default function LoginScreen() {
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </View>
         </SafeAreaView>
       </ImageBackground>
     </View>

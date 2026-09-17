@@ -222,9 +222,11 @@ export default function MyCommercialAdDetailsScreen() {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity style={styles.btnPrimary} onPress={onRenew} disabled={renew.isPending}>
-              {renew.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnPrimaryText}>{ct("commercialAds.manage.renew")}</Text>}
-            </TouchableOpacity>
+            {deriveAdStatus({ expiresAt: data.expires_at, paymentStatus: data.payment_status, rawStatus: data.status }).status === "expired" && (
+              <TouchableOpacity style={styles.btnPrimary} onPress={onRenew} disabled={renew.isPending}>
+                {renew.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnPrimaryText}>{ct("commercialAds.manage.renew")}</Text>}
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity style={styles.btnDanger} onPress={onDelete} disabled={del.isPending}>
               {del.isPending ? <ActivityIndicator color="#b91c1c" /> : <Text style={styles.btnDangerText}>{ct("commercialAds.manage.delete")}</Text>}

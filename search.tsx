@@ -866,16 +866,6 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.body}>
-
-
-            {/* ✅ رسالة التلميح */}
-            {!!hint && (
-              <View style={styles.hintBox}>
-                <Feather name="info" size={18} color="#6b7280" />
-                <Text style={[styles.hintText, dirText]}>{hint}</Text>
-              </View>
-            )}
-
             {/* ✅ نتائج القطاعات */}
             {sectorResults.length > 0 && (
               <>

@@ -2,10 +2,11 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { buildWaNumber, buildTelNumber, formatDisplayNumber } from "@/src/constants/middleEastDialCodes";
 
 const WA_GREEN = "#25D366";
-const ORANGE = "#f57c00";
+const ORANGE = "#E47F07";
 
 type Props = {
   whatsappCountryCode?: string | null;
@@ -63,15 +64,22 @@ export default function CommercialContactPills({
         )}
         {hasCall && (
           <TouchableOpacity
-            style={[styles.widePill, styles.callPill]}
+            style={{ flex: 1 }}
             onPress={openCall}
             activeOpacity={0.82}
             accessibilityLabel="Call"
           >
-            <Feather name="phone" size={13} color="#fff" />
-            <Text style={styles.widePillText} numberOfLines={1}>
-              {isRTL ? "اتصال" : "Call"}
-            </Text>
+            <LinearGradient
+              colors={['#FF8C00', '#FF5B00']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.widePill, styles.callPill]}
+            >
+              <Feather name="phone" size={13} color="#fff" />
+              <Text style={styles.widePillText} numberOfLines={1}>
+                {isRTL ? "اتصال" : "Call"}
+              </Text>
+            </LinearGradient>
           </TouchableOpacity>
         )}
       </View>
@@ -98,18 +106,24 @@ export default function CommercialContactPills({
       )}
       {hasCall && (
         <TouchableOpacity
-          style={[styles.pill, styles.callPill, compact && styles.pillCompact]}
           onPress={openCall}
           activeOpacity={0.82}
           hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
           accessibilityLabel="Call"
         >
-          <Feather name="phone" size={compact ? 13 : 14} color="#fff" />
-          {!compact && (
-            <Text style={styles.pillText} numberOfLines={1}>
-              {formatDisplayNumber(callCountryCode!, callNumber!)}
-            </Text>
-          )}
+          <LinearGradient
+            colors={['#FF8C00', '#FF5B00']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.pill, styles.callPill, compact && styles.pillCompact]}
+          >
+            <Feather name="phone" size={compact ? 13 : 14} color="#fff" />
+            {!compact && (
+              <Text style={styles.pillText} numberOfLines={1}>
+                {formatDisplayNumber(callCountryCode!, callNumber!)}
+              </Text>
+            )}
+          </LinearGradient>
         </TouchableOpacity>
       )}
     </View>

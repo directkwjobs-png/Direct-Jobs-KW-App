@@ -19,6 +19,7 @@ const corsHeaders = {
 
 type ReqBody = {
   category_id?: string;
+  country_code?: string;
   subcategory_id?: string;
   child_category_id?: string;
   title?: string;
@@ -77,6 +78,8 @@ Deno.serve(async (req) => {
 
     try {
       vUuid(rawBody!, "category_id");
+      vStr(rawBody!, "market_code", { required: false, maxLen: 2 });
+      vStr(rawBody!, "country_code", { required: false, maxLen: 2 });
       vStr(rawBody!, "title", { required: true, minLen: 2, maxLen: 200 });
       vStr(rawBody!, "description", { required: true, minLen: 2, maxLen: 5000 });
       vStr(rawBody!, "call_country_code", { required: true, maxLen: 8 });
@@ -95,6 +98,9 @@ Deno.serve(async (req) => {
 
     if (body.title) body.title = sanitizeText(body.title.trim());
     if (body.description) body.description = sanitizeText(body.description.trim());
+
+    let country_code = body.country_code || "KW";
+    country_code = country_code.toUpperCase();
 
     console.log("[create_service_ad] body", {
       category_id: body.category_id,
@@ -177,17 +183,29 @@ Deno.serve(async (req) => {
 
     const { data: plan, error: planErr } = await admin
       .from("app_plans")
-      .select("duration_days, price")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .limit(1)
+      .select("duration_days, price, base_price")
+      .eq("name_en", "Service Marketplace")
       .single();
     console.log("[create_service_ad] plan lookup", { plan, planErr });
     if (planErr || !plan) return json({ ok: false, error: "No active plan" }, 500);
 
+    const market_code = (String(rawBody?.market_code || rawBody?.country_code || "KW")).toUpperCase();
+
+    const { data: marketData, error: marketErr } = await admin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", market_code)
+      .maybeSingle();
+      
+    if (marketErr || !marketData) return json({ ok: false, error: "Invalid market_code" }, 400);
+
+    const basePrice = Number(plan.base_price ?? plan.price ?? 0);
+    const paymentAmount = Math.round(basePrice * Number(marketData.exchange_rate) * 1000) / 1000;
+
     const { data: inserted, error: insErr } = await admin
       .from("app_services")
       .insert({
+        market_code,
         provider_user_id: userRes.user.id,
         category_id: body.category_id,
         subcategory_id: resolvedSubcategoryId,
@@ -195,14 +213,14 @@ Deno.serve(async (req) => {
         title: body.title.trim(),
         description: body.description.trim(),
         price: Number(body.price || 0),
-        currency: "KWD",
+        currency: countryData.currency_code,
         whatsapp_country_code: body.whatsapp_country_code!.trim(),
         whatsapp_number: body.whatsapp_number!.trim().replace(/\D/g, ""),
         call_country_code: body.call_country_code!.trim(),
         call_number: body.call_number!.trim().replace(/\D/g, ""),
         status: "pending",
         payment_status: "pending",
-        payment_amount: Number(plan.price || 0),
+        payment_amount: paymentAmount,
         ad_duration: `${Number(plan.duration_days || 30)}d`,
       })
       .select("id, payment_amount, currency")

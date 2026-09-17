@@ -1,6 +1,142 @@
 [
   {
     "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "office_name",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "username",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "phone",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "address_country",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "address_governorate",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "address_street",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "civil_id_url",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "is_verified",
+    "data_type": "boolean",
+    "is_nullable": "YES",
+    "column_default": "false"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_profiles",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "YES",
+    "column_default": "now()"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "id",
+    "data_type": "uuid",
+    "is_nullable": "NO",
+    "column_default": "gen_random_uuid()"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "affiliate_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "applicant_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "application_id",
+    "data_type": "uuid",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "amount_paid",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "column_default": "0"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "payment_status",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'pending'::text"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_affiliate_registrations",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "YES",
+    "column_default": "now()"
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_application_attachments",
     "column_name": "id",
     "data_type": "uuid",
@@ -401,6 +537,30 @@
   },
   {
     "table_schema": "public",
+    "table_name": "app_applications",
+    "column_name": "applicant_category",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "column_default": "'standard'::text"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_applications",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_applications",
+    "column_name": "governorate_id",
+    "data_type": "integer",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_audit_log",
     "column_name": "id",
     "data_type": "bigint",
@@ -793,6 +953,14 @@
   },
   {
     "table_schema": "public",
+    "table_name": "app_commercial_ads",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_commercial_categories",
     "column_name": "id",
     "data_type": "uuid",
@@ -961,6 +1129,14 @@
   },
   {
     "table_schema": "public",
+    "table_name": "app_companies",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_company_members",
     "column_name": "company_id",
     "data_type": "uuid",
@@ -1070,6 +1246,62 @@
     "data_type": "boolean",
     "is_nullable": "NO",
     "column_default": "true"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "id",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "column_default": "nextval('app_governorates_id_seq'::regclass)"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "market_code",
+    "data_type": "character varying",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "name_en",
+    "data_type": "character varying",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "name_ar",
+    "data_type": "character varying",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "sort_order",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "column_default": "0"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "column_default": "now()"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_governorates",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "column_default": "now()"
   },
   {
     "table_schema": "public",
@@ -1241,6 +1473,14 @@
   },
   {
     "table_schema": "public",
+    "table_name": "app_jobs",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_legal_documents",
     "column_name": "id",
     "data_type": "uuid",
@@ -1318,6 +1558,86 @@
     "data_type": "timestamp with time zone",
     "is_nullable": "NO",
     "column_default": "now()"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "name_en",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "name_ar",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "currency_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "currency_symbol",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "exchange_rate",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "column_default": "1.0"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "flag_emoji",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "is_active",
+    "data_type": "boolean",
+    "is_nullable": "NO",
+    "column_default": "true"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "sort_order",
+    "data_type": "integer",
+    "is_nullable": "NO",
+    "column_default": "999"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_markets",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "is_nullable": "NO",
+    "column_default": "timezone('utc'::text, now())"
   },
   {
     "table_schema": "public",
@@ -1534,6 +1854,22 @@
     "data_type": "timestamp with time zone",
     "is_nullable": "YES",
     "column_default": "now()"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_plans",
+    "column_name": "plan_key",
+    "data_type": "text",
+    "is_nullable": "YES",
+    "column_default": null
+  },
+  {
+    "table_schema": "public",
+    "table_name": "app_plans",
+    "column_name": "base_price",
+    "data_type": "numeric",
+    "is_nullable": "NO",
+    "column_default": "0.000"
   },
   {
     "table_schema": "public",
@@ -2481,6 +2817,14 @@
   },
   {
     "table_schema": "public",
+    "table_name": "app_services",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
+  },
+  {
+    "table_schema": "public",
     "table_name": "app_settings",
     "column_name": "id",
     "data_type": "uuid",
@@ -2622,6 +2966,14 @@
     "data_type": "integer",
     "is_nullable": "YES",
     "column_default": "0"
+  },
+  {
+    "table_schema": "public",
+    "table_name": "banners",
+    "column_name": "market_code",
+    "data_type": "text",
+    "is_nullable": "NO",
+    "column_default": "'KW'::text"
   },
   {
     "table_schema": "public",

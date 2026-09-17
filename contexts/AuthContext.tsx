@@ -48,6 +48,40 @@ type UpdateProfilePayload = {
   country_of_residency?: string | null;
 };
 
+export function isGccNationality(nat?: string | null): boolean {
+  if (!nat) return false;
+  const n = nat.toUpperCase().trim();
+  const gccCodes = [
+    "KW", "KWT", 
+    "SA", "SAU", "KSA", 
+    "AE", "ARE", "UAE", 
+    "QA", "QAT", 
+    "BH", "BHR", 
+    "OM", "OMN"
+  ];
+  if (gccCodes.includes(n)) return true;
+  const gccKeywords = [
+    "KUWAIT", "KUWAITI", "SAUDI", "EMIRATES", "UAE", "EMIRATI", "QATAR", "QATARI", "BAHRAIN", "BAHRAINI", "OMAN", "OMANI",
+    "كويت", "كويتي", "كويتية", "الكويت",
+    "سعودي", "سعودية", "السعودية", "المملكة العربية السعودية",
+    "إمارات", "امارات", "إماراتي", "اماراتي", "إماراتية", "اماراتية", "الإمارات", "الامارات",
+    "قطر", "قطري", "قطرية", "دولة قطر",
+    "بحرين", "بحريني", "بحرينية", "مملكة البحرين",
+    "عمان", "عُمان", "عماني", "عمانية", "سلطنة عمان", "سلطنة عُمان",
+    "مجلس التعاون", "خليجي", "خليجية"
+  ];
+  return gccKeywords.some((k) => n.includes(k));
+}
+
+export function isSaudiNationality(nat?: string | null): boolean {
+  if (!nat) return false;
+  const n = nat.toUpperCase().trim();
+  const saCodes = ["SA", "SAU", "KSA"];
+  if (saCodes.includes(n)) return true;
+  const saKeywords = ["SAUDI", "سعودي", "سعودية", "السعودية", "المملكة العربية السعودية"];
+  return saKeywords.some((k) => n.includes(k));
+}
+
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
@@ -90,9 +124,17 @@ function isEmailUnconfirmedAuthError(error: any): boolean {
   );
 }
 
-function normalizeRole(r: any): UserRole {
+export function normalizeRole(r: any): UserRole {
   if (r === "employer" || r === "company") return "company" as UserRole;
+  if (r === "advertiser") return "advertiser" as UserRole;
   if (r === "job_seeker" || r === "admin") return r as UserRole;
+  return "job_seeker";
+}
+
+export function getUserRole(user: any): UserRole | null {
+  if (!user) return null;
+  if (user.role) return normalizeRole(user.role);
+  if (user.user_metadata?.role) return normalizeRole(user.user_metadata.role);
   return "job_seeker";
 }
 
@@ -186,7 +228,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const fetchProfile = useCallback(async (userId: string) => {
     const { data, error } = await supabase
       .from(PROFILE_TABLE)
-      .select(`${COL.id},${COL.role},${COL.fullName},${COL.phone},${COL.username},is_banned`)
+      .select(`${COL.id},${COL.role},${COL.fullName},${COL.phone},${COL.username},is_banned,nationality,country_of_residency`)
       .eq(COL.id, userId)
       .maybeSingle();
 
@@ -249,6 +291,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         linkedin: authUser.user_metadata?.linkedin || undefined,
         github: authUser.user_metadata?.github || undefined,
         country_of_residency: profile?.country_of_residency || authUser.user_metadata?.country_of_residency || undefined,
+        nationality: (profile as any)?.nationality || authUser.user_metadata?.nationality || undefined,
         appliedJobs: [],
       };
 
@@ -286,6 +329,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         linkedin: meta.linkedin || undefined,
         github: meta.github || undefined,
         country_of_residency: meta.country_of_residency || undefined,
+        nationality: meta.nationality || undefined,
         appliedJobs: [],
       };
 
@@ -309,8 +353,10 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         const { data, error } = await supabase.auth.getSession();
 
         if (error) {
-          // ✅ لا نعمل logout إذا login لسا حاطط الـ state
+          console.warn("[auth] getSession error:", error.message);
+          // ✅ If the refresh token is invalid or missing, clear the invalid local session to prevent repeating error loops
           if (!loginJustSetRef.current) {
+            await supabase.auth.signOut({ scope: "local" }).catch(() => {});
             setLoggedOut();
           }
           return;
@@ -368,9 +414,14 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         });
 
         loginJustSetRef.current = false;
-      } catch (e) {
-        console.warn("[auth] loadUser failed", e);
-        setState((p) => ({ ...p, isLoading: false }));
+      } catch (e: any) {
+        console.warn("[auth] loadUser failed", e?.message || e);
+        if (!loginJustSetRef.current) {
+          await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+          setLoggedOut();
+        } else {
+          setState((p) => ({ ...p, isLoading: false }));
+        }
       } finally {
         // ✅ فتح القفل
         loadUserLockRef.current = false;
@@ -408,25 +459,31 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   }, [loadUser, restoreLocalUser]);
 
   const register = useCallback(
-    async (email: string, password: string, name: string, nationality?: string, countryOfResidency?: string, phone?: string): Promise<AuthResult> => {
+    async (email: string, password: string, name: string, nationality?: string, countryOfResidency?: string, phone?: string, role: UserRole = "job_seeker"): Promise<AuthResult> => {
       try {
         const normalizedEmail = normalizeEmail(email);
         const fullName = normalizeName(name);
+
+        const signupMetadata = {
+          role: role || "job_seeker",
+          display_name: fullName,
+          company_name: null,
+          nationality: nationality || null,
+          country_of_residency: countryOfResidency || null,
+          phone: phone || null,
+        };
+
+
 
         const { data, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
           options: {
-            data: {
-              role: "job_seeker",
-              display_name: fullName,
-              company_name: null,
-              nationality: nationality || null,
-              country_of_residency: countryOfResidency || null,
-              phone: phone || null,
-            },
+            data: signupMetadata,
           },
         });
+
+
 
         // Supabase may return a user with empty identities when email already exists.
         const identities = Array.isArray((data?.user as any)?.identities)
@@ -435,6 +492,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         const looksLikeExistingAccount = !error && !!data?.user?.id && identities?.length === 0;
 
         if (looksLikeExistingAccount) {
+
           const errorKey = "auth.errors.account_exists";
           return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
         }
@@ -446,6 +504,28 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
               ? "auth.errors.account_exists"
               : "auth.errors.register_failed";
           return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
+        }
+
+        // Direct upsert to ensure app_profiles table receives full name, phone, nationality, and residency
+        if (data.user?.id) {
+          const { error: upsertError } = await supabase
+            .from("app_profiles")
+            .upsert(
+              {
+                id: data.user.id,
+                full_name: fullName,
+                phone: phone || null,
+                nationality: nationality || null,
+                country_of_residency: countryOfResidency || null,
+                role: role || "job_seeker",
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "id" }
+            );
+
+
+
+          if (upsertError) console.warn("Failed to upsert profile during signup:", upsertError);
         }
 
         // If email confirmation is enabled, session will be null!
@@ -463,7 +543,8 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         loadUser({ silent: true }).catch(console.warn);
 
         return { success: true, requiresTwoFactor: false };
-      } catch {
+      } catch (err: any) {
+        console.warn("[auth] register exception:", err);
         const errorKey = "auth.errors.register_failed";
         return { success: false, requiresTwoFactor: false, errorKey, error: errorKey };
       }
@@ -612,6 +693,7 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
       verifyOtp,
       resendOtp,
       refreshSession: () => loadUser({ silent: true }),
+      loadUser: (opts?: { silent?: boolean }) => loadUser(opts),
     }),
     [state, register, login, logout, verifyOtp, resendOtp, loadUser]
   );

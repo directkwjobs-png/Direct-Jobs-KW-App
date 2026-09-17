@@ -182,10 +182,94 @@ Deno.serve(async (req) => {
     const flagged = Boolean(result?.flagged);
     const categories = result?.categories ?? {};
 
-    console.log("[moderate_image] done", { flagged });
+    console.log("[moderate_image] safety check done", { flagged });
+
+    // If flagged by safety moderation, reject immediately
+    if (flagged) {
+      return json({ ok: false, flagged: true, reason: "safety_violation", categories });
+    }
+
+    // ── Context-based Inspection (Commercial Ad Job Vacancy Filter) ───────────
+    const context = body?.context;
+    if (context === "commercial_ad") {
+      try {
+        console.log("[moderate_image] running commercial_ad vision inspection...");
+        const visionPayload = {
+          model: "gpt-4o-mini",
+          response_format: { type: "json_object" },
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are an advertisement policy compliance inspector for the 'Direct Jobs KW' mobile app in Kuwait. " +
+                "Commercial Ads on this platform are strictly for commercial products, businesses, retail offers, real estate, and professional services. " +
+                "Users are STRICTLY FORBIDDEN from posting Job Vacancies, Staff Hiring announcements, or employment offers as commercial banners (because job recruitment must go through the dedicated Job Postings system). " +
+                "Analyze the text (Arabic and English) and visual layout of the image. " +
+                "Detect if this image is a Job Vacancy / Hiring Ad / Staff Wanted poster (e.g. 'مطلوب موظفين', 'وظائف شاغرة', 'فرص عمل', 'نبحث عن', 'مطلوب شيف/سائق/كاشير/محاسب/مندوب', 'انضم لفريقنا', 'للتعيين الفوري', 'We are hiring', 'Job opening', 'Wanted staff', 'Apply now for role', 'Walk-in interview', or listing employee requirements, salaries, or candidate qualifications). " +
+                "Return a valid JSON object strictly matching this schema: " +
+                "{\"is_job_vacancy\": boolean, \"confidence\": number, \"detected_terms\": string[], \"explanation\": string}",
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Please inspect this commercial banner image for job vacancy or hiring content.",
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: image,
+                    detail: "low",
+                  },
+                },
+              ],
+            },
+          ],
+          max_tokens: 300,
+          temperature: 0.1,
+        };
+
+        const visionRes = await fetchWithRetry(
+          "https://api.openai.com/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${key}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(visionPayload),
+          },
+          2,
+          12000
+        );
+
+        if (visionRes.ok) {
+          const contentStr = visionRes.data?.choices?.[0]?.message?.content;
+          if (contentStr) {
+            const parsed = JSON.parse(contentStr);
+            console.log("[moderate_image] vision inspection result:", parsed);
+            if (parsed.is_job_vacancy === true) {
+              return json({
+                ok: false,
+                flagged: true,
+                rejection_code: "JOB_VACANCY_NOT_ALLOWED",
+                reason: "job_vacancy_not_allowed",
+                detected_terms: parsed.detected_terms || [],
+                explanation: parsed.explanation || "",
+              });
+            }
+          }
+        } else {
+          console.log("[moderate_image] vision call non-critical error status:", visionRes.status);
+        }
+      } catch (visionErr) {
+        console.log("[moderate_image] vision inspection error:", visionErr);
+      }
+    }
 
     // ok=true يعني الصورة مسموحة
-    return json({ ok: !flagged, flagged, categories });
+    return json({ ok: true, flagged: false, categories });
   } catch (e) {
     return json({
       ok: false,

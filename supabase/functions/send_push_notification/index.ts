@@ -1,4 +1,6 @@
+// @ts-ignore
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+// @ts-ignore
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
 const corsHeaders = {
@@ -13,7 +15,7 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-serve(async (req) => {
+serve(async (req: any) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -84,7 +86,7 @@ serve(async (req) => {
     const { data: users, error: usersError } = await usersQuery;
     if (usersError) throw usersError;
 
-    const userIds = users?.map((u) => u.id) || [];
+    const userIds = users?.map((u: any) => u.id) || [];
 
     if (userIds.length === 0) {
       return jsonResponse({
@@ -116,21 +118,25 @@ serve(async (req) => {
     if (tokensError) throw tokensError;
 
     const tokens = pushTokens?.map((t) => t.expo_push_token) || [];
-    const expoTokens = tokens.filter((token) => token.startsWith("ExponentPushToken"));
+    const expoTokens = tokens.filter(
+      (token: any) => typeof token === "string" && (token.startsWith("ExponentPushToken") || token.startsWith("ExpoPushToken"))
+    );
 
     const chunkSize = 100;
     for (let i = 0; i < expoTokens.length; i += chunkSize) {
       const chunk = expoTokens.slice(i, i + chunkSize);
 
-      const messages = chunk.map((token) => ({
+      const messages = chunk.map((token: string) => ({
         to: token,
         sound: "default",
         title,
         body: description,
         data: { notification_id: notification.id },
+        priority: "high",
+        channelId: "default",
       }));
 
-      await fetch("https://exp.host/--/api/v2/push/send", {
+      const expoResponse = await fetch("https://exp.host/--/api/v2/push/send", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -139,6 +145,18 @@ serve(async (req) => {
         },
         body: JSON.stringify(messages),
       });
+
+      const expoResult = await expoResponse.json();
+      console.log("Expo Push Response:", expoResult);
+      
+      // If there are errors in the tickets, log them
+      if (expoResult?.data) {
+        expoResult.data.forEach((ticket: any, idx: number) => {
+          if (ticket.status === "error") {
+            console.error(`Error sending to token ${messages[idx].to}:`, ticket.message, ticket.details);
+          }
+        });
+      }
     }
 
     return jsonResponse({

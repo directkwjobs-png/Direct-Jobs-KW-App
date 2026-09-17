@@ -88,8 +88,12 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
 
     if (vars) {
       Object.entries(vars).forEach(([k, v]) => {
-        text = text.replace(`{{${k}}}`, String(v));
+        text = text.split(`{{${k}}}`).join(String(v));
       });
+    }
+
+    if (text.includes("{{country}}")) {
+      text = text.split("{{country}}").join(lang === "ar" ? "الكويت" : "Kuwait");
     }
 
     return text;

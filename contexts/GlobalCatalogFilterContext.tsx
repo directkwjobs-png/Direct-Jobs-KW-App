@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { readJobSeekerSectorsCache } from "@/src/lib/catalogPrefetch";
 import { supabase } from "@/src/lib/supabase";
+import { isOtherProfession } from "@/constants/types";
 
 type SectorOption = {
   code: string;
@@ -98,7 +99,7 @@ export function GlobalCatalogFilterProvider({ children }: { children: React.Reac
     const rawGroups = (groupsRes.data || []) as GroupOption[];
     setGroups(rawGroups);
 
-    const rawProfs = ((profRes.data || []) as any[]).filter((p) => p.parent_profession_id == null);
+    const rawProfs = ((profRes.data || []) as any[]);
     const profIds = rawProfs.map((p) => p.id).filter((x) => typeof x === "number");
 
     let linkMap = new Map<number, number[]>();

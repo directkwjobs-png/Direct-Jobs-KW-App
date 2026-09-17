@@ -9,7 +9,7 @@ import {
   DEFAULT_MAX_BODY,
 } from "../_shared/validate.ts";
 
-const PRICE_PER_WEEK = 5;
+// PRICE_PER_WEEK dynamically loaded from app_plans
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,19 +62,37 @@ serve(async (req) => {
 
     const { data: existing, error: fetchErr } = await admin
       .from("app_commercial_ads")
-      .select("id, advertiser_user_id")
+      .select("id, advertiser_user_id, market_code")
       .eq("id", adId)
       .single();
     if (fetchErr || !existing) return json(404, { ok: false, error: "Ad not found" });
     if (existing.advertiser_user_id !== uid) return json(403, { ok: false, error: "Not your ad" });
 
-    const paymentAmount = weeks * PRICE_PER_WEEK;
+    const { data: plan, error: planErr } = await admin
+      .from("app_plans")
+      .select("price")
+      .eq("name_en", "Commercial Ads")
+      .single();
+      
+    if (planErr || !plan) return json(500, { ok: false, error: "Plan not found" });
+
+    const marketCode = (existing as any)?.market_code || "KW";
+    const { data: marketData } = await admin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", marketCode)
+      .maybeSingle();
+
+    const rate = Number(marketData?.exchange_rate || 1);
+    const paymentAmount = Math.round(weeks * Number(plan.price || 0) * rate * 1000) / 1000;
+    const currency = marketData?.currency_code || "KWD";
 
     const { error: updateErr } = await admin
       .from("app_commercial_ads")
       .update({
         ad_duration_weeks: weeks,
         payment_amount: paymentAmount,
+        currency: currency,
         payment_status: "pending",
         payment_id: null,
         status: "pending",

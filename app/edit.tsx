@@ -370,8 +370,6 @@ export default function EditProfileScreen() {
     router, refreshSession
   ]);
 
-  if (!user) return <View style={styles.container} />;
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" translucent={Platform.OS === "android"} backgroundColor="transparent" />
@@ -411,7 +409,7 @@ export default function EditProfileScreen() {
           </Text>
         </View>
       ) : (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View style={{ flex: 1 }}>
           <ScrollView
             style={styles.content}
             contentContainerStyle={styles.scrollContent}
@@ -605,7 +603,7 @@ export default function EditProfileScreen() {
 
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       )}
     </View>
   );
@@ -691,7 +689,7 @@ const styles = StyleSheet.create({
     borderColor: "#E5E5EA",
   },
   avatarLoadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderRadius: 50,
     backgroundColor: "rgba(0,0,0,0.4)",
     alignItems: "center",

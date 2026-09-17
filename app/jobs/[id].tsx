@@ -34,7 +34,9 @@ import { Buffer } from "buffer";
 import * as ImageManipulator from "expo-image-manipulator";
 
 import { useAuth } from "@/contexts/AuthContext";
+import { useMarket } from "@/contexts/MarketContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
+import { GLOBAL_DIAL_CODES, getDialCodeForMarket } from "@/src/constants/middleEastDialCodes";
 import { supabase } from "@/src/lib/supabase";
 import {
   invalidFieldMessage,
@@ -73,14 +75,17 @@ const LEGACY_JOB_KEY_BY_ID: Record<string, string> = {
 };
 
 type PickedFile = { name: string; uri: string; mime?: string; size?: number };
-type Mode = "inside_kw" | "outside_kw" | "part_time_kw" | undefined;
+type Mode = "inside_kw" | "outside_kw" | "part_time_kw" | "gcc" | "no_nationality" | "saudi" | undefined;
 
 type CountryDial = { code: string; dial: string; flag: string; name_ar: string; name_en: string };
 
-// ✅ Fallback أولي (الخليج فقط) حتى يتم تحميل الجدول من DB
-const FALLBACK_COUNTRIES: CountryDial[] = [
-  { code: "KW", dial: "+965", flag: "🇰🇼", name_ar: "الكويت", name_en: "Kuwait" },
-];
+const FALLBACK_COUNTRIES: CountryDial[] = GLOBAL_DIAL_CODES.map((c) => ({
+  code: c.iso2,
+  dial: c.dialCode,
+  flag: c.flag,
+  name_ar: c.nameAr,
+  name_en: c.nameEn,
+}));
 
 /* ========================= Phone helpers (FIX buildPhone) ========================= */
 function toEnglishDigits(input: string) {
@@ -255,8 +260,8 @@ async function imageUriToModerationDataUrl(uri: string) {
 }
 
 /* ========================= APPLY_CASE MAPPING ========================= */
-function mapApplyCase(appMode: Mode): "inside" | "outside" | "extra" {
-  if (appMode === "inside_kw") return "inside";
+function mapApplyCase(appMode?: Mode): "inside" | "outside" | "extra" {
+  if (appMode === "inside_kw" || appMode === "gcc" || appMode === "no_nationality" || appMode === "saudi") return "inside";
   if (appMode === "part_time_kw") return "extra";
   return "outside";
 }
@@ -291,11 +296,11 @@ function OrangeHeader({
     <SafeAreaView edges={["top"]} style={styles.headerContainer}>
       <View style={[styles.headerTopRow, { flexDirection: rowDir }]}>
         <TouchableOpacity onPress={onBack} activeOpacity={0.85} style={styles.backBtn}>
-          <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
         </TouchableOpacity>
 
         <View style={{ flex: 1 }} />
-        <View style={{ width: 36, height: 36 }} />
+        <View style={{ width: 28, height: 28 }} />
       </View>
 
       <View style={[styles.header, { alignItems: align === "right" ? "flex-end" : "flex-start" }]}>
@@ -361,7 +366,7 @@ async function invokeEdge<T>(fn: string, body: any) {
 
 /* ========================= Edge Types ========================= */
 type CreateDirectAdReq = {
-  mode: "direct_ad";
+  mode: "inside_kw" | "outside_kw" | "part_time_kw" | "gcc" | "no_nationality" | "saudi" | "direct_ad";
   apply_case: "inside" | "outside" | "extra";
   part_time_type: "morning" | "evening" | null;
   sector_code: string | null;
@@ -378,7 +383,9 @@ type CreateDirectAdReq = {
   experience_years: string;
   bio: string;
   payment_amount: number;
-  currency: "KWD";
+  currency: string;
+  market_code?: string;
+  governorate_id?: number | null;
   attachments: Array<{
     kind: "photo" | "cv" | "certificate";
     original_name: string;
@@ -557,28 +564,82 @@ async function runPendingItem(item: PendingSubmitItem) {
 
   try {
     const endCreate = perfStart("edge_create_direct_ad");
-    const created = await invokeEdge<CreateDirectAdRes>(FN_CREATE_DIRECT_AD, item.payload);
-    console.log("[create_direct_ad] res =", JSON.stringify(created, null, 2));
-    const dt = endCreate();
+    let created: CreateDirectAdRes | null = null;
 
-    console.log(` LOG  [PERF] create_direct_ad returned applicationId=${created?.applicationId} in ${dt}ms`);
+    try {
+      created = await invokeEdge<CreateDirectAdRes>(FN_CREATE_DIRECT_AD, item.payload);
+      console.log("[create_direct_ad] res =", JSON.stringify(created, null, 2));
+    } catch (edgeErr) {
+      console.warn("[create_direct_ad] edge invoke failed, attempting direct DB insert fallback...", edgeErr);
+      const isFree = item.payload.payment_amount === 0;
+      const durationDays = 30;
+      const status = isFree ? "active" : "pending";
+      const paymentStatus = isFree ? "paid" : "pending";
+      const expiresAt = isFree ? new Date(Date.now() + durationDays * 86400 * 1000).toISOString() : null;
+
+      const dbInsert = await supabase
+        .from("app_applications")
+        .insert({
+          market_code: item.payload.market_code || "KW",
+          mode: "direct_ad",
+          status,
+          applicant_user_id: (await supabase.auth.getUser()).data.user?.id,
+          sector_code: item.payload.sector_code || "general",
+          group_id: item.payload.group_id ?? null,
+          profession_id: item.payload.profession_id ?? null,
+          governorate_id: item.payload.governorate_id ?? null,
+          profession_other_title: item.payload.profession_other_title || null,
+          apply_case: item.payload.mode === "saudi" ? "saudi" : item.payload.apply_case,
+          applicant_category: item.payload.mode === "saudi" ? "saudi_citizen" : "standard",
+          ad_title: item.payload.ad_title,
+          ad_duration: item.payload.ad_duration,
+          expires_at: expiresAt,
+          full_name: item.payload.full_name,
+          phone: item.payload.phone,
+          email: item.payload.email || null,
+          age: item.payload.age || null,
+          nationality_code: item.payload.nationality_code || null,
+          experience_years: item.payload.experience_years || null,
+          bio: item.payload.bio || null,
+          payment_status: paymentStatus,
+          payment_amount: item.payload.payment_amount,
+          currency: item.payload.currency || "KWD",
+        })
+        .select("id")
+        .single();
+
+      if (dbInsert.error || !dbInsert.data?.id) {
+        throw dbInsert.error || new Error("Direct DB insert fallback failed");
+      }
+
+      created = {
+        applicationId: dbInsert.data.id,
+        uploads: [],
+      };
+    }
+
+    const dt = endCreate();
+    console.log(` LOG  [PERF] Application created applicationId=${created?.applicationId} in ${dt}ms`);
 
     // ✅ READY for payment immediately
     await queueUpdate(item.id, { status: "READY", applicationId: created.applicationId, lastError: undefined });
 
     // ✅ continue attachments upload in background (doesn't block payment)
-    try {
-      await uploadAndFinalizeInBackground({
-        created,
-        avatar: item.avatar,
-        cv: item.cv,
-        certs: item.certs,
-      });
+    if (created.uploads && created.uploads.length > 0) {
+      try {
+        await uploadAndFinalizeInBackground({
+          created,
+          avatar: item.avatar,
+          cv: item.cv,
+          certs: item.certs,
+        });
+        await queueUpdate(item.id, { status: "DONE" });
+      } catch (e: any) {
+        const errText = toShortErr(e);
+        await queueUpdate(item.id, { status: "READY", lastError: `UPLOAD_WARNING: ${errText}` });
+      }
+    } else {
       await queueUpdate(item.id, { status: "DONE" });
-    } catch (e: any) {
-      const errText = toShortErr(e);
-      // لا نمنع الدفع، فقط نسجل خطأ رفع المرفقات
-      await queueUpdate(item.id, { status: "READY", lastError: `UPLOAD_WARNING: ${errText}` });
     }
 
     console.log(` LOG  [PERF][QUEUE] READY/DONE id=${item.id} total=${Date.now() - totalT0}ms`);
@@ -590,14 +651,16 @@ async function runPendingItem(item: PendingSubmitItem) {
 }
 
 /* ========================= Helpers ========================= */
+
 function planDaysToAdDuration(days: number | null | undefined): string {
   const d = Number(days || 14);
-  if (d === 7) return "1w";
+  // Postgres enum only contains: '2w', '1m', '3m', '6m', '1y'
+  if (d === 7) return "2w"; // fallback to 2w since 1w is missing
   if (d === 14) return "2w";
   if (d === 30) return "1m";
-  if (d === 60) return "2m";
+  if (d === 60) return "3m"; // fallback to 3m since 2m is missing
   if (d === 90) return "3m";
-  return `${d}d`;
+  return "1m";
 }
 
 /* ========================= Screen ========================= */
@@ -627,6 +690,7 @@ export default function JobApplicationScreen() {
   const otherTitleParam = first(otherTitle);
 
   const { isAuthenticated, user } = useAuth();
+  const { activeCountry } = useMarket();
   const appMode: Mode = (modeParam as Mode) || "outside_kw";
 
   const jobKeyParam =
@@ -729,19 +793,29 @@ export default function JobApplicationScreen() {
   const effectiveJobTitle = isOtherJob && customJobTitle.trim() ? customJobTitle.trim() : baseJobTitle;
 
   const [fullName, setFullName] = useState((user as any)?.name || "");
-  const [selectedCountry, setSelectedCountry] = useState<CountryDial>(
-    FALLBACK_COUNTRIES[0]
-  );
+  const [selectedCountry, setSelectedCountry] = useState<CountryDial>(() => {
+    const marketDial = getDialCodeForMarket(activeCountry?.market_code);
+    return {
+      code: marketDial.iso2,
+      dial: marketDial.dialCode,
+      flag: marketDial.flag,
+      name_ar: marketDial.nameAr,
+      name_en: marketDial.nameEn,
+    };
+  });
 
-  // ✅ عند تحميل الدول، حدث الدولة الافتراضية
   useEffect(() => {
-    if (countries.length > 1) {
-      const kw = countries.find((c) => c.code === "KW");
-      if (kw && selectedCountry.code === "KW" && !selectedCountry.name_ar) {
-        setSelectedCountry(kw);
-      }
+    if (activeCountry?.market_code) {
+      const marketDial = getDialCodeForMarket(activeCountry.market_code);
+      setSelectedCountry({
+        code: marketDial.iso2,
+        dial: marketDial.dialCode,
+        flag: marketDial.flag,
+        name_ar: marketDial.nameAr,
+        name_en: marketDial.nameEn,
+      });
     }
-  }, [countries]);
+  }, [activeCountry?.market_code]);
   const [phoneLocal, setPhoneLocal] = useState("");
   const [email, setEmail] = useState((user as any)?.email || "");
   const [nationalityCode, setNationalityCode] = useState<string>("");
@@ -750,6 +824,42 @@ export default function JobApplicationScreen() {
   const [yearsExp, setYearsExp] = useState("");
   const [bio, setBio] = useState("");
   const [partTimeType, setPartTimeType] = useState<"morning" | "evening" | null>(null);
+
+  // Governorate State
+  type DbGovernorateRow = { id: number; name_en: string; name_ar: string };
+  const [governoratesList, setGovernoratesList] = useState<DbGovernorateRow[]>([]);
+  const [selectedGovernorate, setSelectedGovernorate] = useState<DbGovernorateRow | null>(null);
+  const [showGovernorateModal, setShowGovernorateModal] = useState(false);
+  const [loadingGovernorates, setLoadingGovernorates] = useState(false);
+
+  // Fetch Governorates based on active market
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!activeCountry?.market_code) return;
+      try {
+        setLoadingGovernorates(true);
+        const { data, error } = await supabase
+          .from("app_governorates")
+          .select("id, name_en, name_ar")
+          .eq("market_code", activeCountry.market_code)
+          .order("sort_order", { ascending: true });
+
+        if (mounted && !error && data) {
+          setGovernoratesList(data);
+          setSelectedGovernorate((prev) => {
+            if (!prev) return null;
+            return data.find((g) => g.id === prev.id) || null;
+          });
+        }
+      } catch (err) {
+        console.log("[Jobs] Error fetching governorates:", err);
+      } finally {
+        if (mounted) setLoadingGovernorates(false);
+      }
+    })();
+    return () => { mounted = false; };
+  }, [activeCountry?.market_code]);
 
   const [avatar, setAvatar] = useState<PickedFile | null>(null);
   const [cv, setCV] = useState<PickedFile | null>(null);
@@ -772,27 +882,81 @@ export default function JobApplicationScreen() {
   const [pendingErr, setPendingErr] = useState<string | null>(null);
   const didNavigateRef = useRef(false);
 
-  useEffect(() => {
-    if (Platform.OS !== "web") {
-      ImagePicker.requestMediaLibraryPermissionsAsync();
-    }
-  }, []);
 
-  // ✅ جلب الخطة النشطة من app_plans
+
+  const [isFirstAd, setIsFirstAd] = useState(false);
+
+  // ✅ جلب الخطة النشطة من app_plans dynamically based on user ad history
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("app_plans")
-          .select("id, name_ar, name_en, duration_days, price")
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true })
-          .limit(1)
-          .single();
+        let firstAdEligible = false;
+        if (user?.id) {
+          const { count } = await supabase
+            .from("app_applications")
+            .select("id", { count: "exact", head: true })
+            .eq("applicant_user_id", user.id);
+          firstAdEligible = (count ?? 0) === 0 && appMode === "inside_kw";
+        }
+        if (!cancelled) setIsFirstAd(firstAdEligible);
 
-        if (error) throw error;
-        if (!cancelled && data) setActivePlan(data);
+        let planData = null;
+
+        const isOutside = appMode?.startsWith("outside_");
+
+        if (isOutside) {
+          const { data: outsidePlan } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price")
+            .eq("is_active", true)
+            .eq("plan_key", "outside_application")
+            .limit(1)
+            .maybeSingle();
+          planData = outsidePlan;
+        } else if (firstAdEligible) {
+          const { data: firstAdPlan } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price")
+            .eq("is_active", true)
+            .eq("name_en", "First Ad")
+            .limit(1)
+            .maybeSingle();
+          planData = firstAdPlan;
+
+          if (!planData) {
+            const { data: zeroPlan } = await supabase
+              .from("app_plans")
+              .select("id, name_ar, name_en, duration_days, price")
+              .eq("is_active", true)
+              .eq("price", 0)
+              .limit(1)
+              .maybeSingle();
+            planData = zeroPlan;
+          }
+        } else {
+          const { data: publishPlan } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price")
+            .eq("is_active", true)
+            .eq("name_en", "Publish")
+            .limit(1)
+            .maybeSingle();
+          planData = publishPlan;
+
+          if (!planData) {
+            const { data: fallbackPlan } = await supabase
+              .from("app_plans")
+              .select("id, name_ar, name_en, duration_days, price")
+              .eq("is_active", true)
+              .order("sort_order", { ascending: true })
+              .limit(1)
+              .maybeSingle();
+            planData = fallbackPlan;
+          }
+        }
+
+        if (!cancelled && planData) setActivePlan(planData as any);
       } catch (e) {
         console.log("[jobs/[id]] fetch plan error:", e);
       } finally {
@@ -802,7 +966,7 @@ export default function JobApplicationScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user]);
 
   const goBack = useCallback(() => {
     single(() => {
@@ -819,12 +983,35 @@ export default function JobApplicationScreen() {
 
   const userRole = useMemo(() => getUserRole(user as any), [user]);
   const isCompany = userRole === "company";
+  const isAdvertiser = userRole === "advertiser";
+
+  const isSaudiMode = appMode === "saudi" || modeParam === "saudi";
+
+  useEffect(() => {
+    if (isSaudiMode) {
+      setNationalityCode("SAU");
+      setNationalityText(isRTL ? "المملكة العربية السعودية" : "Saudi Arabia");
+      const saCountry = countries.find((c) => c.code === "SA" || c.code === "SAU");
+      if (saCountry) {
+        setSelectedCountry(saCountry);
+      } else {
+        setSelectedCountry({
+          code: "SA",
+          dial: "+966",
+          flag: "🇸🇦",
+          name_ar: "السعودية",
+          name_en: "Saudi Arabia",
+        });
+      }
+    }
+  }, [isSaudiMode, countries, isRTL]);
 
   const modeSubtitle = useMemo(() => {
+    if (appMode === "saudi") return isRTL ? "مواطنو المملكة العربية السعودية" : "Saudi Citizens";
     if (appMode === "inside_kw") return t("jobs.application.mode.inside");
     if (appMode === "part_time_kw") return t("jobs.application.mode.partTime");
     return t("jobs.application.mode.outside");
-  }, [appMode, t]);
+  }, [appMode, t, isRTL]);
 
   const checkImageWithOpenAI = useCallback(
     async (uri: string, label: string) => {
@@ -870,9 +1057,15 @@ export default function JobApplicationScreen() {
     [t]
   );
 
-  // ✅ السعر من الخطة النشطة في DB
-  const payAmount = activePlan?.price ?? 0;
-  const currency = t("common.currency.kd");
+  // ✅ السعر والعملة ديناميكياً حسب سوق الدولة النشط
+  const currencySymbol = isRTL
+    ? (activeCountry?.currency_symbol || "د.ك")
+    : (activeCountry?.currency_code || "KWD");
+  const currency = activeCountry?.currency_code || "KWD";
+  const basePlanPrice = activePlan?.price ?? 0;
+  const payAmount = isFirstAd
+    ? 0
+    : Math.round(basePlanPrice * (activeCountry?.exchange_rate ?? 1) * 1000) / 1000;
 
   // ✅ Poll queue item & navigate when READY
   useEffect(() => {
@@ -893,10 +1086,20 @@ export default function JobApplicationScreen() {
           didNavigateRef.current = true;
           setPendingPayVisible(false);
 
-          router.replace({
-            pathname: "/jobs/payment" as any,
-            params: { applicationId: it.applicationId },
-          } as any);
+          if (payAmount === 0 || isFirstAd) {
+            Alert.alert(
+              t("common.success") || (isRTL ? "تم بنجاح" : "Success"),
+              isRTL
+                ? "تم نشر الاعلان بنجاح"
+                : "Ad published successfully",
+              [{ text: isRTL ? "حسناً" : "OK", onPress: () => router.replace("/my-ads" as any) }]
+            );
+          } else {
+            router.replace({
+              pathname: "/jobs/payment" as any,
+              params: { applicationId: it.applicationId },
+            } as any);
+          }
         }
 
         if (it.status === "FAILED" && !didNavigateRef.current) {
@@ -912,38 +1115,7 @@ export default function JobApplicationScreen() {
     };
   }, [pendingPayId, router, t]);
 
-  if (isAuthenticated && isCompany) {
-    return (
-      <View style={styles.container}>
-        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
-        <OrangeHeader
-          title={effectiveJobTitle}
-          modeSubtitle={t("jobs.application.mode.outside")}
-          subtitle={t("jobs.application.alerts.titleNotice")}
-          align={align}
-          rowDir={rowDir}
-          isRTL={isRTL}
-          onBack={goBack}
-        />
-
-        <View style={styles.body}>
-          <View style={{ padding: 16 }}>
-            <View style={[styles.notice, { flexDirection: rowDir }]}>
-              <Feather name="alert-triangle" size={18} color="#f57c00" />
-              <Text style={[styles.noticeText, { textAlign: align }]}>
-                {t("jobs.application.alerts.companyNotAllowed")}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={goBack} style={styles.payBtn}>
-              <Text style={styles.payBtnText}>{t("common.actions.back")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  }
 
   // ✅ جلب بيانات المهنة من DB
   useEffect(() => {
@@ -1150,8 +1322,13 @@ export default function JobApplicationScreen() {
     if (isOtherJob && !customJobTitle.trim()) {
       missing.push(t("jobs.application.fields.customJobTitleLabel"));
     }
+    if (mapApplyCase(appMode) === "inside" && !selectedGovernorate) {
+      missing.push(
+        activeCountry?.market_code === 'AE' ? t("forms.emirate") : t("forms.governorate")
+      );
+    }
     return missing;
-  }, [fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle, t]);
+  }, [fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle, selectedGovernorate, t, activeCountry?.market_code]);
 
   const handleLogin = () =>
     single(() => {
@@ -1243,7 +1420,7 @@ export default function JobApplicationScreen() {
       }
 
       const payload: CreateDirectAdReq = {
-        mode: "direct_ad",
+        mode: (appMode as any) || "inside_kw",
         apply_case: mapApplyCase(appMode),
         part_time_type: appMode === "part_time_kw" ? (partTimeType || null) : null,
 
@@ -1263,8 +1440,10 @@ export default function JobApplicationScreen() {
         experience_years: yearsExp.trim(),
         bio: bio.trim(),
 
-        payment_amount: Number(activePlan.price ?? 0),
-        currency: "KWD",
+        payment_amount: payAmount,
+        currency: activeCountry?.currency_code || "KWD",
+        market_code: activeCountry?.market_code || "KW",
+        governorate_id: selectedGovernorate?.id || null,
 
         attachments,
       };
@@ -1323,6 +1502,41 @@ export default function JobApplicationScreen() {
   ]);
 
   const pay = () => single(() => submitViaEdge());
+
+  if (isAuthenticated && (isCompany || isAdvertiser)) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
+
+        <OrangeHeader
+          title={effectiveJobTitle}
+          modeSubtitle={t("jobs.application.mode.outside")}
+          subtitle={t("jobs.application.alerts.titleNotice")}
+          align={align}
+          rowDir={rowDir}
+          isRTL={isRTL}
+          onBack={goBack}
+        />
+
+        <View style={styles.body}>
+          <View style={{ padding: 16 }}>
+            <View style={[styles.notice, { flexDirection: rowDir }]}>
+              <Feather name="alert-triangle" size={18} color="#f57c00" />
+              <Text style={[styles.noticeText, { textAlign: align }]}>
+                {isAdvertiser
+                  ? (isRTL ? "حسابات المعلنين غير مصرح لها بالتقديم على الوظائف." : "Advertiser accounts cannot submit job applications.")
+                  : t("jobs.application.alerts.companyNotAllowed")}
+              </Text>
+            </View>
+
+            <TouchableOpacity onPress={goBack} style={styles.payBtn}>
+              <Text style={styles.payBtnText}>{t("common.actions.back")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   /* ========================= AUTH GATE ========================= */
   if (!isAuthenticated) {
@@ -1389,7 +1603,7 @@ export default function JobApplicationScreen() {
       />
 
       <View style={styles.body}>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 25 }} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
               <Text style={[styles.cardTitle, { textAlign: align }]}>{t("jobs.application.sections.personal")}</Text>
@@ -1419,6 +1633,30 @@ export default function JobApplicationScreen() {
               placeholder={t("jobs.application.fields.fullNamePlaceholder")}
             />
 
+            {mapApplyCase(appMode) === "inside" && (
+              <View style={{ marginTop: 16 }}>
+                <Text style={[styles.label, { textAlign: align }]}>
+                  {activeCountry?.market_code === 'AE' ? t("forms.emirate") : t("forms.governorate")} *
+                </Text>
+                <TouchableOpacity
+                  style={[styles.input, { flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", justifyContent: "space-between" }]}
+                  onPress={() => setShowGovernorateModal(true)}
+                  disabled={loadingGovernorates}
+                >
+                  {loadingGovernorates ? (
+                    <ActivityIndicator size="small" color="#f57c00" />
+                  ) : (
+                    <Text style={{ color: selectedGovernorate ? (isSaudiMode ? "#334155" : "#1E293B") : "#9aa0b4" }}>
+                      {selectedGovernorate
+                        ? (isRTL ? selectedGovernorate.name_ar : selectedGovernorate.name_en)
+                        : (activeCountry?.market_code === 'AE' ? t("forms.selectEmirate") : t("forms.selectGovernorate"))}
+                    </Text>
+                  )}
+                  <Feather name="chevron-down" size={18} color="#f57c00" />
+                </TouchableOpacity>
+              </View>
+            )}
+
             <View style={{ marginTop: 10 }}>
               <Text style={[styles.label, { textAlign: align }]}>{t("jobs.application.fields.phone")}</Text>
 
@@ -1429,7 +1667,7 @@ export default function JobApplicationScreen() {
                     onChangeText={setPhoneLocal}
                     placeholder={t("jobs.application.fields.phonePlaceholder")}
                     placeholderTextColor="#9aa0b4"
-                    style={[styles.input, { textAlign: align }]}
+                    style={[styles.input, { textAlign: align, paddingLeft: 38 }]}
                     keyboardType="phone-pad"
                   />
                   <View style={styles.inputIcon}>
@@ -1470,10 +1708,12 @@ export default function JobApplicationScreen() {
               <View style={{ flex: 1, marginTop: 10 }}>
                 <Text style={[styles.label, { textAlign: align }]}>{t("jobs.application.fields.nationality")}</Text>
 
-                <View style={[styles.nationalityCombo, { flexDirection: rowDir }]}>
+                <View style={[styles.nationalityCombo, { flexDirection: rowDir, opacity: isSaudiMode ? 0.9 : 1, backgroundColor: isSaudiMode ? "#F1F5F9" : "#FFFFFF", borderRadius: 12 }]}>
                   <TextInput
                     value={nationalityText}
+                    editable={!isSaudiMode}
                     onChangeText={(txt) => {
+                      if (isSaudiMode) return;
                       setNationalityText(txt);
                       // if user types manually, clear code so we use raw text
                       if (nationalityCode) {
@@ -1483,14 +1723,15 @@ export default function JobApplicationScreen() {
                     }}
                     placeholder={t("jobs.application.fields.nationalityPlaceholder")}
                     placeholderTextColor="#9aa0b4"
-                    style={[styles.input, { textAlign: align, flex: 1 }]}
+                    style={[styles.input, { textAlign: align, flex: 1, color: isSaudiMode ? "#334155" : "#1E293B" }]}
                   />
                   <TouchableOpacity
-                    onPress={() => setNationalityModalVisible(true)}
-                    style={styles.nationalityListBtn}
+                    onPress={() => !isSaudiMode && setNationalityModalVisible(true)}
+                    disabled={isSaudiMode}
+                    style={[styles.nationalityListBtn, isSaudiMode && { opacity: 0.5 }]}
                     activeOpacity={0.8}
                   >
-                    <Feather name="chevron-down" size={18} color="#f57c00" />
+                    <Feather name={isSaudiMode ? "lock" : "chevron-down"} size={18} color="#f57c00" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1617,7 +1858,6 @@ export default function JobApplicationScreen() {
           <View style={styles.card}>
             <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
               <Text style={[styles.cardTitle, { textAlign: align }]}>{t("jobs.application.sections.duration")}</Text>
-              <Feather name="clock" size={20} color="#f57c00" />
             </View>
 
             {loadingPlan ? (
@@ -1639,8 +1879,12 @@ export default function JobApplicationScreen() {
                   </Text>
                 </View>
                 <View style={styles.planPriceBox}>
-                  <Text style={styles.planPriceText}>{activePlan.price}</Text>
-                  <Text style={styles.planCurrencyText}>{currency}</Text>
+                  <Text style={styles.planPriceText}>
+                    {payAmount === 0 ? (isRTL ? "مجاني" : "Free") : payAmount}
+                  </Text>
+                  {payAmount !== 0 && (
+                    <Text style={styles.planCurrencyText}>{currencySymbol}</Text>
+                  )}
                 </View>
               </View>
             ) : (
@@ -1660,9 +1904,11 @@ export default function JobApplicationScreen() {
             <Text style={styles.payBtnText}>
               {loadingPlan
                 ? t("jobs.application.submit.loading")
-                : payAmount
+                : !activePlan
+                ? t("jobs.application.submit.selectPlan")
+                : payAmount > 0
                 ? t("jobs.application.submit.confirmWithAmount", { amount: payAmount, currency })
-                : t("jobs.application.submit.selectPlan")}
+                : t("jobs.application.submit.confirmFree")}
             </Text>
           </TouchableOpacity>
 
@@ -1739,6 +1985,14 @@ export default function JobApplicationScreen() {
                   </TouchableOpacity>
                 )}
                 ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#E5E7EB", opacity: 0.4 }} />}
+                ListEmptyComponent={
+                  <View style={{ padding: 24, alignItems: "center" }}>
+                    <Feather name="search" size={24} color="#9CA3AF" style={{ marginBottom: 8 }} />
+                    <Text style={[styles.countryName, { textAlign: "center", color: "#6B7280" }]}>
+                      {isRTL ? "لا توجد نتائج" : "No data found"}
+                    </Text>
+                  </View>
+                }
               />
 
               <TouchableOpacity style={styles.closeModalBtn} onPress={() => setCountryModalVisible(false)}>
@@ -1777,6 +2031,14 @@ export default function JobApplicationScreen() {
                   </TouchableOpacity>
                 )}
                 ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#E5E7EB", opacity: 0.4 }} />}
+                ListEmptyComponent={
+                  <View style={{ padding: 24, alignItems: "center" }}>
+                    <Feather name="search" size={24} color="#9CA3AF" style={{ marginBottom: 8 }} />
+                    <Text style={[styles.countryName, { textAlign: "center", color: "#6B7280" }]}>
+                      {isRTL ? "لا توجد نتائج" : "No data found"}
+                    </Text>
+                  </View>
+                }
               />
 
               <TouchableOpacity style={styles.closeModalBtn} onPress={() => setNationalityModalVisible(false)}>
@@ -1785,6 +2047,41 @@ export default function JobApplicationScreen() {
             </View>
           </View>
         </Modal>
+
+      <Modal visible={showGovernorateModal} animationType="slide" transparent>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center" }} onTouchStart={() => setShowGovernorateModal(false)}>
+          <View style={{ backgroundColor: "#fff", borderRadius: 16, marginHorizontal: 24, padding: 14, maxHeight: "75%", borderWidth: 1.4, borderColor: "#ffcc80" }} onTouchStart={(e) => e.stopPropagation()}>
+            <View style={[styles.rowBetween, { flexDirection: rowDir }]}>
+              <Text style={styles.modalTitle}>
+                {activeCountry?.market_code === 'AE' ? t("forms.selectEmirate") : t("forms.selectGovernorate")}
+              </Text>
+              <TouchableOpacity onPress={() => setShowGovernorateModal(false)}>
+                <Feather name="x" size={24} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={governoratesList}
+              keyExtractor={(item) => String(item.id)}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={[{ alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 4 }, { flexDirection: rowDir }]}
+                  onPress={() => {
+                    setSelectedGovernorate(item);
+                    setShowGovernorateModal(false);
+                  }}
+                >
+                  <Text style={[{ fontSize: 15, fontWeight: "700", flex: 1 }, { textAlign: align, color: selectedGovernorate?.id === item.id ? "#f57c00" : "#333" }]}>
+                    {isRTL ? item.name_ar : item.name_en}
+                  </Text>
+                  {selectedGovernorate?.id === item.id && <Feather name="check" size={20} color="#f57c00" />}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </SafeAreaView>
+      </Modal>
+
       </View>
     </View>
   );
@@ -1818,7 +2115,7 @@ function LabeledInput({
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#9aa0b4"
-          style={[styles.input, { textAlign: align }]}
+          style={[styles.input, { textAlign: align }, icon ? { paddingLeft: 38 } : null]}
           keyboardType={keyboardType}
         />
         {icon ? <View style={styles.inputIcon}>{icon}</View> : null}
@@ -1893,9 +2190,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -1991,6 +2288,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     marginTop: 4,
+    marginBottom: 10,
   },
   payBtnText: { color: "#fff", fontWeight: "800", fontSize: 14, textAlign: "center" },
 

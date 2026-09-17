@@ -3,9 +3,19 @@
 const ar = {
   pin: {
     badge: "مثبت",
-    upgradeCta: "ترقية تثبيت الإعلان (10 د.ك / 7 أيام)",
+    upgradeButton: "ترقية تثبيت الإعلان",
+    upgradeCta: "ترقية تثبيت الإعلان ({{price}} د.ك / {{days}} أيام)",
     upgradeBlocked: "يمكن تثبيت الإعلانات النشطة والمدفوعة فقط.",
   },
+
+  forms: {
+    governorate: "المحافظة",
+    emirate: "الإمارة",
+    selectGovernorate: "اختر المحافظة",
+    selectEmirate: "اختر الإمارة",
+    all: "الكل",
+  },
+
   settings: {
     title: "الإعدادات",
 
@@ -172,7 +182,7 @@ const ar = {
 
     // Buttons / CTAs
     buttonCompany: "دخول أصحاب الشركات وروّاد الأعمال",
-    buttonJobseeker: "دخول الباحثين عن عمل",
+    buttonJobseeker: "تسجيل دخول",
 
     dividerText: "أو",
     registerText: "إنشاء حساب جديد",
@@ -276,22 +286,22 @@ const ar = {
     companies_desc: "للإطلاع على وظائف المهن المقدّمة لكم",
     leadingCompaniesBadge: "زوار الشركات الرائدة على تطبيق دايركت {{n}}",
 
-    jobSeeker_inside: "قدم على الوظائف للعمل من داخل الكويت",
+    jobSeeker_inside: "قدم على الوظائف للعمل من داخل {{country}}",
     jobSeeker_inside_desc: "تصفح بين القطاعات والمهن وقدّم على ما يناسبك",
 
-    jobSeeker_outside: "قدم على الوظائف من الخارج للتوظيف داخل الكويت",
+    jobSeeker_outside: "قدم على الوظائف من الخارج للتوظيف داخل {{country}}",
     jobSeeker_outside_desc: "تصفح بين القطاعات والمهن وقدّم على ما يناسبك",
     TEST: "أطلع على المقدمين على وظائف في جميع القطاعات والمهن",
-    jobSeeker_partTime: "قدم على الوظائف الإضافية من داخل الكويت",
+    jobSeeker_partTime: "قدم على الوظائف الإضافية من داخل {{country}}",
     jobSeeker_partTime_desc: "تصفح القطاعات والمهن للدوام جزئي ",
     jobSeeker_partTime_d: "بإذن عمل مؤقت",
   },
   view: {
-    t1: "شاهد إعلانات الباحثون عن عمل داخل الكويت",
-    t2: "عرض إعلانات الباحثين داخل الكويت حسب القطاع والمهنة",
+    t1: "شاهد إعلانات الباحثون عن عمل داخل {{country}}",
+    t2: "عرض إعلانات الباحثين داخل {{country}} حسب القطاع والمهنة",
     t3: "شاهد إعلانات الباحثون عن العمل من الخارج",
-    t4: "للتوظيف داخل الكويت ",
-    t5: "شاهد إعلانات الوظائف الإضافية من داخل الكويت",
+    t4: "للتوظيف داخل {{country}}",
+    t5: "شاهد إعلانات الوظائف الإضافية من داخل {{country}}",
     t6: "عرض إعلانات الدوام الجزئي",
   },
   onboarding: {
@@ -494,10 +504,11 @@ const ar = {
     sectorFallback: "القطاع المختار",
     selectedProfessionFallback: "مهنة مختارة",
 
-    headerInside: "عرض المتقدمين من داخل الكويت",
-    headerOutside: "عرض المتقدمين من خارج الكويت للعمل داخل الكويت",
-    headerExtra: "عرض المتقدمين للدوام الإضافي داخل الكويت",
-    headerAll: "عرض جميع المتقدمين (داخل الكويت + خارج الكويت + دوام إضافي)",
+    headerInside: "عرض المتقدمين من داخل {{country}}",
+    headerOutside: "عرض المتقدمين من خارج {{country}} للعمل داخل {{country}}",
+    headerExtra: "عرض المتقدمين للدوام الإضافي داخل {{country}}",
+    headerAll:
+      "عرض جميع المتقدمين (داخل {{country}} + خارج {{country}} + دوام إضافي)",
 
     searchPlaceholder: "ابحث بالاسم أو الجنسية...",
     metaNationalityPrefix: "الجنسية: ",
@@ -510,9 +521,9 @@ const ar = {
     filterPinnedNotPinned: "غير مثبّت فقط",
     filterPinnedNotLabel: "غير مميز فقط",
 
-    yearsMenuTitle: "كم سنة داخل الكويت",
+    yearsMenuTitle: "كم سنة داخل {{country}}",
     yearsAll: "كل السنوات",
-    yearsInsidePrefix: "داخل الكويت {{years}} سنة",
+    yearsInsidePrefix: "داخل {{country}} {{years}} سنة",
     badgeYearsDefault: "سنوات الخبرة غير محددة",
 
     nationalityMenuTitle: "تصفية حسب الدولة / الجنسية",
@@ -537,6 +548,7 @@ const ar = {
     ok: "موافق",
     errorTitle: "خطأ",
     successTitle: "تم بنجاح",
+    success: "تم بنجاح",
     errors: {
       generic: "حدث خطأ ما. حاول مرة أخرى.",
       unexpected: "حدث خطأ غير متوقع. حاول مرة أخرى.",
@@ -578,8 +590,8 @@ const ar = {
       subtitleAll: "اختر القطاع لعرض جميع المتقدمين",
       subtitleExtra: "اختر القطاع لعرض المتقدمين على الوظائف الإضافية / الجزئية",
       subtitleOutside:
-        "اختر القطاع لعرض المتقدمين من خارج الكويت للعمل داخل الكويت",
-      subtitleInside: "اختر القطاع لعرض المتقدمين من داخل الكويت",
+        "اختر القطاع لعرض المتقدمين من خارج {{country}} للعمل داخل {{country}}",
+      subtitleInside: "اختر القطاع لعرض المتقدمين من داخل {{country}}",
     },
   },
 
@@ -589,9 +601,11 @@ const ar = {
       availableSectors: "القطاعات المتاحة",
       subtitle: {
         all: "اختر القطاع لعرض جميع المتقدمين",
-        extra: "اختر القطاع للوظائف الاضافية او الدوامات الجزئية داخل الكويت",
-        outside: "اختر القطاع لعرض المتقدمين من خارج الكويت للعمل داخل الكويت",
-        inside: "اختر القطاع لعرض المتقدمين من داخل الكويت",
+        extra:
+          "اختر القطاع للوظائف الاضافية او الدوامات الجزئية داخل {{country}}",
+        outside:
+          "اختر القطاع لعرض المتقدمين من خارج {{country}} للعمل داخل {{country}}",
+        inside: "اختر القطاع لعرض المتقدمين من داخل {{country}}",
       },
       sector: {
         construction: "قطاع المقاولات",
@@ -616,9 +630,9 @@ const ar = {
       availableSectors: "القطاعات المتاحة",
       subtitle: {
         companyFallback: "اختر القطاع لعرض المهن أو المتقدمين",
-        inside_kw: "اختر القطاع للوظائف داخل الكويت عبر تطبيق دايريكت",
-        outside_kw: "اختر القطاع للتوظيف من خارج الكويت عبر تطبيق دايريكت",
-        part_time_kw: "اختر القطاع للوظائف الإضافية / الجزئية داخل الكويت",
+        inside_kw: "اختر القطاع للوظائف داخل {{country}} عبر تطبيق دايريكت",
+        outside_kw: "اختر القطاع للتوظيف من خارج {{country}} عبر تطبيق دايريكت",
+        part_time_kw: "اختر القطاع للوظائف الإضافية / الجزئية داخل {{country}}",
         default: "اختر القطاع المناسب لتصفح الوظائف المتاحة",
       },
       sector: {
@@ -713,9 +727,9 @@ const ar = {
       selectedJobFallback: "الوظيفة المختارة",
 
       mode: {
-        inside: "طلب توظيف من داخل الكويت.",
-        outside: "طلب توظيف من خارج الكويت للعمل داخل الكويت.",
-        partTime: "طلب توظيف دوام جزئي من داخل الكويت.",
+        inside: "طلب توظيف من داخل {{country}}.",
+        outside: "طلب توظيف من خارج {{country}} للعمل داخل {{country}}.",
+        partTime: "طلب توظيف دوام جزئي من داخل {{country}}.",
       },
 
       auth: {
@@ -731,7 +745,7 @@ const ar = {
         experience: "الخبرة والسيرة الذاتية",
         partTime: "نوع الدوام الجزئي المطلوب",
         attachments: "المرفقات",
-        duration: "اختيار مدة ظهور اعلانك لأصحاب الشركات",
+        duration: " مدة ظهور اعلانك لأصحاب الشركات",
       },
 
       fields: {
@@ -789,6 +803,7 @@ const ar = {
         selectPlan: "اختر خطة", // ← NEW
         selectDuration: "اختر نوع الإعلان لإتمام الطلب",
         confirmWithAmount: "تأكيد الطلب بقيمة {{amount}} {{currency}}",
+        confirmFree: "تأكيد الطلب مجاناً", // ← NEW
       },
 
       privacy: "",
@@ -899,22 +914,6 @@ const ar = {
         "wed": "الأربعاء",
         "thu": "الخميس",
         "fri": "الجمعة",
-      },
-    },
-    detailss: {
-      headerSubtitle: "سجل إعلاناتك وتفاصيلها",
-      alerts: {
-        "deletedMsg": "تم حذف الإعلان بنجاح.",
-
-        "chooseRenewDuration": "اختر مدة التجديد:",
-        "updateNoPermission": "لا تملك صلاحية تعديل/تجديد هذا الإعلان.",
-
-        "renewedTitle": "تم التجديد",
-        "renewedMsg": "تم تجديد الإعلان لمدة {{days}} يوم.",
-        "renewedMsg30": "تم تجديد الإعلان لمدة 30 يوم.",
-      },
-      actions: {
-        edit: "تعديل الإعلان",
       },
     },
     edit: {
@@ -1054,7 +1053,11 @@ const ar = {
         renewedMsg: "تم تجديد الإعلان لمدة {{days}} يوم.",
         renewError: "حدث خطأ أثناء تجديد الإعلان.",
         deleteBtn: "حذف",
-        chooseRenewDuration: "اختر مدة التجديد:", // ← جديد
+        deletedMsg: "تم حذف الإعلان بنجاح.",
+        deleteNoPermission: "لا تملك صلاحية حذف هذا الإعلان.",
+        updateNoPermission: "لا تملك صلاحية تعديل/تجديد هذا الإعلان.",
+        titleNotice: "تنبيه",
+        chooseRenewDuration: "اختر مدة التجديد:",
       },
     },
     pending: {
@@ -1877,6 +1880,9 @@ const sectorBrowse = {
     callRequired: "رقم الاتصال المباشر مطلوب",
     invalidNumber: "يجب أن يحتوي رقم الهاتف على أرقام فقط",
     numberTooShort: "الرقم يبدو قصيراً للدولة المختارة. هل تريد المتابعة؟",
+    jobVacancyRejectedTitle: "إعلان توظيف غير مصرح به",
+    jobVacancyRejectedMsg:
+      "عذراً، يمنع نشر إعلانات التوظيف والوظائف الشاغرة ضمن البنرات التجارية. لنشر إعلان وظيفة، يرجى استخدام قسم نشر الوظائف المخصص.",
     error: "خطأ",
   },
   manage: {
@@ -1950,6 +1956,29 @@ const sectorBrowse = {
   cannotStart: "تعذر بدء المحادثة.",
   noCompany:
     "تعذر العثور على ملف شركتك. يرجى التأكد من تسجيل الدخول بحساب شركة.",
+  auth: {
+    errors: {
+      register_failed: "فشل إنشاء الحساب. حاول مرة أخرى.",
+      account_exists:
+        "يوجد حساب مسجل بهذا البريد الإلكتروني. يرجى تسجيل الدخول.",
+      login_failed: "فشل تسجيل الدخول. حاول مرة أخرى.",
+      invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      account_not_found: "بيانات الحساب غير موجودة. يرجى إنشاء حساب جديد.",
+      two_factor_disabled: "التحقق بخطوتين غير مفعّل.",
+      rate_limited:
+        "محاولات كثيرة جداً. يرجى الانتظار 15 دقيقة ثم المحاولة مجدداً.",
+      email_unconfirmed:
+        "بريدك الإلكتروني غير مؤكد بعد. يرجى إدخال رمز التحقق المرسل إليك.",
+      verify_failed: "فشل التحقق. يرجى التأكد من الرمز والمحاولة مجدداً.",
+    },
+    rateLimit: {
+      title: "تجاوزت الحد المسموح",
+      msg:
+        "لقد تجاوزت الحد الأقصى لعدد المحاولات. يرجى الانتظار 15 دقيقة ثم المحاولة مجدداً.",
+      deleteAccountMsg:
+        "محاولات حذف كثيرة جداً. يرجى الانتظار 15 دقيقة ثم المحاولة مجدداً.",
+    },
+  },
 };
 
 export default ar;

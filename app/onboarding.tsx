@@ -105,6 +105,9 @@ function createStyles(screenWidth: number, insets: { top: number; bottom: number
     },
     topRow: {
       width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
       paddingHorizontal: 28,
       paddingTop: insets.top > 0 ? insets.top + 6 : (Platform.OS === "ios" ? 44 : 16),
       paddingBottom: 8,
@@ -244,7 +247,7 @@ function createStyles(screenWidth: number, insets: { top: number; bottom: number
 export default function OnboardingScreen() {
   const router = useRouter();
   const t = useT();
-  const { lang, dir } = useI18n();
+  const { lang, dir, setLanguage } = useI18n();
   const isRTL = dir === "rtl";
   const isArabic = lang === "ar";
   const singlePress = useSinglePress();
@@ -346,7 +349,7 @@ export default function OnboardingScreen() {
   const finishOnboarding = useCallback(() => {
     singlePress(async () => {
       await markOnboardingDone();
-      router.replace("/");
+      router.replace("/auth/login" as any);
     });
   }, [markOnboardingDone, router, singlePress]);
 
@@ -371,6 +374,12 @@ export default function OnboardingScreen() {
       }
     });
   }, [index, singlePress, toOffsetX]);
+
+  const toggleLanguage = useCallback(() => {
+    singlePress(() => {
+      setLanguage(lang === "ar" ? "en" : "ar");
+    });
+  }, [lang, setLanguage, singlePress]);
 
   const F = useMemo(
     () => ({
@@ -416,7 +425,11 @@ export default function OnboardingScreen() {
       />
 
       <View style={styles.safeArea}>
-            <View style={[styles.topRow, { justifyContent: isRTL ? "flex-start" : "flex-end" }]}>
+            <View style={[styles.topRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <TouchableOpacity onPress={toggleLanguage} activeOpacity={0.7} style={styles.skipBtn}>
+                <Text style={[styles.skipText, F.medium]}>{lang === 'ar' ? 'English' : 'عربي'}</Text>
+              </TouchableOpacity>
+              
               {index < SLIDES.length - 1 ? (
                 <TouchableOpacity onPress={finishOnboarding} activeOpacity={0.7} style={styles.skipBtn}>
                   <Text style={[styles.skipText, F.medium]}>{t("onboarding.actions.skip")}</Text>
@@ -437,14 +450,14 @@ export default function OnboardingScreen() {
                 [{ nativeEvent: { contentOffset: { x: scrollX } } }],
                 { useNativeDriver: false }
               )}
-              style={styles.scrollView}
+              style={[styles.scrollView, !isRTL && { transform: [{ scaleX: -1 }] }]}
               contentContainerStyle={styles.scrollContent}
             >
               {SLIDES.map((slide, i) => {
                 const isLastSlide = i === SLIDES.length - 1;
 
                 return (
-                  <View key={slide.id} style={styles.slide}>
+                  <View key={slide.id} style={[styles.slide, !isRTL && { transform: [{ scaleX: -1 }] }]}>
                     <BlurView
                       intensity={80}
                       tint="light"
@@ -472,7 +485,7 @@ export default function OnboardingScreen() {
                       </View>
 
                       <View
-                        style={[styles.dotsContainer, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+                        style={[styles.dotsContainer, { flexDirection: !isRTL ? "row-reverse" : "row" }]}
                       >
                         {SLIDES.map((s, dotIndex) => {
                           const isActive = dotIndex === i;
@@ -504,7 +517,7 @@ export default function OnboardingScreen() {
                                 end={{ x: 0, y: 1 }}
                                 style={styles.navCircleGradient}
                               >
-                                <Feather name="chevron-right" size={22} color="#ffffff" />
+                                <Feather name={isRTL ? "chevron-right" : "chevron-left"} size={22} color="#ffffff" />
                               </LinearGradient>
                             </TouchableOpacity>
 
@@ -520,7 +533,7 @@ export default function OnboardingScreen() {
                                   end={{ x: 0, y: 1 }}
                                   style={styles.navCircleGradient}
                                 >
-                                  <Feather name="chevron-left" size={22} color="#ffffff" />
+                                  <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={22} color="#ffffff" />
                                 </LinearGradient>
                               </TouchableOpacity>
                             ) : (

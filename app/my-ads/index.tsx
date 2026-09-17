@@ -16,9 +16,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useT, useI18n } from "@/i18n/I18nProvider";
@@ -723,40 +722,6 @@ export default function MyAdsListScreen() {
     );
   }, [dirRow, filter, t]);
 
-  if (!isAuthenticated) {
-    return (
-      <View style={styles.container}>
-        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
-          <View style={[styles.headerRow, dirRow]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
-
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, dirText]}>
-                {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
-              </Text>
-              <Text style={[styles.headerSub, dirText]}>
-                {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
-              </Text>
-            </View>
-          </View>
-        </SafeAreaView>
-
-        <View style={{ padding: 16 }}>
-          <View style={styles.card}>
-            <Text style={[styles.title, dirText]}>
-              {t("jobs.application.auth.loginToContinue", { defaultValue: "Login to continue" } as any)}
-            </Text>
-            <TouchableOpacity style={[styles.primaryBtn, { marginTop: 12 }]} onPress={() => router.push("/auth/login" as any)}>
-              <Text style={styles.primaryBtnText}>{t("jobs.application.auth.loginBtn", { defaultValue: "Login" } as any)}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
@@ -764,7 +729,7 @@ export default function MyAdsListScreen() {
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, dirRow]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={{ flex: 1 }}>
@@ -778,55 +743,67 @@ export default function MyAdsListScreen() {
         </View>
       </SafeAreaView>
 
-      <FlatList
-        data={visibleItems}
-        keyExtractor={(x) => x.id}
-        renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchPage({ topRefresh: true })} />}
-
-        ListHeaderComponent={<View style={{ marginBottom: 12 }}>{FilterBar}</View>}
-
-        onMomentumScrollBegin={() => { onMomentumRef.current = true; }}
-        onEndReachedThreshold={0.35}
-        onEndReached={() => {
-          // ✅ يمنع ضربتين على طول
-          if (!onMomentumRef.current) return;
-          onMomentumRef.current = false;
-          if (!fetchingMore && hasMoreRef.current) fetchPage({ reset: false });
-        }}
-
-        ListFooterComponent={
-          <View style={{ paddingVertical: 14 }}>
-            {fetchingMore ? (
-              <View style={{ alignItems: "center", gap: 10 }}>
-                <ActivityIndicator />
-                <Text style={{ fontWeight: "800", color: "#6B7280" }}>{isRTL ? "جار التحميل..." : "Loading..."}</Text>
-              </View>
-            ) : !hasMore ? (
-              <Text style={{ textAlign: "center", fontWeight: "800", color: "#6B7280" }}>
-                {isRTL ? "انتهت النتائج" : "No more results"}
-              </Text>
-            ) : null}
-          </View>
-        }
-
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        updateCellsBatchingPeriod={50}
-        windowSize={7}
-        removeClippedSubviews={true}
-
-        showsVerticalScrollIndicator={false}
-
-        ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Text style={[styles.emptyTitle, dirText]}>
-              {t("profile.applications.none", { defaultValue: "No ads yet." } as any)}
+      {!isAuthenticated ? (
+        <View style={{ padding: 16 }}>
+          <View style={styles.card}>
+            <Text style={[styles.title, dirText]}>
+              {t("jobs.application.auth.loginToContinue", { defaultValue: "Login to continue" } as any)}
             </Text>
+            <TouchableOpacity style={[styles.primaryBtn, { marginTop: 12 }]} onPress={() => router.push("/auth/login" as any)}>
+              <Text style={styles.primaryBtnText}>{t("jobs.application.auth.loginBtn", { defaultValue: "Login" } as any)}</Text>
+            </TouchableOpacity>
           </View>
-        }
-      />
+        </View>
+      ) : (
+        <FlatList
+          data={visibleItems}
+          keyExtractor={(x) => x.id}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchPage({ topRefresh: true })} />}
+
+          ListHeaderComponent={<View style={{ marginBottom: 12 }}>{FilterBar}</View>}
+
+          onMomentumScrollBegin={() => { onMomentumRef.current = true; }}
+          onEndReachedThreshold={0.35}
+          onEndReached={() => {
+            if (!onMomentumRef.current) return;
+            onMomentumRef.current = false;
+            if (!fetchingMore && hasMoreRef.current) fetchPage({ reset: false });
+          }}
+
+          ListFooterComponent={
+            <View style={{ paddingVertical: 14 }}>
+              {fetchingMore ? (
+                <View style={{ alignItems: "center", gap: 10 }}>
+                  <ActivityIndicator />
+                  <Text style={{ fontWeight: "800", color: "#6B7280" }}>{isRTL ? "جار التحميل..." : "Loading..."}</Text>
+                </View>
+              ) : !hasMore ? (
+                <Text style={{ textAlign: "center", fontWeight: "800", color: "#6B7280" }}>
+                  {isRTL ? "انتهت النتائج" : "No more results"}
+                </Text>
+              ) : null}
+            </View>
+          }
+
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          updateCellsBatchingPeriod={50}
+          windowSize={7}
+          removeClippedSubviews={true}
+
+          showsVerticalScrollIndicator={false}
+
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Text style={[styles.emptyTitle, dirText]}>
+                {t("profile.applications.none", { defaultValue: "No ads yet." } as any)}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -849,9 +826,9 @@ const styles = StyleSheet.create({
   },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",

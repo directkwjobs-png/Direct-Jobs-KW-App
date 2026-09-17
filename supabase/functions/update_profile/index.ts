@@ -119,6 +119,8 @@ serve(async (req) => {
   const desiredRoleFromMeta =
     (user.user_metadata?.role === "company" || user.user_metadata?.role === "employer")
       ? "company"
+      : user.user_metadata?.role === "advertiser"
+      ? "advertiser"
       : "job_seeker";
 
   const { data: existingProfile } = await admin

@@ -281,7 +281,7 @@ export default function ChatsIndexScreen() {
       )
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "app_chat_messages" },
+        { event: "*", schema: "public", table: "app_chat_messages" },
         () => {
           fetchRooms();
           refreshUnread();
@@ -331,26 +331,22 @@ export default function ChatsIndexScreen() {
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  if (!isAuthenticated) {
-    return (
-      <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
-        <View style={styles.emptyWrap}>
-          <Feather name="lock" size={52} color="#ddd" />
-          <Text style={styles.emptyTitle}>{t("chat.pleaseLogin")}</Text>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-
       {/* ── Header: Plain white, title right-aligned (Figma design) ── */}
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>
           {t("chat.title")}
         </Text>
       </View>
+
+      {!isAuthenticated ? (
+        <View style={styles.emptyWrap}>
+          <Feather name="lock" size={52} color="#ddd" />
+          <Text style={styles.emptyTitle}>{t("chat.pleaseLogin")}</Text>
+        </View>
+      ) : (
+        <>
 
       {/* ── Search bar: gray pill, no border shadow (Figma design) ── */}
       <View style={styles.searchBarWrap}>
@@ -427,6 +423,8 @@ export default function ChatsIndexScreen() {
           removeClippedSubviews={false}
         />
       )}
+      </>
+    )}
     </View>
   );
 }

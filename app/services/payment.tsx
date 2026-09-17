@@ -38,10 +38,10 @@ export default function ServicesPaymentScreen() {
           return;
         }
         if (!serviceId) throw new Error("serviceId missing");
-        const { data, error } = await supabase.functions.invoke("payzah_init", {
+        const { data, error } = await supabase.functions.invoke("init_payment", {
           body: { ad_type: "service", ad_id: serviceId, payment_kind: paymentKind || "direct_ad" },
         });
-        console.log("[services][payment] payzah_init response", { data, error });
+        console.log("[services][payment] init_payment response", { data, error });
         if (error) {
           const normalized = normalizeInvokeError(error, data);
           throw new Error(

@@ -23,10 +23,8 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { JobsProvider } from "@/contexts/JobsContext";
 import { GlobalCatalogFilterProvider } from "@/contexts/GlobalCatalogFilterContext";
 import { SmartFilterOverlayProvider } from "@/contexts/SmartFilterOverlayContext";
-import { WalkthroughProvider, useWalkthrough } from "@/contexts/WalkthroughContext";
 import GlobalSmartFilterHost from "@/src/components/GlobalSmartFilterHost";
 import GlobalBottomNav from "@/src/components/GlobalBottomNav";
-import SpotlightView from "@/src/components/SpotlightView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
@@ -380,7 +378,7 @@ function AppIntroSplash({
 
 const splashStyles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 9999,
@@ -501,6 +499,7 @@ function pathnameOmitsGlobalBottomNav(pathname: string | undefined) {
   if (!pathname) return false;
   if (pathname === "/onboarding" || pathname === "/payment-result") return true;
   if (pathname.endsWith("/payment")) return true;
+  if (pathname.includes("/commercial/")) return true;
   return false;
 }
 
@@ -530,7 +529,6 @@ function AppShell() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const omitBottomNav = pathnameOmitsGlobalBottomNav(pathname);
-  const { startWalkthrough } = useWalkthrough();
 
   return (
     <LinearGradient
@@ -539,7 +537,7 @@ function AppShell() {
       end={{ x: 1, y: 0 }}
       style={{ flex: 1 }}
     >
-      <StatusBar style="light" backgroundColor="#f57c00" />
+      <StatusBar style="light" />
       <View style={{ flex: 1, backgroundColor: "#f5f5f5" }}>
         <RootLayoutNav />
       </View>
@@ -552,9 +550,6 @@ function AppShell() {
           onFinish={() => setShowIntro(false)}
         />
       )}
-
-      {/* ✅ Walkthrough overlay — only active on Home or for global nav targets */}
-      {pathname === "/" && <SpotlightView />}
     </LinearGradient>
   );
 }
@@ -581,9 +576,7 @@ export default function RootLayout() {
               <GlobalCatalogFilterProvider>
                 <SmartFilterOverlayProvider>
                   <JobsProvider>
-                    <WalkthroughProvider>
-                      <AppShell />
-                    </WalkthroughProvider>
+                    <AppShell />
                   </JobsProvider>
                 </SmartFilterOverlayProvider>
               </GlobalCatalogFilterProvider>

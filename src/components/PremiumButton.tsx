@@ -266,7 +266,7 @@ export default function PremiumButton({
           colors={stops}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
-          style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
         />
         {innerContent}
       </AnimatedTouchable>

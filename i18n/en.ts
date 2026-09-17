@@ -3,7 +3,8 @@
 const en = {
   pin: {
     badge: "Pinned",
-    upgradeCta: "Pin Upgrade (10 KWD / 7 days)",
+    upgradeButton: "Pin Upgrade",
+    upgradeCta: "Pin Upgrade ({{price}} KWD / {{days}} days)",
     upgradeBlocked: "Only active paid ads can be pinned.",
   },
   onboarding: {
@@ -11,19 +12,23 @@ const en = {
     goalsBadge: "Goals",
     slide1: {
       title: "Your next job starts here",
-      line1: "Discover career opportunities that match your skills and ambitions across various sectors.",
+      line1:
+        "Discover career opportunities that match your skills and ambitions across various sectors.",
     },
     slide2: {
       title: "Opportunities designed for you",
-      line1: "Get job recommendations built on your experience and professional interests.",
+      line1:
+        "Get job recommendations built on your experience and professional interests.",
     },
     slide3: {
       title: "Apply easily and connect with confidence",
-      line1: "Apply for jobs directly and track your applications through a smooth and clear experience.",
+      line1:
+        "Apply for jobs directly and track your applications through a smooth and clear experience.",
     },
     slide4: {
       title: "Keep track of your applications first-hand",
-      line1: "Stay informed of the hiring stages and updates of your applications in one place.",
+      line1:
+        "Stay informed of the hiring stages and updates of your applications in one place.",
       subtitleTop: "Ready to get STARTED?",
     },
     login: {
@@ -36,9 +41,14 @@ const en = {
       skip: "Skip",
     },
   },
-    
 
-
+  forms: {
+    governorate: "Governorate",
+    emirate: "Emirate",
+    selectGovernorate: "Select Governorate",
+    selectEmirate: "Select Emirate",
+    all: "All",
+  },
 
   settings: {
     title: "Settings",
@@ -87,351 +97,367 @@ const en = {
     replay_walkthrough_confirm: "Replay",
   },
 
-
-jobSectorPick: {
-  v2: {
-    headerTitle: "Select a sector",
-    availableSectors: "Available sectors",
-    subtitle: {
-      default: "Choose the right sector to view jobs / apply",
-      inside_kw: "Inside Kuwait",
-      outside_kw: "Outside Kuwait (to work in Kuwait)",
-      part_time_kw: "Part-time inside Kuwait",
-      companyFallback: "Choose a sector",
-    },
-    sector: {
-      construction: "Construction",
-      medical: "Medical",
-      delivery: "Delivery",
-      food: "Food",
-      education: "Education",
-      beauty: "Beauty",
-      accounting: "Accounting",
-      legal: "Legal",
-      engineering: "Engineering",
-      other: "Other",
-      social_media: "Social Media",
-      technicians: "Technicians",
-      banking_money_exchange: "Banking & money exchange sector",
-      security_guarding: "Security & guarding sector",
+  jobSectorPick: {
+    v2: {
+      headerTitle: "Select a sector",
+      availableSectors: "Available sectors",
+      subtitle: {
+        default: "Choose the right sector to view jobs / apply",
+        inside_kw: "Inside {{country}}",
+        outside_kw: "Outside {{country}} (to work in {{country}})",
+        part_time_kw: "Part-time inside {{country}}",
+        companyFallback: "Choose a sector",
+      },
+      sector: {
+        construction: "Construction",
+        medical: "Medical",
+        delivery: "Delivery",
+        food: "Food",
+        education: "Education",
+        beauty: "Beauty",
+        accounting: "Accounting",
+        legal: "Legal",
+        engineering: "Engineering",
+        other: "Other",
+        social_media: "Social Media",
+        technicians: "Technicians",
+        banking_money_exchange: "Banking & money exchange sector",
+        security_guarding: "Security & guarding sector",
+      },
     },
   },
-},
 
-globalFilter: {
-  title: "Smart filters",
-  open: "Filters",
-  close: "Close filters",
-  filterProfession: "Filter profession",
-  mainSector: "Main sector",
-  subSector: "Sub sector",
-  profession: "Profession",
-  apply: "Apply",
-  reset: "Reset",
-  all: "All",
-},
-
-  // ✅ English
-changePassword: {
-title: "Change Password",
-updatingTitle: "Update Password",
-updatingHint: "For your account security, use a strong password and never share it with anyone.",
-
-currentPassword: "Current password",
-newPassword: "New password",
-confirmNewPassword: "Confirm new password",
-
-currentPlaceholder: "Enter current password",
-newPlaceholder: "Enter new password",
-confirmPlaceholder: "Re-enter new password",
-
-saveButton: "Save password",
-lockedButton: "Temporarily locked",
-
-redirectLoading: "Redirecting to the login page...",
-
-// Alerts
-alertTitleWarning: "Warning",
-alertFillAll: "Please fill in all fields.",
-alertNewTooShort: "New password must be at least 8 characters.",
-alertConfirmNotMatch: "Password confirmation does not match the new password.",
-alertNewSameAsOld: "The new password must be different from the current password.",
-
-alertTooManyAttempts: "Too many attempts. Try again in {{seconds}} seconds.",
-attemptsLeft: "Attempts left: {{left}}",
-
-alertErrorTitle: "Error",
-alertEmailMissing: "No email is linked to this account. Please log in again.",
-alertCurrentWrong: "Current password is incorrect.",
-alertGenericError: "An error occurred while changing the password. Please try again.",
-
-alertSuccessTitle: "Done",
-alertSuccessMsg: "Password changed successfully.",
-alertSuccessOk: "OK",
-},
-
-
-  // ✅ English
-forgotPassword: {
-title: "Forgot Password",
-
-// Stages
-recoverTitle: "Recover your account",
-setNewTitle: "Set a new password",
-hint: "Enter your email and we’ll send you a recovery link.",
-setNewHint: "Create a new password now.",
-
-// Labels / Placeholders
-emailLabel: "Email",
-emailPlaceholder: "Enter the email linked to your account",
-
-newPasswordLabel: "New password",
-newPasswordPlaceholder: "Enter a new password",
-
-confirmPasswordLabel: "Confirm password",
-confirmPasswordPlaceholder: "Re-enter the new password",
-
-// Buttons
-sendLinkBtn: "Send recovery link",
-resetButton: "Change password",
-backToRequest: "Back to sending the link",
-
-// Info messages
-recoveryReady: "Recovery link opened. You can now set a new password.",
-safeSuccessMsg:
-  "If this email is registered, a password reset link will be sent to it shortly.",
-passwordUpdatedMsg: "Password updated successfully. Please log in again.",
-
-// Cooldown
-cooldownMsg: "Please wait a moment before trying again.",
-
-// Alerts
-alertWarningTitle: "Warning",
-alertFillAll: "Please fill in all fields.",
-alertEmailInvalid: "Please enter a valid email address.",
-alertNewTooShort: "New password must be at least 6 characters.",
-alertConfirmNotMatch: "Passwords do not match.",
-
-alertErrorTitle: "Error",
-recoverySessionMissing:
-  "Recovery session not found. Please open the recovery link from your email first.",
-alertGenericError: "An unexpected error occurred. Please try again.",
-
-alertSuccessTitle: "Done",
-alertSuccessGoLogin: "Log in",
-},
-
-
-  // ✅ English
-login: {
-title: "Ready to start?",
-subtitleTop: "Log in now and choose the account type that suits you",
-subtitleSmall: "You can log in as a company/entrepreneur or as a job seeker",
-
-companyBtn: "Companies & Entrepreneurs",
-jobseekerBtn: "Job seekers",
-
-modeCompany: "Login for companies & entrepreneurs",
-modeJobseeker: "Login for job seekers",
-
-emailPlaceholder: "Email",
-passwordPlaceholder: "Password",
-
-// Loading states
-checkingSession: "Checking...",
-buttonLoading: "Logging in...",
-
-// Alerts / Errors
-alertErrorTitle: "Error",
-alertFillFields: "Please enter a valid email and password.",
-alertLoginFailed: "Couldn't log in. Please check your details and try again.",
-cooldownMsg: "Please wait a moment and try again.",
-noSessionMsg: "Signed in but no session was returned. Your email may be unverified or sign-in settings changed.",
-bannedMsg: "This account is suspended. Please contact support.",
-
-// Buttons / CTAs
-buttonCompany: "Login as Company/Entrepreneur",
-buttonJobseeker: "Login as Job Seeker",
-
-dividerText: "OR",
-registerText: "Create a new account",
-backToHome: "Back to home",
-forgotPassword: "Forgot your password?",
-},
-
-// ✅ English
-register: {
-// Titles / Subtitles
-title: "Create Account",
-subtitleCompany: "Create a company account to start posting jobs and ads.",
-subtitleJobseeker: "Create a job seeker account to apply easily.",
-
-// Placeholders
-fullNamePlaceholder: "Full name",
-companyNamePlaceholder: "Company name",
-emailPlaceholder: "Email",
-passwordPlaceholder: "Password",
-confirmPasswordPlaceholder: "Confirm password",
-nationalityPlaceholder: "Nationality",
-countryPlaceholder: "Country of Residency",
-selectNationalityTitle: "Select Nationality",
-selectCountryTitle: "Select Country of Residency",
-dropdownSearch: "Search...",
-
-// Buttons / CTAs
-buttonCompany: "Create Company Account",
-buttonJobseeker: "Create Job Seeker Account",
-loginCta: "Already have an account? Log in",
-backToHome: "Back",
-
-// Divider
-dividerText: "OR",
-
-// ✅ Terms checkbox/text
-acceptTerms: "I agree to the Terms & Conditions",
-mustAcceptTerms: "You must accept the Terms & Conditions before creating an account.",
-
-// Terms text
-termsTextPart1: "By creating an account, you agree to ",
-termsLink: "Terms & Conditions",
-termsTextPart2: " and the usage policy.",
-
-// Alerts / Messages
-alertGenericError: "Couldn't create the account. Please check your details and try again.",
-alertErrorTitle: "Error",
-alertFillJobseeker: "Please fill in all required fields.",
-alertFillCompany: "Please fill in all required fields.",
-alertPasswordTooShort: "Password is too short (minimum 6 characters).",
-alertPasswordMismatch: "Password confirmation does not match.",
-cooldownMsg: "Please wait a moment and try again.",
-alertSuccessTitle: "Done",
-alertSuccessMsg: "Account created successfully.",
-alertSuccessGoLogin: "Continue",
-partialSetupMsg:
-  "Your account was created, but some setup steps failed. Please try logging in again.",
-verifyEmailMsg:
-  "Account created. Please verify your email to activate the account, then log in.",
-},
-termSs: {
-  header: { title: "Terms & Conditions" },
-  accept: {
-    button: "I agree to the Terms & Conditions",
-    accepted: "Accepted",
-    saving: "Saving...",
-    alreadyAccepted: "Your acceptance of the terms has been saved.",
-    loginRequired: "Please log in first to complete the acceptance.",
-    failed: "Failed to save acceptance. Please try again.",
-    successTitle: "Done",
-    successMsg: "Your acceptance has been saved successfully.",
+  globalFilter: {
+    title: "Smart filters",
+    open: "Filters",
+    close: "Close filters",
+    filterProfession: "Filter profession",
+    mainSector: "Main sector",
+    subSector: "Sub sector",
+    profession: "Profession",
+    apply: "Apply",
+    reset: "Reset",
+    all: "All",
   },
-},
-// ✅ English
-adDetails: {
-basicInfoTitle: "Personal Information",
-fullNameLabel: "Full name",
-phoneLabel: "Phone",
-emailLabel: "Email",
-ageLabel: "Age",
-nationalityLabel: "Nationality",
-yearsExpLabel: "Years of experience",
-jobTitleLabel: "Job title",
-shortCvTitle: "Short bio",
-attachmentsTitle: "Attachments",
-
-cvTitle: "Resume (CV)",
-certificatesTitle: "Certificates / Attachments",
-noAttachments: "No attachments",
-certAttached: "Attachment",
-
-preview: "Preview",
-download: "Download",
-
-downloadSuccessTitle: "Downloaded",
-downloadSuccessMessage: "File saved successfully.",
-downloadErrorTitle: "Download failed",
-downloadErrorMessage: "Something went wrong while downloading the file.",
-
-fallbackName: "No name",
-defaultJobRole: "Unknown",
-defaultAge: "Unknown",
-defaultNationality: "Unknown",
-defaultYearsExp: "Unknown",
-defaultShortCv: "No bio provided.",
-
-webOpenedMsg: "Opened in the browser. Use the browser Download button to save it.",
-
-shiftTypeLabel: "Shift type",
-shiftTypeFallback: "Unknown",
-},
-
 
   // ✅ English
-applicants: {
-sectorFallback: "Selected sector",
-selectedProfessionFallback: "Selected profession",
+  changePassword: {
+    title: "Change Password",
+    updatingTitle: "Update Password",
+    updatingHint:
+      "For your account security, use a strong password and never share it with anyone.",
 
-headerInside: "Applicants inside Kuwait",
-headerOutside: "Applicants outside Kuwait (for work inside Kuwait)",
-headerExtra: "Extra shift applicants inside Kuwait",
-headerAll: "All applicants (Inside + Outside + Extra shift)",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    confirmNewPassword: "Confirm new password",
 
-searchPlaceholder: "Search by name or nationality...",
-metaNationalityPrefix: "Nationality: ",
+    currentPlaceholder: "Enter current password",
+    newPlaceholder: "Enter new password",
+    confirmPlaceholder: "Re-enter new password",
 
-filterPinnedTitle: "Filter by featured",
-filterPinnedAll: "All (featured)",
-filterPinnedAllLabel: "All (featured & not featured)",
-filterPinnedPinned: "Featured only",
-filterPinnedOnlyLabel: "Featured only",
-filterPinnedNotPinned: "Not featured only",
-filterPinnedNotLabel: "Not featured only",
+    saveButton: "Save password",
+    lockedButton: "Temporarily locked",
 
-yearsMenuTitle: "Years inside Kuwait",
-yearsAll: "All years",
-yearsInsidePrefix: "Inside Kuwait {{years}} years",
-badgeYearsDefault: "Years not specified",
+    redirectLoading: "Redirecting to the login page...",
 
-nationalityMenuTitle: "Filter by country / nationality",
-nationalityAll: "All nationalities",
+    // Alerts
+    alertTitleWarning: "Warning",
+    alertFillAll: "Please fill in all fields.",
+    alertNewTooShort: "New password must be at least 8 characters.",
+    alertConfirmNotMatch:
+      "Password confirmation does not match the new password.",
+    alertNewSameAsOld:
+      "The new password must be different from the current password.",
 
-pinnedLabel: "Featured",
+    alertTooManyAttempts:
+      "Too many attempts. Try again in {{seconds}} seconds.",
+    attemptsLeft: "Attempts left: {{left}}",
 
-// ✅ used in code but missing
-defaultName: "No name",
-adTitleFallback: "No ad title",
-emptyState: "No matching applicants right now.",
+    alertErrorTitle: "Error",
+    alertEmailMissing:
+      "No email is linked to this account. Please log in again.",
+    alertCurrentWrong: "Current password is incorrect.",
+    alertGenericError:
+      "An error occurred while changing the password. Please try again.",
 
-// optional
-shiftAll: "Shift: All",
-shiftMorning: "Shift: Morning",
-shiftEvening: "Shift: Evening",
-},
+    alertSuccessTitle: "Done",
+    alertSuccessMsg: "Password changed successfully.",
+    alertSuccessOk: "OK",
+  },
 
+  // ✅ English
+  forgotPassword: {
+    title: "Forgot Password",
+
+    // Stages
+    recoverTitle: "Recover your account",
+    setNewTitle: "Set a new password",
+    hint: "Enter your email and we’ll send you a recovery link.",
+    setNewHint: "Create a new password now.",
+
+    // Labels / Placeholders
+    emailLabel: "Email",
+    emailPlaceholder: "Enter the email linked to your account",
+
+    newPasswordLabel: "New password",
+    newPasswordPlaceholder: "Enter a new password",
+
+    confirmPasswordLabel: "Confirm password",
+    confirmPasswordPlaceholder: "Re-enter the new password",
+
+    // Buttons
+    sendLinkBtn: "Send recovery link",
+    resetButton: "Change password",
+    backToRequest: "Back to sending the link",
+
+    // Info messages
+    recoveryReady: "Recovery link opened. You can now set a new password.",
+    safeSuccessMsg:
+      "If this email is registered, a password reset link will be sent to it shortly.",
+    passwordUpdatedMsg: "Password updated successfully. Please log in again.",
+
+    // Cooldown
+    cooldownMsg: "Please wait a moment before trying again.",
+
+    // Alerts
+    alertWarningTitle: "Warning",
+    alertFillAll: "Please fill in all fields.",
+    alertEmailInvalid: "Please enter a valid email address.",
+    alertNewTooShort: "New password must be at least 6 characters.",
+    alertConfirmNotMatch: "Passwords do not match.",
+
+    alertErrorTitle: "Error",
+    recoverySessionMissing:
+      "Recovery session not found. Please open the recovery link from your email first.",
+    alertGenericError: "An unexpected error occurred. Please try again.",
+
+    alertSuccessTitle: "Done",
+    alertSuccessGoLogin: "Log in",
+  },
+
+  // ✅ English
+  login: {
+    title: "Ready to start?",
+    subtitleTop: "Log in now and choose the account type that suits you",
+    subtitleSmall:
+      "You can log in as a company/entrepreneur or as a job seeker",
+
+    companyBtn: "Companies & Entrepreneurs",
+    jobseekerBtn: "Job seekers",
+
+    modeCompany: "Login for companies & entrepreneurs",
+    modeJobseeker: "Login for job seekers",
+
+    emailPlaceholder: "Email",
+    passwordPlaceholder: "Password",
+
+    // Loading states
+    checkingSession: "Checking...",
+    buttonLoading: "Logging in...",
+
+    // Alerts / Errors
+    alertErrorTitle: "Error",
+    alertFillFields: "Please enter a valid email and password.",
+    alertLoginFailed:
+      "Couldn't log in. Please check your details and try again.",
+    cooldownMsg: "Please wait a moment and try again.",
+    noSessionMsg:
+      "Signed in but no session was returned. Your email may be unverified or sign-in settings changed.",
+    bannedMsg: "This account is suspended. Please contact support.",
+
+    // Buttons / CTAs
+    buttonCompany: "Login as Company/Entrepreneur",
+    buttonJobseeker: "Login",
+
+    dividerText: "OR",
+    registerText: "Create a new account",
+    backToHome: "Back to home",
+    forgotPassword: "Forgot your password?",
+  },
+
+  // ✅ English
+  register: {
+    // Titles / Subtitles
+    title: "Create Account",
+    subtitleCompany: "Create a company account to start posting jobs and ads.",
+    subtitleJobseeker: "Create a job seeker account to apply easily.",
+
+    // Placeholders
+    fullNamePlaceholder: "Full name",
+    companyNamePlaceholder: "Company name",
+    emailPlaceholder: "Email",
+    passwordPlaceholder: "Password",
+    confirmPasswordPlaceholder: "Confirm password",
+    nationalityPlaceholder: "Nationality",
+    countryPlaceholder: "Country of Residency",
+    selectNationalityTitle: "Select Nationality",
+    selectCountryTitle: "Select Country of Residency",
+    dropdownSearch: "Search...",
+
+    // Buttons / CTAs
+    buttonCompany: "Create Company Account",
+    buttonJobseeker: "Create Job Seeker Account",
+    loginCta: "Already have an account? Log in",
+    backToHome: "Back",
+
+    // Divider
+    dividerText: "OR",
+
+    // ✅ Terms checkbox/text
+    acceptTerms: "I agree to the Terms & Conditions",
+    mustAcceptTerms:
+      "You must accept the Terms & Conditions before creating an account.",
+
+    // Terms text
+    termsTextPart1: "By creating an account, you agree to ",
+    termsLink: "Terms & Conditions",
+    termsTextPart2: " and the usage policy.",
+
+    // Alerts / Messages
+    alertGenericError:
+      "Couldn't create the account. Please check your details and try again.",
+    alertErrorTitle: "Error",
+    alertFillJobseeker: "Please fill in all required fields.",
+    alertFillCompany: "Please fill in all required fields.",
+    alertPasswordTooShort: "Password is too short (minimum 6 characters).",
+    alertPasswordMismatch: "Password confirmation does not match.",
+    cooldownMsg: "Please wait a moment and try again.",
+    alertSuccessTitle: "Done",
+    alertSuccessMsg: "Account created successfully.",
+    alertSuccessGoLogin: "Continue",
+    partialSetupMsg:
+      "Your account was created, but some setup steps failed. Please try logging in again.",
+    verifyEmailMsg:
+      "Account created. Please verify your email to activate the account, then log in.",
+  },
+  termSs: {
+    header: { title: "Terms & Conditions" },
+    accept: {
+      button: "I agree to the Terms & Conditions",
+      accepted: "Accepted",
+      saving: "Saving...",
+      alreadyAccepted: "Your acceptance of the terms has been saved.",
+      loginRequired: "Please log in first to complete the acceptance.",
+      failed: "Failed to save acceptance. Please try again.",
+      successTitle: "Done",
+      successMsg: "Your acceptance has been saved successfully.",
+    },
+  },
+  // ✅ English
+  adDetails: {
+    basicInfoTitle: "Personal Information",
+    fullNameLabel: "Full name",
+    phoneLabel: "Phone",
+    emailLabel: "Email",
+    ageLabel: "Age",
+    nationalityLabel: "Nationality",
+    yearsExpLabel: "Years of experience",
+    jobTitleLabel: "Job title",
+    shortCvTitle: "Short bio",
+    attachmentsTitle: "Attachments",
+
+    cvTitle: "Resume (CV)",
+    certificatesTitle: "Certificates / Attachments",
+    noAttachments: "No attachments",
+    certAttached: "Attachment",
+
+    preview: "Preview",
+    download: "Download",
+
+    downloadSuccessTitle: "Downloaded",
+    downloadSuccessMessage: "File saved successfully.",
+    downloadErrorTitle: "Download failed",
+    downloadErrorMessage: "Something went wrong while downloading the file.",
+
+    fallbackName: "No name",
+    defaultJobRole: "Unknown",
+    defaultAge: "Unknown",
+    defaultNationality: "Unknown",
+    defaultYearsExp: "Unknown",
+    defaultShortCv: "No bio provided.",
+
+    webOpenedMsg:
+      "Opened in the browser. Use the browser Download button to save it.",
+
+    shiftTypeLabel: "Shift type",
+    shiftTypeFallback: "Unknown",
+  },
+
+  // ✅ English
+  applicants: {
+    sectorFallback: "Selected sector",
+    selectedProfessionFallback: "Selected profession",
+
+    headerInside: "Applicants inside {{country}}",
+    headerOutside:
+      "Applicants outside {{country}} (for work inside {{country}})",
+    headerExtra: "Extra shift applicants inside {{country}}",
+    headerAll: "All applicants (Inside + Outside + Extra shift)",
+
+    searchPlaceholder: "Search by nationality...",
+    metaNationalityPrefix: "Nationality: ",
+
+    filterPinnedTitle: "Filter by featured",
+    filterPinnedAll: "All (featured)",
+    filterPinnedAllLabel: "All (featured & not featured)",
+    filterPinnedPinned: "Featured only",
+    filterPinnedOnlyLabel: "Featured only",
+    filterPinnedNotPinned: "Not featured only",
+    filterPinnedNotLabel: "Not featured only",
+
+    yearsMenuTitle: "Years inside {{country}}",
+    yearsAll: "All years",
+    yearsInsidePrefix: "Inside {{country}} {{years}} years",
+    badgeYearsDefault: "Years not specified",
+
+    nationalityMenuTitle: "Filter by country / nationality",
+    nationalityAll: "All nationalities",
+
+    pinnedLabel: "Featured",
+
+    // ✅ used in code but missing
+    defaultName: "No name",
+    adTitleFallback: "No ad title",
+    emptyState: "No matching applicants right now.",
+
+    // optional
+    shiftAll: "Shift: All",
+    shiftMorning: "Shift: Morning",
+    shiftEvening: "Shift: Evening",
+  },
 
   common: {
-    loading:"loading...",
-    error: "Error",  // ← ناقص
+    loading: "loading...",
+    error: "Error", // ← ناقص
 
-    ok:"ok",
+    ok: "ok",
     errorTitle: "Error",
     successTitle: "Success",
+    success: "Success",
     errors: {
       generic: "Something went wrong. Please try again.",
       unexpected: "An unexpected error occurred. Please try again.",
-      account_exists: "An account with this email already exists. Please log in instead.",
+      account_exists:
+        "An account with this email already exists. Please log in instead.",
       payment_init_failed: "Could not start payment. Please retry.",
-      payment_gateway_error: "Payment gateway is temporarily unavailable. Try again shortly.",
-      delete_account_failed: "We could not delete your account now. Please try again.",
+      payment_gateway_error:
+        "Payment gateway is temporarily unavailable. Try again shortly.",
+      delete_account_failed:
+        "We could not delete your account now. Please try again.",
       wrong_password: "Incorrect current password. Please try again.",
       invalid_password_format: "Password format is invalid.",
       invalid_token: "Your session is invalid or expired. Please log in again.",
       missing_auth: "You need to be logged in to continue.",
-      validation_error: "Please review your input and fix the highlighted fields.",
-      payload_too_large: "The submitted data is too large. Reduce attachments and retry.",
+      validation_error:
+        "Please review your input and fix the highlighted fields.",
+      payload_too_large:
+        "The submitted data is too large. Reduce attachments and retry.",
       profile_update_failed: "Could not save profile updates. Please retry.",
       method_not_allowed: "This action is not allowed.",
-      no_active_plan: "No active plan is available right now. Please try later.",
-      rate_limited: "Too many attempts. Please wait a few minutes and try again.",
+      no_active_plan:
+        "No active plan is available right now. Please try later.",
+      rate_limited:
+        "Too many attempts. Please wait a few minutes and try again.",
       internal_error: "Server error. Please try again later.",
     },
 
@@ -446,9 +472,7 @@ shiftEvening: "Shift: Evening",
     actions: { close: "Close", ok: "OK", back: "Back" },
 
     alert: { warningTitle: "Notice", errorTitle: "Error" },
-      back: "Back",
-
-
+    back: "Back",
   },
 
   sectors: {
@@ -466,7 +490,8 @@ shiftEvening: "Shift: Evening",
       },
       professions: {
         concrete_pourer: "Concrete pourer",
-        formwork_carpenter_columns_slabs: "Formwork carpenter (columns & slabs)",
+        formwork_carpenter_columns_slabs:
+          "Formwork carpenter (columns & slabs)",
         concrete_structure_carpenter: "Concrete structure carpenter",
         concrete_formwork_worker: "Concrete formwork worker",
         concrete_foreman: "Concrete foreman",
@@ -658,7 +683,8 @@ shiftEvening: "Shift: Evening",
         assistant_restaurant_manager: "Assistant restaurant manager",
         branch_manager: "Branch manager",
         restaurant_accountant: "Restaurant accountant",
-        social_media_officer_restaurant: "Social media officer (restaurant/hotel)",
+        social_media_officer_restaurant:
+          "Social media officer (restaurant/hotel)",
       },
     },
 
@@ -858,7 +884,8 @@ shiftEvening: "Shift: Evening",
         digital_ads_designer: "Digital ads designer",
 
         paid_ads_fb_ig_specialist: "Paid ads specialist (Facebook/Instagram)",
-        paid_ads_snap_tiktok_specialist: "Paid ads specialist (Snapchat/TikTok)",
+        paid_ads_snap_tiktok_specialist:
+          "Paid ads specialist (Snapchat/TikTok)",
         digital_marketing_generalist: "Digital marketing specialist",
         ads_data_analyst: "Ads data analyst",
         campaign_optimization_specialist: "Campaign optimization specialist",
@@ -908,7 +935,8 @@ shiftEvening: "Shift: Evening",
       availableSectors: "Available Sectors",
       subtitleAll: "Choose a sector to view all applicants",
       subtitleExtra: "Choose a sector to view applicants for extra jobs",
-      subtitleOutside: "Choose a sector to view applicants coming from outside Kuwait",
+      subtitleOutside:
+        "Choose a sector to view applicants coming from outside Kuwait",
       subtitleInside: "Choose a sector to view applicants inside Kuwait",
     },
   },
@@ -949,14 +977,14 @@ shiftEvening: "Shift: Evening",
     },
 
     application: {
-      submitFailed: "Failed to submit the request. Please try again.",  // ← NEW
+      submitFailed: "Failed to submit the request. Please try again.", // ← NEW
 
       errors: {
-        missingJob: "Sector is not specified.",                     // ← NEW
-        customJobTitleRequired: "Please enter the job title.",     // ← NEW
-        noPlan: "No plan available at the moment.",                // ← NEW
-        invalidPhone: "Invalid phone number.",                     // ← NEW
-        required: "Please fill in all required fields.",  // ← ناقص
+        missingJob: "Sector is not specified.", // ← NEW
+        customJobTitleRequired: "Please enter the job title.", // ← NEW
+        noPlan: "No plan available at the moment.", // ← NEW
+        invalidPhone: "Invalid phone number.", // ← NEW
+        required: "Please fill in all required fields.", // ← ناقص
       },
       selectedJobFallback: "Selected job",
 
@@ -968,12 +996,14 @@ shiftEvening: "Shift: Evening",
 
       auth: {
         loginToContinue: "Log in to continue",
-        loginHint: "You must log in to protect your data and track your ad status.",
+        loginHint:
+          "You must log in to protect your data and track your ad status.",
         loginBtn: "Log in and continue",
       },
 
       header: {
-        fillInfo: "Fill your details and attach documents to complete the request",
+        fillInfo:
+          "Fill your details and attach documents to complete the request",
       },
 
       sections: {
@@ -1034,11 +1064,11 @@ shiftEvening: "Shift: Evening",
       },
 
       submit: {
-        loading: "Loading...",                                      // ← NEW
-        selectPlan: "Select a plan",                               // ← NEW
+        loading: "Loading...", // ← NEW
+        selectPlan: "Select a plan", // ← NEW
         selectDuration: "Select an ad type to continue",
-        confirmWithAmount:
-          "Confirm request for {{amount}} {{currency}}",
+        confirmWithAmount: "Confirm request for {{amount}} {{currency}}",
+        confirmFree: "Submit request for Free", // ← NEW
       },
 
       privacy:
@@ -1062,28 +1092,31 @@ shiftEvening: "Shift: Evening",
           nDays: "{{n}} days",
         },
       },
-    
+
       pending: {
         preparingPayment: "Preparing payment…",
         status: "Status:",
         hide: "Hide",
       },
-    
+
       checking: {
         avatarCheck: "Checking profile photo…",
         certCheck: "Checking certificate…",
       },
       alerts: {
-        companyNotAllowed: "This account (company) is not allowed to create an ad.",  // ← NEW
+        companyNotAllowed:
+          "This account (company) is not allowed to create an ad.", // ← NEW
 
         titleError: "Error",
         imageCheckFailed: "Image check failed. Please try again.",
         checkingImage: "Checking image…",
-        checkingImageSub: "Content is being verified automatically before accepting the image.",
-      
+        checkingImageSub:
+          "Content is being verified automatically before accepting the image.",
+
         titleNotice: "Notice",
         missingFields: "Please complete all required fields before confirming.",
-        chooseAdType: "Select an ad type (regular or premium) before confirming.",
+        chooseAdType:
+          "Select an ad type (regular or premium) before confirming.",
 
         sessionExpired: "Your session expired. Please log in again.",
         submittedTitle: "Request submitted",
@@ -1096,442 +1129,439 @@ shiftEvening: "Shift: Evening",
       },
     },
   },
-// i18n/en.ts  (ADD ONLY)
-myAds: {
-  applications: {
-    headerTitle: "Available Ads",
-    searchPlaceholder: "Search by name or profession...",
-    emptyTitle: "No ads available",
-    emptyHint: "Anyone who posts an ad in this section will appear here.",
-  },
-  common: {
-    dash: "—",
-    days: "days",
-    day: "day",
-    daysOfWeek: {
-      sat: "Saturday",
-      sun: "Sunday",
-      mon: "Monday",
-      tue: "Tuesday",
-      wed: "Wednesday",
-      thu: "Thursday",
-      fri: "Friday",
+  // i18n/en.ts  (ADD ONLY)
+  myAds: {
+    applications: {
+      headerTitle: "Available Ads",
+      searchPlaceholder: "Search by profession...",
+      emptyTitle: "No ads available",
+      emptyHint: "Anyone who posts an ad in this section will appear here.",
     },
-  },
-
-  list: {
-    headerTitle: "My Ads",
-    headerSubtitle: "Manage your ads: view, edit, renew, delete",
-    searchPlaceholder: "Search by ad title or profession...",
-    filter: {
-      all: "All",
-      active: "Active",
-      expired: "Expired",
-    },
-    emptyTitle: "No ads found",
-    emptyHint: "When you create an ad, it will appear here.",
-    card: {
-      statusActive: "Active",
-      statusExpired: "Expired",
-      createdAt: "Created at",
-      expiresAt: "Expires at",
-      sector: "Sector",
-      jobType: "Job type",
-    },
-    actions: {
-      open: "Open",
-      edit: "Edit",
-      renew: "Renew",
-      delete: "Delete",
-    },
-    alerts: {
-      deleteTitle: "Delete Ad",
-      deleteMsg: "Are you sure you want to delete this ad?",
-      cancel: "Cancel",
-      confirmDelete: "Delete",
-    },
-  },
-detailss: {
-  chooseRenewDuration: "Choose renewal duration:",
-  updateNoPermission: "You don't have permission to edit/renew this ad.",
-  renewedTitle: "Renewed",
-  renewedMsg: "Ad renewed for {{days}} days.",
-  renewedMsg30: "Ad renewed for 30 days.",
-  headerSubtitle: "Your ads history",
-
-  actions: {
-    edit: "Edit Ad",
-  },
-},
-edit: {
-  savedMsg: "Data updated successfully",
-
-  basic: "Basic",
-
-  headerSubtitle: "Update your info (no payment).",
-
-  section: {
-    basic: "Basic Information",
-  },
-  headerTitle: "Edit Ad",
-  actions: {
-    save: "Save",
-    cancel: "Cancel",
-  },
-},
-
-filters: {
-  all: "All",
-  active: "Active",
-  pending: "Pending",
-  expired: "Expired",
-},
-
-
-  details: {
-    confirmDelete: "Delete",
-    chooseRenewDuration: "Choose renewal duration:",
-    headerTitle: "Ad Details",
-    headerSubtitle: "Review, edit, and renew your ad duration here.",
-    loading: "Loading ad details...",
-    notSelected: "No ad selected.",
-    notFoundTitle: "Ad Not Found",
-    notFoundMsg: "It may have been deleted or cannot be found on your device.",
-
-    adNumber: "Ad No: {{id}}",
-
-    status: {
-      active: "Active",
-      expired: "Expired",
-      pending: "Pending payment",
-    },
-
-    fields: {
-      adTitleLabel: "Ad Title (Featured):",
-      adTitlePlaceholder: "Write a catchy title for your ad",
-      jobTitleLabel: "Job Title:",
-      jobTitlePlaceholder: "Example: Accountant, Civil Engineer, Nurse...",
-      sectorLabel: "Sector:",
-      jobTypeLabel: "Job Type:",
-      createdAtLabel: "Created At",
-      expiresAtLabel: "Expires On",
-      amountLabel: "Amount",
-      appliedAtLabel: "Applied At",
-      attachmentsLabel: "Attachments",
-      planLabel: "Plan",
-
-    },
-
-    jobType: {
-      inside: "Inside Kuwait",
-      outside: "Outside Kuwait",
-      extra: "Part-time inside Kuwait",
-    },
-
-    dates: {
-      createdAt: "Created At",
-      expiresAt: "Expires On",
-    },
-
-    stats: {
-      views: "{{n}} views",
-      applicants: "{{n}} applicants",
-    },
-
-    actions: {
-      edit: "Edit Ad",
-      save: "Save Changes",
-      saving: "Saving...",
-      renew: "Renew Ad",
-      renewing: "Renewing...",
-      continuePayment: "Continue payment",
-      delete: "Delete Ad",
-      backHome: "Back to Home",
-      view: "View",
-
-    },
-
-    modal: {
-      title: "Choose Ad Duration",
-      subtitle: "Select one option to extend your ad visibility:",
-      cancel: "Cancel",
-      plan: {
-        normalTitle: "Regular Ad - 2 weeks / {{price}} {{currency}}",
-        normalDesc: "Standard visibility in search results for 2 weeks.",
-        premiumTitle: "Premium Ad - 2 weeks / {{price}} {{currency}}",
-        premiumDesc: "Boosted visibility for 2 weeks (currently a demo).",
+    common: {
+      dash: "—",
+      days: "days",
+      day: "day",
+      daysOfWeek: {
+        sat: "Saturday",
+        sun: "Sunday",
+        mon: "Monday",
+        tue: "Tuesday",
+        wed: "Wednesday",
+        thu: "Thursday",
+        fri: "Friday",
       },
     },
 
-    alerts: {
-      "deletedMsg": "Ad deleted successfully.",
+    list: {
+      headerTitle: "My Ads",
+      headerSubtitle: "Manage your ads: view, edit, renew, delete",
+      searchPlaceholder: "Search by ad title or profession...",
+      filter: {
+        all: "All",
+        active: "Active",
+        expired: "Expired",
+      },
+      emptyTitle: "No ads found",
+      emptyHint: "When you create an ad, it will appear here.",
+      card: {
+        statusActive: "Active",
+        statusExpired: "Expired",
+        createdAt: "Created at",
+        expiresAt: "Expires at",
+        sector: "Sector",
+        jobType: "Job type",
+      },
+      actions: {
+        open: "Open",
+        edit: "Edit",
+        renew: "Renew",
+        delete: "Delete",
+      },
+      alerts: {
+        deleteTitle: "Delete Ad",
+        deleteMsg: "Are you sure you want to delete this ad?",
+        cancel: "Cancel",
+        confirmDelete: "Delete",
+      },
+    },
+    edit: {
+      savedMsg: "Data updated successfully",
 
-      warningTitle: "Notice",
-      fillRequired: "Please fill in the ad title and job title.",
-      savedTitle: "Saved",
-      savedMsg: "Your ad changes have been saved successfully.",
-      errorTitle: "Error",
-      saveError: "An error occurred while saving. Please try again.",
-      renewedTitle: "Renewed",
-      renewedMsg:
-        "The ad has been renewed for {{days}} days.\nSelected plan:\n{{planLabel}}\n(Amount {{amount}} {{currency}} is a demo now—no real payment).",
-      renewError: "An error occurred while renewing. Please try again.",
-      deleteTitle: "Delete Ad",
-      deleteMsg: "Are you sure you want to delete this ad?",
-      cancel: "Cancel",
-      deleteBtn: "Delete",
+      basic: "Basic",
 
+      headerSubtitle: "Update your info (no payment).",
+
+      section: {
+        basic: "Basic Information",
+      },
+      headerTitle: "Edit Ad",
+      actions: {
+        save: "Save",
+        cancel: "Cancel",
+      },
+    },
+
+    filters: {
+      all: "All",
+      active: "Active",
+      pending: "Pending",
+      expired: "Expired",
+    },
+
+    details: {
+      confirmDelete: "Delete",
+      chooseRenewDuration: "Choose renewal duration:",
+      headerTitle: "Ad Details",
+      headerSubtitle: "Review, edit, and renew your ad duration here.",
+      loading: "Loading ad details...",
+      notSelected: "No ad selected.",
+      notFoundTitle: "Ad Not Found",
+      notFoundMsg:
+        "It may have been deleted or cannot be found on your device.",
+
+      adNumber: "Ad No: {{id}}",
+
+      status: {
+        active: "Active",
+        expired: "Expired",
+        pending: "Pending payment",
+      },
+
+      fields: {
+        adTitleLabel: "Ad Title (Featured):",
+        adTitlePlaceholder: "Write a catchy title for your ad",
+        jobTitleLabel: "Job Title:",
+        jobTitlePlaceholder: "Example: Accountant, Civil Engineer, Nurse...",
+        sectorLabel: "Sector:",
+        jobTypeLabel: "Job Type:",
+        createdAtLabel: "Created At",
+        expiresAtLabel: "Expires On",
+        amountLabel: "Amount",
+        appliedAtLabel: "Applied At",
+        attachmentsLabel: "Attachments",
+        planLabel: "Plan",
+      },
+
+      jobType: {
+        inside: "Inside Kuwait",
+        outside: "Outside Kuwait",
+        extra: "Part-time inside Kuwait",
+      },
+
+      dates: {
+        createdAt: "Created At",
+        expiresAt: "Expires On",
+      },
+
+      stats: {
+        views: "{{n}} views",
+        applicants: "{{n}} applicants",
+      },
+
+      actions: {
+        edit: "Edit Ad",
+        save: "Save Changes",
+        saving: "Saving...",
+        renew: "Renew Ad",
+        renewing: "Renewing...",
+        continuePayment: "Continue payment",
+        delete: "Delete Ad",
+        backHome: "Back to Home",
+        view: "View",
+      },
+
+      modal: {
+        title: "Choose Ad Duration",
+        subtitle: "Select one option to extend your ad visibility:",
+        cancel: "Cancel",
+        plan: {
+          normalTitle: "Regular Ad - 2 weeks / {{price}} {{currency}}",
+          normalDesc: "Standard visibility in search results for 2 weeks.",
+          premiumTitle: "Premium Ad - 2 weeks / {{price}} {{currency}}",
+          premiumDesc: "Boosted visibility for 2 weeks (currently a demo).",
+        },
+      },
+
+      alerts: {
+
+        warningTitle: "Notice",
+        fillRequired: "Please fill in the ad title and job title.",
+        savedTitle: "Saved",
+        savedMsg: "Your ad changes have been saved successfully.",
+        errorTitle: "Error",
+        saveError: "An error occurred while saving. Please try again.",
+        renewedTitle: "Renewed",
+        renewedMsg:
+          "The ad has been renewed for {{days}} days.\nSelected plan:\n{{planLabel}}\n(Amount {{amount}} {{currency}} is a demo now—no real payment).",
+        renewError: "An error occurred while renewing. Please try again.",
+        deleteTitle: "Delete Ad",
+        deleteMsg: "Are you sure you want to delete this ad?",
+        cancel: "Cancel",
+        deleteBtn: "Delete",
+        deletedMsg: "Ad deleted successfully.",
+        deleteNoPermission: "Delete failed. Not found or no permission.",
+        updateNoPermission: "You don't have permission to edit/renew this ad.",
+        titleNotice: "Notice",
+        chooseRenewDuration: "Choose renewal duration:",
+      },
+    },
+    pending: {
+      hint: "Payment pending. Complete payment to publish this ad.",
     },
   },
-  pending: {
-    hint: "Payment pending. Complete payment to publish this ad.",
-  },
-},
 
-countries: {
-  KW: "Kuwait",
-  SA: "Saudi Arabia",
-  AE: "United Arab Emirates",
-  QA: "Qatar",
-  BH: "Bahrain",
-  OM: "Oman",
-  EG: "Egypt",
-  JO: "Jordan",
-  LB: "Lebanon",
-  SY: "Syria",
-  IQ: "Iraq",
-  YE: "Yemen",
-  TN: "Tunisia",
-  DZ: "Algeria",
-  MA: "Morocco",
-  TR: "Turkey",
-  IR: "Iran",
-  PK: "Pakistan",
-  IN: "India",
-  BD: "Bangladesh",
-  NP: "Nepal",
-  LK: "Sri Lanka",
-  PH: "Philippines",
-  ET: "Ethiopia",
-  KE: "Kenya",
-  NG: "Nigeria",
-  GH: "Ghana",
-  FR: "France",
-  DE: "Germany",
-  IT: "Italy",
-  ES: "Spain",
-  GB: "United Kingdom",
-  US: "United States",
-  CA: "Canada",
-  AU: "Australia",
-  NZ: "New Zealand",
-},
-
-
-
-
-jobSeekerSectorsSelect: {
-  headerTitle: "Select a sector",
-  availableSectors: "Available sectors",
-
-  subtitle: {
-    companyFallback: "Choose a sector to view professions or applicants",
-    inside: "Choose a sector for jobs inside Kuwait",
-    outside: "Choose a sector for hiring from outside Kuwait",
-    partTime: "Choose a sector for part-time / extra jobs in Kuwait",
-    default: "Choose a sector to browse available jobs",
-  },
-},notFound: {
-  headerTitle: "Not Found",
-  title: "Page not found",
-  backHome: "Back to Home",
-},
-
-
-
-editProfile: {
-  headerTitle: "Edit Profile",
-  redirectLoading: "Redirecting to the login page...",
-
-  card: {
-    title: "Account Details",
-    hint: "You can edit your name, phone number, and username at any time.",
+  countries: {
+    KW: "Kuwait",
+    SA: "Saudi Arabia",
+    AE: "United Arab Emirates",
+    QA: "Qatar",
+    BH: "Bahrain",
+    OM: "Oman",
+    EG: "Egypt",
+    JO: "Jordan",
+    LB: "Lebanon",
+    SY: "Syria",
+    IQ: "Iraq",
+    YE: "Yemen",
+    TN: "Tunisia",
+    DZ: "Algeria",
+    MA: "Morocco",
+    TR: "Turkey",
+    IR: "Iran",
+    PK: "Pakistan",
+    IN: "India",
+    BD: "Bangladesh",
+    NP: "Nepal",
+    LK: "Sri Lanka",
+    PH: "Philippines",
+    ET: "Ethiopia",
+    KE: "Kenya",
+    NG: "Nigeria",
+    GH: "Ghana",
+    FR: "France",
+    DE: "Germany",
+    IT: "Italy",
+    ES: "Spain",
+    GB: "United Kingdom",
+    US: "United States",
+    CA: "Canada",
+    AU: "Australia",
+    NZ: "New Zealand",
   },
 
-  fields: {
-    fullNameLabel: "Full name",
-    fullNamePlaceholder: "Enter your full name",
+  jobSeekerSectorsSelect: {
+    headerTitle: "Select a sector",
+    availableSectors: "Available sectors",
 
-    usernameLabel: "Username (optional)",
-    usernamePlaceholder: "e.g., vendar_kuwait",
-
-    phoneLabel: "Phone number",
-    phonePlaceholder: "Enter your phone number",
-    cantEditPhone: "Phone number can't be edited",
-
-    emailLabel: "Email",
-    emailPlaceholder: "Enter your email",
-    emailReadOnlyLabel: "Email (read-only)",
-    cantEditEmail: "Email can't be edited",
-
-    firstNameLabel: "First Name",
-    firstNamePlaceholder: "First Name",
-    lastNameLabel: "Last Name",
-    lastNamePlaceholder: "Last Name",
-    jobTitleLabel: "Job Title",
-    jobTitlePlaceholder: "Job Title",
-    cityCountryLabel: "City / Country",
-    cityCountryPlaceholder: "City / Country",
-    bioLabel: "About You",
-    bioPlaceholder: "Tell us about yourself...",
-    experienceLabel: "Years of Experience",
-    experiencePlaceholder: "Years of Experience",
-    skillsLabel: "Skills",
-    skillsPlaceholder: "Skills (comma separated)",
-    linkedinLabel: "LinkedIn",
-    linkedinPlaceholder: "LinkedIn URL",
-    githubLabel: "GitHub",
-    githubPlaceholder: "GitHub URL",
+    subtitle: {
+      companyFallback: "Choose a sector to view professions or applicants",
+      inside: "Choose a sector for jobs inside Kuwait",
+      outside: "Choose a sector for hiring from outside Kuwait",
+      partTime: "Choose a sector for part-time / extra jobs in Kuwait",
+      default: "Choose a sector to browse available jobs",
+    },
+  },
+  notFound: {
+    headerTitle: "Not Found",
+    title: "Page not found",
+    backHome: "Back to Home",
   },
 
-  actions: {
-    save: "Save changes",
+  editProfile: {
+    headerTitle: "Edit Profile",
+    redirectLoading: "Redirecting to the login page...",
+
+    card: {
+      title: "Account Details",
+      hint: "You can edit your name, phone number, and username at any time.",
+    },
+
+    fields: {
+      fullNameLabel: "Full name",
+      fullNamePlaceholder: "Enter your full name",
+
+      usernameLabel: "Username (optional)",
+      usernamePlaceholder: "e.g., vendar_kuwait",
+
+      phoneLabel: "Phone number",
+      phonePlaceholder: "Enter your phone number",
+      cantEditPhone: "Phone number can't be edited",
+
+      emailLabel: "Email",
+      emailPlaceholder: "Enter your email",
+      emailReadOnlyLabel: "Email (read-only)",
+      cantEditEmail: "Email can't be edited",
+
+      firstNameLabel: "First Name",
+      firstNamePlaceholder: "First Name",
+      lastNameLabel: "Last Name",
+      lastNamePlaceholder: "Last Name",
+      jobTitleLabel: "Job Title",
+      jobTitlePlaceholder: "Job Title",
+      cityCountryLabel: "City / Country",
+      cityCountryPlaceholder: "City / Country",
+      bioLabel: "About You",
+      bioPlaceholder: "Tell us about yourself...",
+      experienceLabel: "Years of Experience",
+      experiencePlaceholder: "Years of Experience",
+      skillsLabel: "Skills",
+      skillsPlaceholder: "Skills (comma separated)",
+      linkedinLabel: "LinkedIn",
+      linkedinPlaceholder: "LinkedIn URL",
+      githubLabel: "GitHub",
+      githubPlaceholder: "GitHub URL",
+    },
+
+    actions: {
+      save: "Save changes",
+    },
+
+    notes: {
+      phoneReadOnly:
+        "Your phone number is tied to verification/policies and can't be changed here.",
+      emailReadOnly:
+        "Email is linked to your login account (Auth) and can't be edited from the profile page.",
+      policy:
+        "Note: Some fields are read-only based on app policy to avoid conflicts (Auth vs Profile).",
+    },
+
+    alerts: {
+      enterFullName: "Please enter your full name.",
+      phoneInvalid: "Please enter a valid phone number.",
+      emailInvalid: "Please enter a valid email address.",
+
+      savedTitle: "Saved",
+      savedMsg: "Your profile has been updated successfully.",
+      saveError: "An error occurred while saving changes. Please try again.",
+
+      emailAuthUpdateFailed:
+        "Couldn't update email in authentication. Please try again.",
+      emailNeedsVerification:
+        "Email change requested. You may need to verify your new email.",
+    },
   },
-
-  notes: {
-    phoneReadOnly: "Your phone number is tied to verification/policies and can't be changed here.",
-    emailReadOnly: "Email is linked to your login account (Auth) and can't be edited from the profile page.",
-    policy: "Note: Some fields are read-only based on app policy to avoid conflicts (Auth vs Profile).",
+  commoon: {
+    actions: {
+      ok: "OK",
+      back: "Back",
+    },
+    alert: {
+      warningTitle: "Warning",
+      errorTitle: "Error",
+    },
   },
+  home: {
+    appTitle: "Direct Jobs App",
+    appSubtitle: "Hiring Platform",
+    loginBtn: "Login",
+    guest: "Guest",
+    chooseAccountType: "Choose account type",
+    jobSeeker_partTime_d: "With a temporary work permit",
+    companies: "Companies & Business Owners",
+    companies_desc: "Browse available professions and applicants",
+    leadingCompaniesBadge:
+      "Visitors to leading companies on the Direct Jobs App {{n}}",
 
-  alerts: {
-    enterFullName: "Please enter your full name.",
-    phoneInvalid: "Please enter a valid phone number.",
-    emailInvalid: "Please enter a valid email address.",
+    jobSeeker_inside: "Apply for jobs inside {{country}}",
+    jobSeeker_inside_desc: "Browse jobs and apply directly",
 
-    savedTitle: "Saved",
-    savedMsg: "Your profile has been updated successfully.",
-    saveError: "An error occurred while saving changes. Please try again.",
-
-    emailAuthUpdateFailed: "Couldn't update email in authentication. Please try again.",
-    emailNeedsVerification: "Email change requested. You may need to verify your new email.",
+    jobSeeker_outside: "Jobs in {{country}} (Outside {{country}} Applicants)",
+    jobSeeker_outside_desc: "Apply from abroad for jobs in {{country}}",
+    TEST: "sentence - hire candidates directly",
+    jobSeeker_partTime: "Part-time jobs in {{country}}",
+    jobSeeker_partTime_desc: "Morning / Evening shifts",
   },
-},
-commoon: {
-  actions: {
-    ok: "OK",
-    back: "Back",
-  },
-  alert: {
-    warningTitle: "Warning",
-    errorTitle: "Error",
-  },
-},home: {
-  appTitle: "Direct Jobs App",
-  appSubtitle: "Hiring Platform",
-  loginBtn: "Login",
-  guest: "Guest",
-  chooseAccountType: "Choose account type",
-  jobSeeker_partTime_d: "With a temporary work permit",
-  companies: "Companies & Business Owners",
-  companies_desc: "Browse available professions and applicants",
-  leadingCompaniesBadge: "Visitors to leading companies on the Direct Jobs App {{n}}",
+  profile: {
+    header: { title: "My Account" },
 
-  jobSeeker_inside: "Apply for jobs inside Kuwait",
-  jobSeeker_inside_desc: "Browse jobs and apply directly",
+    stats: {
+      applications: "Applications",
+      interviews: "Interviews",
+      saved: "Saved",
+    },
 
-  jobSeeker_outside: "Jobs in Kuwait (Outside Kuwait Applicants)",
-  jobSeeker_outside_desc: "Apply from abroad for jobs in Kuwait",
-  TEST: "sentence - hire candidates directly",
-  jobSeeker_partTime: "Part-time jobs in Kuwait",
-  jobSeeker_partTime_desc: "Morning / Evening shifts",
-},profile: {
-  header: { title: "My Account" },
+    menu: {
+      editProfile: "Edit Profile",
+      cvBuilder: "CV Builder",
+      savedJobs: "Saved Jobs",
+      myRequests: "My Requests",
+      support: "Technical Support",
+      myAds: "My Ads",
+      myServices: "My Services",
+      myCommercialAds: "My Commercial Ads",
+      notifications: "Notifications",
+      settings: "Settings",
+    },
 
-  stats: {
-    applications: "Applications",
-    interviews: "Interviews",
-    saved: "Saved",
-  },
+    progress: {
+      completed: "Completed",
+      addAvatar: "Add a profile photo to improve your profile",
+      addPhone: "Add a phone number to improve your profile",
+      addResume: "Create a resume ad to improve your profile",
+      complete: "Your profile is complete and excellent!",
+    },
 
-  menu: {
-    editProfile: "Edit Profile",
-    cvBuilder: "CV Builder",
-    savedJobs: "Saved Jobs",
-    myRequests: "My Requests",
-    support: "Technical Support",
-    myAds: "My Ads",
-    myServices: "My Services",
-    myCommercialAds: "My Commercial Ads",
-    notifications: "Notifications",
-    settings: "Settings",
-  },
+    loading: { redirect: "Redirecting to login..." },
 
-  progress: {
-    completed: "Completed",
-    addAvatar: "Add a profile photo to improve your profile",
-    addPhone: "Add a phone number to improve your profile",
-    addResume: "Create a resume ad to improve your profile",
-    complete: "Your profile is complete and excellent!",
-  },
+    user: { fallbackName: "User" },
 
-  loading: { redirect: "Redirecting to login..." },
+    badges: {
+      company: "Company",
+      jobseeker: "Job Seeker",
+      secured: "Secured",
+    },
 
-  user: { fallbackName: "User" },
-
-  badges: {
-    company: "Company",
-    jobseeker: "Job Seeker",
-    secured: "Secured",
-  },
-
-  applications: {
+    applications: {
       none: "No applications yet",
 
-    title: "Submitted applications",
-    viewMyAds: "View all my ads",
-    empty: "You haven't applied to any job yet",
-    browseJobs: "Browse jobs",
-    appliedOn: "Applied on {{date}}",
+      title: "Submitted applications",
+      viewMyAds: "View all my ads",
+      empty: "You haven't applied to any job yet",
+      browseJobs: "Browse jobs",
+      appliedOn: "Applied on {{date}}",
+    },
+
+    payment: {
+      success: "Payment successful",
+      result: {
+        titleSuccess: "✓ Payment Successful",
+        titleCanceled: "Payment Canceled",
+        titleFailed: "Payment Failed",
+        bodySuccess:
+          "Payment completed successfully. Your ad will be activated shortly.",
+        bodyCanceled: "Payment was canceled. You can try again.",
+        bodyFailed:
+          "Payment failed. Please try again or use a different payment method.",
+        retry: "Try Again",
+        backHome: "Back to Home",
+      },
+    },
+
+    accountInfo: {
+      title: "Account info",
+      emailLabel: "Email",
+      typeLabel: "Account type",
+    },
+
+    links: { terms: "View terms & rules", privacy: "Privacy Policy" },
+
+    actions: {
+      editProfile: "Edit profile",
+      logout: "Log out",
+    },
+
+    logout: {
+      title: "Log out",
+      message: "Are you sure you want to log out?",
+      cancel: "Cancel",
+      confirm: "Log out",
+    },
+
+    directFallbackSector: "Direct application",
+    directFallbackTitle: "Direct job application",
   },
 
-  payment: { success: "Payment successful", result: {
-    titleSuccess: "✓ Payment Successful",
-    titleCanceled: "Payment Canceled",
-    titleFailed: "Payment Failed",
-    bodySuccess: "Payment completed successfully. Your ad will be activated shortly.",
-    bodyCanceled: "Payment was canceled. You can try again.",
-    bodyFailed: "Payment failed. Please try again or use a different payment method.",
-    retry: "Try Again",
-    backHome: "Back to Home",
-  }, },
-
-  accountInfo: {
-    title: "Account info",
-    emailLabel: "Email",
-    typeLabel: "Account type",
-  },
-
-  links: { terms: "View terms & rules", privacy: "Privacy Policy", },
-
-  actions: {
-    editProfile: "Edit profile",
-    logout: "Log out",
-  },
-
-  logout: {
-    title: "Log out",
-    message: "Are you sure you want to log out?",
-    cancel: "Cancel",
-    confirm: "Log out",
-  },
-
-  directFallbackSector: "Direct application",
-  directFallbackTitle: "Direct job application",
-},
-
-
-"search": {
+  "search": {
     "title": "Search",
     "inputPlaceholder": "Search jobs, professions, sectors...",
     "warningTitle": "Warning",
@@ -1540,24 +1570,24 @@ commoon: {
       "startTyping": "Start typing to search...",
       "minChars": "Type at least 2 characters",
       "invalidQuery": "Use letters and numbers only",
-      "noResults": "No matching results found"
+      "noResults": "No matching results found",
     },
     "sections": {
       "sectors": "Filter by sector",
       "sectorsResults": "Sectors",
       "professionsResults": "Professions",
-      "jobsResults": "Jobs"
+      "jobsResults": "Jobs",
     },
     "actions": {
-      "reset": "Reset"
+      "reset": "Reset",
     },
     "types": {
       "sector": "Sector",
       "profession": "Profession",
-      "job": "Job"
+      "job": "Job",
     },
     "job": {
-      "fallbackTitle": "Job"
+      "fallbackTitle": "Job",
     },
     "mode": {
       "company": "Employers",
@@ -1565,333 +1595,308 @@ commoon: {
     },
   },
 
-
-view:{
-  t1: "View job seeker ads within Kuwait",
-  t2: "View job seeker ads within Kuwait by sector and profession",
-  t3: "View job seeker ads from abroad",
-  t4: "For employment within Kuwait",
-  t5: "View part-time job ads within Kuwait",
-  t6: "View part-time/part-time job ads within Kuwait"
-   },
-applications: {
-  status: {
-    pending: "Pending",
-    reviewed: "Reviewed",
-    accepted: "Accepted",
-    rejected: "Rejected",
+  view: {
+    t1: "View job seeker ads within {{country}}",
+    t2: "View job seeker ads within {{country}} by sector and profession",
+    t3: "View job seeker ads from abroad",
+    t4: "For employment within {{country}}",
+    t5: "View part-time job ads within {{country}}",
+    t6: "View part-time/part-time job ads within {{country}}",
   },
-},terms: {
-  header: { title: "Terms, Conditions & Privacy Policy" },
-
-  section1: {
-    mainTitle: "Direct Jobs App Terms & Conditions",
-    title: "Terms & Conditions",
-
-    p1: {
-      title: "1. Definitions",
-      appLabel: "App:",
-      appText: "Direct Jobs and all its digital services.",
-      userLabel: "User:",
-      userText: "Anyone who creates an account and uses the app to post a profession request ad.",
-      companyLabel: "Company:",
-      companyText: "Any entity using the app to search for professionals.",
-      adLabel: "Ad:",
-      adText: "A paid ad posted by the user to request a profession.",
-      packagesLabel: "Standard / Featured Ad:",
-      packagesText: "Paid packages with different visibility and features.",
-      professionsLabel: "Professions:",
-      professionsText: "Professional categories requested by users. The app is not a job board; it only posts profession requests.",
-    },
-
-    p2: {
-      title: "2. Nature of the Service",
-      text:
-        "Direct Jobs provides a platform for profession requests only:\n" +
-        "• Post a paid ad describing the profession you are looking for.\n" +
-        "• Choose the correct category inside the app.\n" +
-        "• Choose work type (full-time or part-time).\n" +
-        "• Post standard or featured ads with different fees.\n" +
-        "• Apply to available opportunities inside or outside Kuwait.\n\n" +
-        "The app is not an employer and does not guarantee employment. It only connects users and companies.",
-    },
-
-    p3: {
-      title: "3. Part-Time Work in Kuwait",
-      text:
-        "For part-time work inside Kuwait, the user must:\n" +
-        "• Obtain approval from the current employer.\n" +
-        "• Obtain approval from the other company.\n" +
-        "• Obtain approval from the Ministry of Social Affairs & Labor according to applicable laws.\n\n" +
-        "The user bears full legal responsibility for any violation.",
-    },
-
-    p4: {
-      title: "4. Ad Publishing Rules",
-      text:
-        "The user must follow:\n" +
-        "• All ads are paid; there are no free ads.\n" +
-        "• Provide accurate profession information.\n" +
-        "• No illegal or inappropriate content.\n" +
-        "• No banned, fake, or misleading professions.\n" +
-        "• The app may remove violating ads without refund.",
-    },
-
-    p5: {
-      title: "5. Requests Inside/Outside Kuwait",
-      text:
-        "Users can:\n" +
-        "• Submit a profession request inside Kuwait.\n" +
-        "• Submit a profession request outside Kuwait.\n" +
-        "• Apply to available requests if present.\n\n" +
-        "Users are responsible for checking foreign country laws.",
-    },
-
-    p6: {
-      title: "6. App Responsibilities",
-      text:
-        "• The app is not responsible for user-provided information.\n" +
-        "• The app is not responsible for agreements outside the app.\n" +
-        "• The app does not guarantee acceptance.\n" +
-        "• The app is not liable for misuse of the service.",
-    },
-
-    p7: {
-      title: "7. Fees",
-      text:
-        "• All ads are paid and non-refundable.\n" +
-        "• Standard/featured prices vary by packages.\n" +
-        "• The app may change prices at any time without prior notice.",
-    },
-
-    p8: {
-      title: "8. Privacy",
-      text:
-        "• We protect user data.\n" +
-        "• Data is not shared with third parties except as required by law.",
-    },
-
-    p9: {
-      title: "9. Suspension or Deletion",
-      text:
-        "The app administration may:\n" +
-        "• Remove violating ads.\n" +
-        "• Suspend or delete violating accounts.\n\n" +
-        "Users may delete their account at any time.",
+  applications: {
+    status: {
+      pending: "Pending",
+      reviewed: "Reviewed",
+      accepted: "Accepted",
+      rejected: "Rejected",
     },
   },
+  terms: {
+    header: { title: "Terms, Conditions & Privacy Policy" },
 
-  section2: {
-    mainTitle: "Privacy Policy – Direct Jobs",
-    title: "Privacy Policy",
+    section1: {
+      mainTitle: "Direct Jobs App Terms & Conditions",
+      title: "Terms & Conditions",
 
-    p1: {
-      title: "1. Information We Collect",
-      text:
-        "We collect:\n" +
-        "• Name, phone number, email.\n" +
-        "• Profession details entered in your ad.\n" +
-        "• Payment data for paid ads (without storing card details).\n" +
-        "• Usage analytics to improve the app.",
+      p1: {
+        title: "1. Definitions",
+        appLabel: "App:",
+        appText: "Direct Jobs and all its digital services.",
+        userLabel: "User:",
+        userText:
+          "Anyone who creates an account and uses the app to post a profession request ad.",
+        companyLabel: "Company:",
+        companyText: "Any entity using the app to search for professionals.",
+        adLabel: "Ad:",
+        adText: "A paid ad posted by the user to request a profession.",
+        packagesLabel: "Standard / Featured Ad:",
+        packagesText: "Paid packages with different visibility and features.",
+        professionsLabel: "Professions:",
+        professionsText:
+          "Professional categories requested by users. The app is not a job board; it only posts profession requests.",
+      },
+
+      p2: {
+        title: "2. Nature of the Service",
+        text:
+          "Direct Jobs provides a platform for profession requests only:\n" +
+          "• Post a paid ad describing the profession you are looking for.\n" +
+          "• Choose the correct category inside the app.\n" +
+          "• Choose work type (full-time or part-time).\n" +
+          "• Post standard or featured ads with different fees.\n" +
+          "• Apply to available opportunities inside or outside Kuwait.\n\n" +
+          "The app is not an employer and does not guarantee employment. It only connects users and companies.",
+      },
+
+      p3: {
+        title: "3. Part-Time Work in Kuwait",
+        text: "For part-time work inside Kuwait, the user must:\n" +
+          "• Obtain approval from the current employer.\n" +
+          "• Obtain approval from the other company.\n" +
+          "• Obtain approval from the Ministry of Social Affairs & Labor according to applicable laws.\n\n" +
+          "The user bears full legal responsibility for any violation.",
+      },
+
+      p4: {
+        title: "4. Ad Publishing Rules",
+        text: "The user must follow:\n" +
+          "• All ads are paid; there are no free ads.\n" +
+          "• Provide accurate profession information.\n" +
+          "• No illegal or inappropriate content.\n" +
+          "• No banned, fake, or misleading professions.\n" +
+          "• The app may remove violating ads without refund.",
+      },
+
+      p5: {
+        title: "5. Requests Inside/Outside Kuwait",
+        text: "Users can:\n" +
+          "• Submit a profession request inside Kuwait.\n" +
+          "• Submit a profession request outside Kuwait.\n" +
+          "• Apply to available requests if present.\n\n" +
+          "Users are responsible for checking foreign country laws.",
+      },
+
+      p6: {
+        title: "6. App Responsibilities",
+        text: "• The app is not responsible for user-provided information.\n" +
+          "• The app is not responsible for agreements outside the app.\n" +
+          "• The app does not guarantee acceptance.\n" +
+          "• The app is not liable for misuse of the service.",
+      },
+
+      p7: {
+        title: "7. Fees",
+        text: "• All ads are paid and non-refundable.\n" +
+          "• Standard/featured prices vary by packages.\n" +
+          "• The app may change prices at any time without prior notice.",
+      },
+
+      p8: {
+        title: "8. Privacy",
+        text: "• We protect user data.\n" +
+          "• Data is not shared with third parties except as required by law.",
+      },
+
+      p9: {
+        title: "9. Suspension or Deletion",
+        text: "The app administration may:\n" +
+          "• Remove violating ads.\n" +
+          "• Suspend or delete violating accounts.\n\n" +
+          "Users may delete their account at any time.",
+      },
     },
 
-    p2: {
-      title: "2. How We Use Information",
-      text:
-        "We use your data to:\n" +
-        "• Create your account.\n" +
-        "• Publish your profession request ad.\n" +
-        "• Provide support.\n" +
-        "• Improve the app experience.\n" +
-        "• Send important notifications or updates.",
+    section2: {
+      mainTitle: "Privacy Policy – Direct Jobs",
+      title: "Privacy Policy",
+
+      p1: {
+        title: "1. Information We Collect",
+        text: "We collect:\n" +
+          "• Name, phone number, email.\n" +
+          "• Profession details entered in your ad.\n" +
+          "• Payment data for paid ads (without storing card details).\n" +
+          "• Usage analytics to improve the app.",
+      },
+
+      p2: {
+        title: "2. How We Use Information",
+        text: "We use your data to:\n" +
+          "• Create your account.\n" +
+          "• Publish your profession request ad.\n" +
+          "• Provide support.\n" +
+          "• Improve the app experience.\n" +
+          "• Send important notifications or updates.",
+      },
+
+      p3: {
+        title: "3. Data Protection",
+        text: "• We use security protocols and encryption.\n" +
+          "• We do not store bank card details inside the app.",
+      },
+
+      p4: {
+        title: "4. User Rights",
+        text: "Users may:\n" +
+          "• Request edits or deletion of their information.\n" +
+          "• Permanently delete their account.\n" +
+          "• Stop their ads.",
+      },
+
+      p5: {
+        title: "5. Cookies",
+        text: "We use cookies to improve performance and analyze usage.",
+      },
+
+      p6: {
+        title: "6. Policy Updates",
+        text:
+          "This policy may be updated without prior notice. The latest version will be available in the app. Continued use means you accept updates.",
+      },
     },
 
-    p3: {
-      title: "3. Data Protection",
-      text:
-        "• We use security protocols and encryption.\n" +
-        "• We do not store bank card details inside the app.",
-    },
-
-    p4: {
-      title: "4. User Rights",
-      text:
-        "Users may:\n" +
-        "• Request edits or deletion of their information.\n" +
-        "• Permanently delete their account.\n" +
-        "• Stop their ads.",
-    },
-
-    p5: {
-      title: "5. Cookies",
-      text: "We use cookies to improve performance and analyze usage.",
-    },
-
-    p6: {
-      title: "6. Policy Updates",
-      text:
-        "This policy may be updated without prior notice. The latest version will be available in the app. Continued use means you accept updates.",
+    section3: {
+      mainTitle: "📞 Support, Contact & Complaints",
+      intro:
+        "For technical support, questions, or complaints, you can contact us via:",
+      emailLabel: "Email:",
+      email: "support@directcomjobs.com",
+      phoneLabel: "Phone:",
+      phone: "+965 55587990",
+      whatsappLabel: "WhatsApp:",
+      whatsapp: "+965 55587660",
+      formLabel: "In-app contact form:",
+      formText: "“Contact Us” section",
+      outro: "Our support team works 24/7 to provide the best service.",
     },
   },
-
-  section3: {
-    mainTitle: "📞 Support, Contact & Complaints",
-    intro:
-      "For technical support, questions, or complaints, you can contact us via:",
-    emailLabel: "Email:",
-    email: "support@directcomjobs.com",
-    phoneLabel: "Phone:",
-    phone: "+965 55587990",
-    whatsappLabel: "WhatsApp:",
-    whatsapp: "+965 55587660",
-    formLabel: "In-app contact form:",
-    formText: '“Contact Us” section',
-    outro: "Our support team works 24/7 to provide the best service.",
-  },
-},payment: {
-  result: {
-    titleSuccess: "✓ Payment Successful",
-    titleCanceled: "Payment Canceled",
-    titleFailed: "Payment Failed",
-    bodySuccess: "Payment completed successfully. Your ad will be activated shortly.",
-    bodyCanceled: "Payment was canceled. You can try again.",
-    bodyFailed: "Payment failed. Please try again or use a different payment method.",
-    retry: "Try Again",
-    backHome: "Back to Home",
-  },
-  header: {
-    title: "Application Fee Payment",
-  },
-  mobile: {
-    loading: "Loading payment page...",
-  },
-  web: {
-    infoTitle: "Payment Information",
-    infoText: "Please complete your payment via the secure MyFatoorah gateway",
-    openNewWindow: "The payment page will open in a new window",
-    payLink: "Click here to pay via MyFatoorah",
-  },
-  amount: {
-    label: "Amount due:",
-    value: "1.5 USD",
-  },
-},auth: {
-  errors: {
-    register_failed: "Registration failed",
-    account_exists: "An account with this email already exists. Please log in instead.",
-    login_failed: "Login failed",
-    invalid_credentials: "Invalid email or password",
-    account_not_found: "Account data not found. Please register again.",
-    two_factor_disabled: "Two-factor verification is disabled",
-    rate_limited: "Too many attempts. Please wait 15 minutes before trying again.",
-    email_unconfirmed: "Your email is not verified yet. Please enter the verification code sent to your email.",
-    verify_failed: "Verification failed. Please check the code and try again.",
-  },
-  rateLimit: {
-    title: "Too Many Attempts",
-    msg: "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
-    deleteAccountMsg: "Too many deletion attempts. Please wait 15 minutes and try again.",
-  },
-},
-verify: {
-  title: "Verify Your Email",
-  subtitle: "We sent an 8-digit code to",
-  subtitleHint: "Check your inbox (and spam folder) for an 8-digit code — NOT a link.",
-  cardTitle: "Enter the 8-digit code",
-  otpPlaceholder: "000000",
-  verifyBtn: "Verify Code",
-  resendBtn: "Resend Code",
-  resendCooldown: "Resend in {{seconds}}s",
-  spamHint: "💡 Can't find the code? Check your spam or junk folder.",
-  alreadyVerified: "Already confirmed via link? Sign In",
-  backToLogin: "Back to Login",
-  alertInvalidOtp: "Invalid verification code. Please check and try again.",
-  alertSuccessTitle: "Verified!",
-  alertSuccessMsg: "Email verified successfully! You are now logged in.",
-  alertSuccessGo: "Continue",
-  alertErrorTitle: "Verification Failed",
-  alertResendSuccess: "A new verification code has been sent to your email.",
-  alertResendError: "Failed to send code. Please try again.",
-},jobss: {
-  errors: {
-    login_required: "You must be logged in",
-    already_applied: "You already applied for this job",
-    apply_failed: "Failed to apply for the job",
-  },
-},companiesSectorPick: {
-  v2: {
-    headerTitle: "Select Sector (Companies)",
-    availableSectors: "Available Sectors",
-    subtitle: {
-      all: "Choose a sector to view all applicants",
-      extra: "Choose a sector to view applicants for extra/part-time jobs",
-      outside: "Choose a sector to view applicants from outside Kuwait to work in Kuwait",
-      inside: "Choose a sector to view applicants inside Kuwait",
+  payment: {
+    result: {
+      titleSuccess: "✓ Payment Successful",
+      titleCanceled: "Payment Canceled",
+      titleFailed: "Payment Failed",
+      bodySuccess:
+        "Payment completed successfully. Your ad will be activated shortly.",
+      bodyCanceled: "Payment was canceled. You can try again.",
+      bodyFailed:
+        "Payment failed. Please try again or use a different payment method.",
+      retry: "Try Again",
+      backHome: "Back to Home",
     },
-    sector: {
-      construction: "Construction Sector",
-      delivery: "Delivery & Drivers Sector",
-      medical: "Medical Services Sector",
-      food: "Restaurants & Hotels Sector",
-      education: "Education Sector",
-      engineering: "Engineering Sector",
-      accounting: "Accounting Sector",
-      legal: "Legal Sector",
-      beauty: "Beauty & Salon Sector",
-      technicians: "Auto & Bike Technicians Sector",
-      social_media: "Social Media & Digital Marketing Sector",
-      other: "Other Sectors",
+    header: {
+      title: "Application Fee Payment",
+    },
+    mobile: {
+      loading: "Loading payment page...",
+    },
+    web: {
+      infoTitle: "Payment Information",
+      infoText:
+        "Please complete your payment via the secure MyFatoorah gateway",
+      openNewWindow: "The payment page will open in a new window",
+      payLink: "Click here to pay via MyFatoorah",
+    },
+    amount: {
+      label: "Amount due:",
+      value: "1.5 USD",
     },
   },
-},
-
-logout: {
-  title: "Log out",
-  card: {
-    title: "Do you want to log out?",
-    subtitle: "Your current session will end and you will return to the login screen.",
-    button: "Log out",
-    cancel: "Cancel",
+  auth: {
+    errors: {
+      register_failed: "Registration failed",
+      account_exists:
+        "An account with this email already exists. Please log in instead.",
+      login_failed: "Login failed",
+      invalid_credentials: "Invalid email or password",
+      account_not_found: "Account data not found. Please register again.",
+      two_factor_disabled: "Two-factor verification is disabled",
+      rate_limited:
+        "Too many attempts. Please wait 15 minutes before trying again.",
+      email_unconfirmed:
+        "Your email is not verified yet. Please enter the verification code sent to your email.",
+      verify_failed:
+        "Verification failed. Please check the code and try again.",
+    },
+    rateLimit: {
+      title: "Too Many Attempts",
+      msg:
+        "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
+      deleteAccountMsg:
+        "Too many deletion attempts. Please wait 15 minutes and try again.",
+    },
   },
-  confirm: {
-    title: "Confirm Log Out",
-    message: "Are you sure you want to log out?",
-    cancel: "Cancel",
-    ok: "Log out",
+  verify: {
+    title: "Verify Your Email",
+    subtitle: "We sent an 8-digit code to",
+    subtitleHint:
+      "Check your inbox (and spam folder) for an 8-digit code — NOT a link.",
+    cardTitle: "Enter the 8-digit code",
+    otpPlaceholder: "000000",
+    verifyBtn: "Verify Code",
+    resendBtn: "Resend Code",
+    resendCooldown: "Resend in {{seconds}}s",
+    spamHint: "💡 Can't find the code? Check your spam or junk folder.",
+    alreadyVerified: "Already confirmed via link? Sign In",
+    backToLogin: "Back to Login",
+    alertInvalidOtp: "Invalid verification code. Please check and try again.",
+    alertSuccessTitle: "Verified!",
+    alertSuccessMsg: "Email verified successfully! You are now logged in.",
+    alertSuccessGo: "Continue",
+    alertErrorTitle: "Verification Failed",
+    alertResendSuccess: "A new verification code has been sent to your email.",
+    alertResendError: "Failed to send code. Please try again.",
   },
-},
+  jobss: {
+    errors: {
+      login_required: "You must be logged in",
+      already_applied: "You already applied for this job",
+      apply_failed: "Failed to apply for the job",
+    },
+  },
+  companiesSectorPick: {
+    v2: {
+      headerTitle: "Select Sector (Companies)",
+      availableSectors: "Available Sectors",
+      subtitle: {
+        all: "Choose a sector to view all applicants",
+        extra: "Choose a sector to view applicants for extra/part-time jobs",
+        outside:
+          "Choose a sector to view applicants from outside {{country}} to work in {{country}}",
+        inside: "Choose a sector to view applicants inside {{country}}",
+      },
+      sector: {
+        construction: "Construction Sector",
+        delivery: "Delivery & Drivers Sector",
+        medical: "Medical Services Sector",
+        food: "Restaurants & Hotels Sector",
+        education: "Education Sector",
+        engineering: "Engineering Sector",
+        accounting: "Accounting Sector",
+        legal: "Legal Sector",
+        beauty: "Beauty & Salon Sector",
+        technicians: "Auto & Bike Technicians Sector",
+        social_media: "Social Media & Digital Marketing Sector",
+        other: "Other Sectors",
+      },
+    },
+  },
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  logout: {
+    title: "Log out",
+    card: {
+      title: "Do you want to log out?",
+      subtitle:
+        "Your current session will end and you will return to the login screen.",
+      button: "Log out",
+      cancel: "Cancel",
+    },
+    confirm: {
+      title: "Confirm Log Out",
+      message: "Are you sure you want to log out?",
+      cancel: "Cancel",
+      ok: "Log out",
+    },
+  },
 };
 
 const sectorBrowse = {
@@ -2115,7 +2120,8 @@ const sectorBrowse = {
         assistant_restaurant_manager: "Assistant Restaurant Manager",
         branch_manager: "Branch Manager",
         restaurant_accountant: "Restaurant Accountant",
-        social_media_officer_restaurant: "Restaurant/Hotel Social Media Officer",
+        social_media_officer_restaurant:
+          "Restaurant/Hotel Social Media Officer",
       },
     },
 
@@ -2394,7 +2400,11 @@ const sectorBrowse = {
     waRequired: "WhatsApp number is required",
     callRequired: "Direct call number is required",
     invalidNumber: "Phone number must contain digits only",
-    numberTooShort: "The number seems too short for the selected country. Continue anyway?",
+    numberTooShort:
+      "The number seems too short for the selected country. Continue anyway?",
+    jobVacancyRejectedTitle: "Unauthorized Job Vacancy Ad",
+    jobVacancyRejectedMsg:
+      "Job vacancy and hiring announcements are not permitted as commercial banners. To post a job, please use the Job Postings section.",
     error: "Error",
   },
   manage: {
@@ -2426,48 +2436,49 @@ const sectorBrowse = {
 };
 
 (en as any).chat = {
-    navLabel: "Chats",
-    title: "Chats",
-    emptyTitle: "No conversations yet",
-    emptySubtitle: "Start chatting with job applicants from their ad details page.",
-    newMessage: "New message",
-    typeMessage: "Type a message...",
-    send: "Send",
-    today: "Today",
-    yesterday: "Yesterday",
-    attachment: "Attachment",
-    attachmentPickImage: "Image / Video",
-    attachmentPickDocument: "Document",
-    attachmentPickCancel: "Cancel",
-    attachmentTooLarge: "File is too large (max 10 MB).",
-    attachmentError: "Could not attach the file. Try again.",
-    uploading: "Sending...",
-    messageFailed: "Message failed to send. Tap to retry.",
-    roomCreating: "Starting chat...",
-    roomError: "Could not start a chat. Please try again.",
-    you: "You",
-    openChat: "Chat",
-    notificationTitle: "New message from {{name}}",
-    searchPlaceholder: "Search conversations...",
-    noResults: "No conversations match your search.",
-    lastMessage: "Last message",
-    loading: "Loading...",
-    pleaseLogin: "Please log in to view your chats.",
-    loginTitle: "Login Required",
-    fallbackCompany: "Company",
-    fallbackUser: "User",
-    daysAgo_one: "{{count}} day ago",
-    daysAgo_other: "{{count}} days ago",
-    weeksAgo_one: "{{count}} week ago",
-    weeksAgo_other: "{{count}} weeks ago",
-    monthsAgo_one: "{{count}} month ago",
-    monthsAgo_other: "{{count}} months ago",
-    viewDetails: "View",
-    notificationFallback: "New Notification",
-    loginRequired: "Please log in to start a chat.",
-    cannotStart: "Cannot start a chat right now.",
-    noCompany: "Could not find your company profile. Please ensure you are logged in with a company account.",
+  navLabel: "Chats",
+  title: "Chats",
+  emptyTitle: "No conversations yet",
+  emptySubtitle:
+    "Start chatting with job applicants from their ad details page.",
+  newMessage: "New message",
+  typeMessage: "Type a message...",
+  send: "Send",
+  today: "Today",
+  yesterday: "Yesterday",
+  attachment: "Attachment",
+  attachmentPickImage: "Image / Video",
+  attachmentPickDocument: "Document",
+  attachmentPickCancel: "Cancel",
+  attachmentTooLarge: "File is too large (max 10 MB).",
+  attachmentError: "Could not attach the file. Try again.",
+  uploading: "Sending...",
+  messageFailed: "Message failed to send. Tap to retry.",
+  roomCreating: "Starting chat...",
+  roomError: "Could not start a chat. Please try again.",
+  you: "You",
+  openChat: "Chat",
+  notificationTitle: "New message from {{name}}",
+  searchPlaceholder: "Search conversations...",
+  noResults: "No conversations match your search.",
+  lastMessage: "Last message",
+  loading: "Loading...",
+  pleaseLogin: "Please log in to view your chats.",
+  loginTitle: "Login Required",
+  fallbackCompany: "Company",
+  fallbackUser: "User",
+  daysAgo_one: "{{count}} day ago",
+  daysAgo_other: "{{count}} days ago",
+  weeksAgo_one: "{{count}} week ago",
+  weeksAgo_other: "{{count}} weeks ago",
+  monthsAgo_one: "{{count}} month ago",
+  monthsAgo_other: "{{count}} months ago",
+  viewDetails: "View",
+  notificationFallback: "New Notification",
+  loginRequired: "Please log in to start a chat.",
+  cannotStart: "Cannot start a chat right now.",
+  noCompany:
+    "Could not find your company profile. Please ensure you are logged in with a company account.",
 };
 
 export default en;
-

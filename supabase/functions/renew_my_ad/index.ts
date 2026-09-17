@@ -119,10 +119,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Fetch current expires_at/currency (and ensure ownership)
+    // Fetch current expires_at/currency/market_code (and ensure ownership)
     const { data: current, error: curErr } = await supabaseAdmin
       .from("app_applications")
-      .select("id, expires_at, currency")
+      .select("id, expires_at, currency, market_code")
       .eq("id", adId)
       .eq("applicant_user_id", userId)
       .maybeSingle();
@@ -141,6 +141,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Lookup market exchange rate and currency
+    const marketCode = (current as any)?.market_code || "KW";
+    const { data: marketRow } = await supabaseAdmin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", marketCode)
+      .maybeSingle();
+
+    const rate = Number(marketRow?.exchange_rate || 1);
+    const amount = Math.round(Number(activePlan.price || 0) * rate * 1000) / 1000;
+    const currency = marketRow?.currency_code || current.currency || "KWD";
+
     // تمديد من تاريخ الانتهاء إذا ما زال فعال، وإلا من الآن
     const now = Date.now();
     const currentExp = current.expires_at ? new Date(current.expires_at).getTime() : 0;
@@ -148,13 +160,13 @@ Deno.serve(async (req) => {
     const newExp = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
 
     const patch: any = {
-      // Do NOT set expires_at here — payzah_callback will set it after confirmed payment,
+      // Do NOT set expires_at here — myfatoorah_callback will set it after confirmed payment,
       // extending from the current expires_at if still in the future.
       // Do NOT set status: "active" before payment — use pending_renewal instead.
       status: "pending_renewal",
       ad_duration: "2w",
       payment_amount: amount,
-      currency: "KWD",
+      currency: currency,
       payment_status: "pending",
       payment_id: null,
       updated_at: new Date().toISOString(),

@@ -19,6 +19,7 @@ import { Buffer } from "buffer";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import {
   useCreateServiceAdMutation,
   useServiceCategoriesQuery,
@@ -36,7 +37,7 @@ import {
   requiredFieldMessage,
 } from "@/src/lib/errors/fieldMessages";
 import DialCodePicker from "@/src/components/DialCodePicker";
-import { DEFAULT_DIAL_CODE, DialCode } from "@/src/constants/middleEastDialCodes";
+import { DEFAULT_DIAL_CODE, DialCode, getDialCodeForMarket } from "@/src/constants/middleEastDialCodes";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 const ORANGE = "#f57c00";
@@ -107,6 +108,7 @@ export default function CreateServiceScreen() {
   const { dir } = useI18n();
   const t = useT();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
 
   const [categoryId, setCategoryId] = useState("");
   const [parentCategoryId, setParentCategoryId] = useState("");
@@ -114,10 +116,18 @@ export default function CreateServiceScreen() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [waDialCode, setWaDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
+  const [waDialCode, setWaDialCode] = useState<DialCode>(() => getDialCodeForMarket(activeCountry?.market_code));
   const [waNumber, setWaNumber] = useState("");
-  const [callDialCode, setCallDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
+  const [callDialCode, setCallDialCode] = useState<DialCode>(() => getDialCodeForMarket(activeCountry?.market_code));
   const [callNumber, setCallNumber] = useState("");
+
+  useEffect(() => {
+    if (activeCountry?.market_code) {
+      const defaultDial = getDialCodeForMarket(activeCountry.market_code);
+      setWaDialCode(defaultDial);
+      setCallDialCode(defaultDial);
+    }
+  }, [activeCountry?.market_code]);
   const [images, setImages] = useState<LocalImg[]>([]);
   const [step, setStep] = useState(1); // 1-root, 2-parent, 3-child, 4-form
   const [moderating, setModerating] = useState(false);
@@ -358,6 +368,7 @@ export default function CreateServiceScreen() {
         call_country_code: callDialCode.dialCode,
         call_number: callNumber.trim(),
         images: uploaded,
+        country_code: activeCountry?.market_code || "KW",
       });
       if (!res?.serviceId) throw new Error("Missing service id");
       router.replace({ pathname: "/services/payment" as any, params: { serviceId: res.serviceId } } as any);
@@ -398,7 +409,7 @@ export default function CreateServiceScreen() {
           >
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -473,7 +484,7 @@ export default function CreateServiceScreen() {
                   <View style={styles.wizardIconWrap}>
                     <MaterialCommunityIcons
                       name={getServiceSubcategoryIcon(s.slug) as any}
-                      size={32}
+                      size={72}
                       color="#f57c00"
                     />
                   </View>
@@ -502,7 +513,7 @@ export default function CreateServiceScreen() {
                   }}
                 >
                   <View style={styles.wizardIconWrap}>
-                    <Feather name="tag" size={28} color={ORANGE} />
+                    <Feather name="tag" size={34} color={ORANGE} />
                   </View>
                   <Text style={styles.wizardCardText} numberOfLines={2}>
                     {isRTL ? c.name_ar : c.name_en || c.name_ar}
@@ -618,9 +629,9 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     position: "absolute",
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -693,17 +704,17 @@ const styles = StyleSheet.create({
     borderColor: "#f3f4f6",
   },
   wizardIconWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: "#fff7ed",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
   wizardIconImg: {
-    width: 36,
-    height: 36,
+    width: 60,
+    height: 60,
   },
   wizardIconTxt: {
     fontSize: 28,

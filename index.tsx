@@ -22,8 +22,7 @@ import { useT, useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "./src/lib/supabase";
 import { useBannersQuery } from "./src/lib/banners";
 import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
-import WalkthroughStep from "@/src/components/WalkthroughStep";
-import { useWalkthrough } from "@/contexts/WalkthroughContext";
+import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
 
 const ORANGE = "#f57c00";
 
@@ -56,12 +55,7 @@ export default function HomeScreen() {
   const t = useT();
   const { dir, lang, setLanguage } = useI18n();
   const isRTL = dir === "rtl";
-  const { startWalkthrough, setRootScrollRef } = useWalkthrough();
   const listRef = useRef<FlatList>(null);
-
-  useEffect(() => {
-    setRootScrollRef(listRef);
-  }, [setRootScrollRef]);
 
   const toggleLang = useCallback((newLang: "ar" | "en") => {
     setLanguage(newLang);
@@ -106,18 +100,10 @@ export default function HomeScreen() {
 
         if (!cancelled) {
           setBooting(false);
-          // ✅ Start the walkthrough only when Home is ready and onboarding is done
-          // with a 2-second delay to let the user settle seamlessly.
-          setTimeout(() => {
-            startWalkthrough();
-          }, 2000);
         }
       } catch {
         if (!cancelled) {
           setBooting(false);
-          setTimeout(() => {
-            startWalkthrough();
-          }, 2000);
         }
       }
     })();
@@ -275,28 +261,27 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, dirStyles.textAlign]}>{t("home.chooseAccountType")}</Text>
 
-            <WalkthroughStep tutorialKey="services_card">
-            <TouchableOpacity style={styles.actionCardCompany} activeOpacity={0.9} onPress={goServicesMarketplace}>
-              <View style={[styles.actionCardCompanyInner, dirStyles.row]}>
-                <View style={[styles.actionIconBoxOrange, dirStyles.iconBoxRadius]}>
-                  <Feather name="tool" size={30} color="#fff" />
+            {ENABLE_SERVICES_MARKETPLACE && (
+              <TouchableOpacity style={styles.actionCardCompany} activeOpacity={0.9} onPress={goServicesMarketplace}>
+                <View style={[styles.actionCardCompanyInner, dirStyles.row]}>
+                  <View style={[styles.actionIconBoxOrange, dirStyles.iconBoxRadius]}>
+                    <Feather name="tool" size={30} color="#fff" />
+                  </View>
+                  <View style={styles.companyTextContainer}>
+                    <Text style={[styles.actionTitleCompany, dirStyles.textAlign]}>
+                      {isRTL ? "سوق الاعلانات الحرفية و الفنية" : "Services Marketplace"}
+                    </Text>
+                    <Text style={[styles.actionTextCompany, dirStyles.textAlign]}>
+                      {isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service"}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.companyTextContainer}>
-                  <Text style={[styles.actionTitleCompany, dirStyles.textAlign]}>
-                    {isRTL ? "سوق الاعلانات الحرفية و الفنية" : "Services Marketplace"}
-                  </Text>
-                  <Text style={[styles.actionTextCompany, dirStyles.textAlign]}>
-                    {isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service"}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-            </WalkthroughStep>
+              </TouchableOpacity>
+            )}
 
             {/* ══════════════════════════════════════════════════════════════ */}
             {/* ✅ زر الشركات - خلفية بيضاء والأيقونة برتقالية */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <WalkthroughStep tutorialKey="companies">
             <TouchableOpacity style={styles.actionCardCompany} activeOpacity={0.9} onPress={goCompaniesView}>
               <View style={[styles.actionCardCompanyInner, dirStyles.row]}>
                 {/* الجزء البرتقالي مع الأيقونة */}
@@ -314,12 +299,10 @@ export default function HomeScreen() {
                 </View>
               </View>
             </TouchableOpacity>
-            </WalkthroughStep>
 
             {/* ══════════════════════════════════════════════════════════════ */}
             {/* ✅ الباحثين عن عمل - داخل الكويت */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <WalkthroughStep tutorialKey="jobs_local">
             <TouchableOpacity style={styles.actionCard} activeOpacity={0.9} onPress={goJobSeekerInsideKW}>
               <LinearGradient colors={[ORANGE, "#ff9800"]} style={[styles.actionCardGrad, dirStyles.row]}>
                 <View style={[styles.actionIcon, dirStyles.actionIconMargin]}>
@@ -336,12 +319,10 @@ export default function HomeScreen() {
                 </View>
               </LinearGradient>
             </TouchableOpacity>
-            </WalkthroughStep>
 
             {/* ══════════════════════════════════════════════════════════════ */}
             {/* ✅ الباحثين عن عمل - من الخارج */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <WalkthroughStep tutorialKey="jobs_intl">
             <TouchableOpacity style={styles.actionCard} activeOpacity={0.9} onPress={goJobSeekerOutsideKW}>
               <LinearGradient colors={["#BE185D", "#9D174D"]} style={[styles.actionCardGrad, dirStyles.row]}>
                 <View style={[styles.actionIcon, dirStyles.actionIconMargin]}>
@@ -358,12 +339,10 @@ export default function HomeScreen() {
                 </View>
               </LinearGradient>
             </TouchableOpacity>
-            </WalkthroughStep>
 
             {/* ══════════════════════════════════════════════════════════════ */}
             {/* ✅ الباحثين عن عمل - وظائف إضافية */}
             {/* ══════════════════════════════════════════════════════════════ */}
-            <WalkthroughStep tutorialKey="jobs_part">
             <TouchableOpacity style={styles.actionCard} activeOpacity={0.9} onPress={goJobSeekerPartTime}>
               <LinearGradient colors={["#92400E", "#78350F"]} style={[styles.actionCardGrad, dirStyles.row]}>
                 <View style={[styles.actionIcon, dirStyles.actionIconMargin]}>
@@ -383,7 +362,6 @@ export default function HomeScreen() {
                 </View>
               </LinearGradient>
             </TouchableOpacity>
-            </WalkthroughStep>
           </View>
         )}
       />

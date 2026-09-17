@@ -33,8 +33,8 @@ export default function PaymentScreen() {
     let cancelled = false;
     (async () => {
       try {
-        console.log("[payment] calling payzah_init with applicationId:", applicationId);
-        const { data, error } = await supabase.functions.invoke("payzah_init", {
+        console.log("[payment] calling init_payment with applicationId:", applicationId);
+        const { data, error } = await supabase.functions.invoke("init_payment", {
           body: { applicationId, payment_kind: paymentKind || "direct_ad" },
         });
 
@@ -49,7 +49,7 @@ export default function PaymentScreen() {
             )
           );
         }
-        if (!data?.ok) throw new Error(data?.error || "payzah_init not ok");
+        if (!data?.ok) throw new Error(data?.error || "init_payment not ok");
         if (!data?.checkoutUrl) throw new Error("Missing checkout URL");
 
         console.log("[payment] got checkoutUrl:", data.checkoutUrl);

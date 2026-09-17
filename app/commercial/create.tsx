@@ -17,10 +17,11 @@ import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import { useCommercialCategoriesQuery, useCreateCommercialAdMutation } from "@/src/lib/commercialAds";
 import { supabase } from "@/src/lib/supabase";
 import {
@@ -28,35 +29,34 @@ import {
   requiredFieldMessage,
 } from "@/src/lib/errors/fieldMessages";
 import DialCodePicker from "@/src/components/DialCodePicker";
-import { DEFAULT_DIAL_CODE, DialCode } from "@/src/constants/middleEastDialCodes";
+import { DEFAULT_DIAL_CODE, DialCode, getDialCodeForMarket } from "@/src/constants/middleEastDialCodes";
 
 const ORANGE = "#f57c00";
-const PRICE_PER_WEEK = 5;
 const { width: SCREEN_W } = Dimensions.get("window");
 const PREVIEW_W = SCREEN_W - 28;
 const PREVIEW_H = Math.round(PREVIEW_W * (4 / 3));
 
 const COMMERCIAL_CATEGORY_ICON_MAP: Record<string, string> = {
-  food_restaurants: "silverware-fork-knife",
-  electronics: "cellphone",
-  beauty_salon: "face-woman-shimmer",
-  real_estate: "home-city-outline",
-  automotive: "car-rental",
-  fashion: "tshirt-crew-outline",
+  food_restaurants: "restaurant-outline",
+  electronics: "hardware-chip-outline",
+  beauty_salon: "sparkles-outline",
+  real_estate: "business-outline",
+  automotive: "car-sport-outline",
+  fashion: "shirt-outline",
   education: "school-outline",
-  health: "medical-bag",
-  home_services: "hammer-wrench",
-  moving_logistics: "truck-delivery-outline",
-  automotive_services: "car-cog",
-  construction: "hard-hat",
+  health: "fitness-outline",
+  home_services: "construct-outline",
+  moving_logistics: "cube-outline",
+  automotive_services: "build-outline",
+  construction: "hammer-outline",
   professional_services: "briefcase-outline",
-  events_occasions: "party-popper",
-  jobs_opportunities: "account-search-outline",
-  nursing: "stethoscope",
-  cctv_cameras: "cctv",
-  cleaning_services: "spray-bottle",
-  painting: "brush-variant",
-  general: "shape-outline",
+  events_occasions: "balloon-outline",
+  jobs_opportunities: "people-outline",
+  nursing: "pulse-outline",
+  cctv_cameras: "videocam-outline",
+  cleaning_services: "water-outline",
+  painting: "color-palette-outline",
+  general: "grid-outline",
 };
 
 type LocalImg = { uri: string; name: string; mime: string; size?: number };
@@ -87,6 +87,7 @@ export default function CreateCommercialAdScreen() {
   const t = useT();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
 
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
@@ -97,10 +98,18 @@ export default function CreateCommercialAdScreen() {
   const [moderating, setModerating] = useState(false);
   const [step, setStep] = useState(1); // Wizard step
 
-  const [waDialCode, setWaDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
+  const [waDialCode, setWaDialCode] = useState<DialCode>(() => getDialCodeForMarket(activeCountry?.market_code));
   const [waNumber, setWaNumber] = useState("");
-  const [callDialCode, setCallDialCode] = useState<DialCode>(DEFAULT_DIAL_CODE);
+  const [callDialCode, setCallDialCode] = useState<DialCode>(() => getDialCodeForMarket(activeCountry?.market_code));
   const [callNumber, setCallNumber] = useState("");
+
+  useEffect(() => {
+    if (activeCountry?.market_code) {
+      const defaultDial = getDialCodeForMarket(activeCountry.market_code);
+      setWaDialCode(defaultDial);
+      setCallDialCode(defaultDial);
+    }
+  }, [activeCountry?.market_code]);
 
   const { data: categories = [] } = useCommercialCategoriesQuery();
   const createMutation = useCreateCommercialAdMutation();
@@ -111,7 +120,23 @@ export default function CreateCommercialAdScreen() {
     }
   }, [user?.id, router]);
 
-  const totalPrice = useMemo(() => weeks * PRICE_PER_WEEK, [weeks]);
+  const [pricePerWeek, setPricePerWeek] = useState(5); // fallback default
+
+  useEffect(() => {
+    async function loadPlan() {
+      const { data } = await supabase
+        .from("app_plans")
+        .select("price")
+        .eq("name_en", "Commercial Ads")
+        .single();
+      if (data?.price) {
+        setPricePerWeek(Number(data.price));
+      }
+    }
+    loadPlan();
+  }, []);
+
+  const totalPrice = useMemo(() => weeks * pricePerWeek, [weeks, pricePerWeek]);
 
   const getCommercialCategoryIcon = (slug?: string | null, iconRaw?: string | null) => {
     const key = (slug || "").trim().toLowerCase();
@@ -156,8 +181,17 @@ export default function CreateCommercialAdScreen() {
         return;
       }
       const { data: modResult } = await supabase.functions.invoke("moderate_image", {
-        body: { image: dataUrl },
+        body: { image: dataUrl, context: "commercial_ad" },
       });
+      if (modResult?.rejection_code === "JOB_VACANCY_NOT_ALLOWED") {
+        Alert.alert(
+          isRTL ? "إعلان توظيف غير مصرح به" : "Unauthorized Job Vacancy Ad",
+          isRTL
+            ? "عذراً، يمنع نشر إعلانات التوظيف والوظائف الشاغرة ضمن البنرات التجارية. لنشر إعلان وظيفة، يرجى التوجه لقسم الوظائف المخصص."
+            : "Job vacancy and hiring announcements are not permitted as commercial banners. To post a job, please use the Job Postings section."
+        );
+        return;
+      }
       if (modResult?.flagged) {
         Alert.alert(
           isRTL ? "الصورة مرفوضة" : "Image Rejected",
@@ -280,6 +314,7 @@ export default function CreateCommercialAdScreen() {
           mime_type: image.mime,
           size_bytes: image.size || null,
         },
+        country_code: activeCountry?.market_code || "KW",
       });
 
       if (!res?.adId) throw new Error("Missing ad id");
@@ -308,7 +343,7 @@ export default function CreateCommercialAdScreen() {
           >
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -328,17 +363,17 @@ export default function CreateCommercialAdScreen() {
                 <TouchableOpacity
                   key={c.id}
                   style={styles.wizardCard}
-                  activeOpacity={0.8}
+                  activeOpacity={0.85}
                   onPress={() => {
                     setCategoryId(c.id);
                     setStep(2);
                   }}
                 >
                   <View style={styles.wizardIconWrap}>
-                    <MaterialCommunityIcons
+                    <Ionicons
                       name={iconName as any}
-                      size={32}
-                      color="#f57c00"
+                      size={28}
+                      color={ORANGE}
                     />
                   </View>
                   <Text style={styles.wizardCardText} numberOfLines={2}>
@@ -461,7 +496,7 @@ export default function CreateCommercialAdScreen() {
           </TouchableOpacity>
           <View style={styles.durationDisplay}>
             <Text style={styles.durationText}>
-              {weeks} {isRTL ? "أسبوع" : weeks === 1 ? "week" : "weeks"} — {totalPrice} {isRTL ? "د.ك" : "KD"}
+              {weeks} {isRTL ? "أسبوع" : weeks === 1 ? "week" : "weeks"} — {Math.round((totalPrice * (activeCountry?.exchange_rate || 1)) * 1000) / 1000} {isRTL ? (activeCountry?.currency_symbol || "د.ك") : (activeCountry?.currency_code || "KWD")}
             </Text>
           </View>
           <TouchableOpacity
@@ -507,9 +542,9 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     position: "absolute",
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -606,8 +641,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   wizardCard: {
-    width: "48%", // Two columns for commercial (or 31% for 3 cols based on preference)
-    backgroundColor: "#fff",
+    width: "48%",
+    backgroundColor: "#FFF7ED",
     borderRadius: 16,
     padding: 16,
     alignItems: "center",
@@ -617,13 +652,13 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: "#f3f4f6",
+    borderColor: "#FFEDD5",
   },
   wizardIconWrap: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#fff7ed",
+    backgroundColor: "#FFEDD5",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,

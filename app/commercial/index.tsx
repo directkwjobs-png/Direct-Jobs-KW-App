@@ -19,6 +19,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import {
   useCommercialCategoriesQuery,
   useCommercialAdsQuery,
@@ -26,8 +27,9 @@ import {
 } from "@/src/lib/commercialAds";
 import CommercialContactPills from "@/src/components/CommercialContactPills";
 import PinBadge from "@/src/components/PinBadge";
+import CommercialAdModal, { CommercialAdModalData } from "@/src/components/CommercialAdModal";
 
-const ORANGE = "#f57c00";
+const ORANGE = "#E47F07";
 const { width } = Dimensions.get("window");
 const H_PAD = 12;
 const GAP = 10;
@@ -40,6 +42,7 @@ export default function CommercialAdsScreen() {
   const t = useT();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
 
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
@@ -49,6 +52,7 @@ export default function CommercialAdsScreen() {
   const { data: ads = [], isLoading } = useCommercialAdsQuery({
     categoryId: activeCategoryId || undefined,
     q: searchText.trim() || undefined,
+    countryCode: activeCountry?.market_code || undefined,
   });
 
   const pickName = useCallback(
@@ -59,10 +63,22 @@ export default function CommercialAdsScreen() {
 
   const allLabel = useMemo(() => (t as any)("commercialAds.allCategories") || "All", [t]);
 
+  const [selectedAdModal, setSelectedAdModal] = useState<CommercialAdModalData | null>(null);
+
   const onBannerPress = useCallback((ad: CommercialAd) => {
     const url = ad.external_url?.trim();
     if (url) {
       Linking.openURL(url).catch(() => {});
+    } else {
+      setSelectedAdModal({
+        id: ad.id,
+        imageUrl: ad.image_public_url || "",
+        description: ad.description,
+        whatsappCountryCode: ad.whatsapp_country_code,
+        whatsappNumber: ad.whatsapp_number,
+        callCountryCode: ad.call_country_code,
+        callNumber: ad.call_number,
+      });
     }
   }, []);
 
@@ -85,7 +101,7 @@ export default function CommercialAdsScreen() {
         <View style={styles.cardWrapper}>
           <TouchableOpacity
             style={styles.cardImg}
-            activeOpacity={item.external_url ? 0.85 : 1}
+            activeOpacity={0.85}
             onPress={() => onBannerPress(item)}
           >
             {imgUri ? (
@@ -128,7 +144,7 @@ export default function CommercialAdsScreen() {
           >
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -171,25 +187,49 @@ export default function CommercialAdsScreen() {
             const active = item.id === activeCategoryId;
             const isIconUrl = !!item.icon && (item.icon.startsWith("http") || item.icon.startsWith("https"));
             
+            if (active) {
+              return (
+                <TouchableOpacity
+                  onPress={() => setActiveCategoryId(item.id as string | null)}
+                  activeOpacity={0.85}
+                >
+                  <LinearGradient
+                    colors={['#FF8C00', '#FF5B00']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[styles.chip, styles.chipActive, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+                  >
+                    {item.icon && (
+                      <View style={[styles.chipIconWrap, isRTL ? { marginLeft: 6 } : { marginRight: 6 }]}>
+                        {isIconUrl ? (
+                          <ExpoImage source={{ uri: item.icon }} style={styles.chipIconImg} contentFit="contain" />
+                        ) : (
+                          <Text style={styles.chipIconTxt}>{item.icon}</Text>
+                        )}
+                      </View>
+                    )}
+                    <Text style={[styles.chipText, styles.chipTextActive]}>{item.label}</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              );
+            }
+
             return (
               <TouchableOpacity
-                style={[styles.chip, active && styles.chipActive, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+                style={[styles.chip, { flexDirection: isRTL ? "row-reverse" : "row" }]}
                 onPress={() => setActiveCategoryId(item.id as string | null)}
+                activeOpacity={0.85}
               >
                 {item.icon && (
                   <View style={[styles.chipIconWrap, isRTL ? { marginLeft: 6 } : { marginRight: 6 }]}>
                     {isIconUrl ? (
-                      <ExpoImage
-                        source={{ uri: item.icon }}
-                        style={styles.chipIconImg}
-                        contentFit="contain"
-                      />
+                      <ExpoImage source={{ uri: item.icon }} style={styles.chipIconImg} contentFit="contain" />
                     ) : (
                       <Text style={styles.chipIconTxt}>{item.icon}</Text>
                     )}
                   </View>
                 )}
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{item.label}</Text>
+                <Text style={styles.chipText}>{item.label}</Text>
               </TouchableOpacity>
             );
           }}
@@ -216,10 +256,7 @@ export default function CommercialAdsScreen() {
         />
       )}
 
-      {/* Floating create button */}
-      <TouchableOpacity style={styles.fab} activeOpacity={0.9} onPress={goCreate}>
-        <Feather name="plus" size={28} color="#fff" />
-      </TouchableOpacity>
+
 
       {/* Login modal */}
       <Modal visible={loginModal} transparent animationType="fade">
@@ -246,6 +283,30 @@ export default function CommercialAdsScreen() {
           </View>
         </View>
       </Modal>
+      {/* Commercial Ad Modal */}
+      <CommercialAdModal
+        visible={selectedAdModal !== null}
+        onClose={() => setSelectedAdModal(null)}
+        ad={selectedAdModal}
+      />
+
+      {/* ====== AVAILABLE SOON OVERLAY ====== */}
+      <View style={styles.comingSoonScreen} pointerEvents="box-none">
+        <View style={styles.comingSoonCard}>
+          <View style={styles.comingSoonIconWrap}>
+            <Feather name="lock" size={38} color="#E47F07" />
+          </View>
+          <Text style={styles.comingSoonTitle}>
+            {isRTL ? "قريباً" : "Available Soon"}
+          </Text>
+          <Text style={styles.comingSoonDesc}>
+            {isRTL
+              ? "سيتم إطلاق قسم الإعلانات التجارية قريباً. ترقبوا!"
+              : "The commercial ads section will be available soon. Stay tuned!"}
+          </Text>
+        </View>
+      </View>
+
     </View>
   );
 }
@@ -260,9 +321,9 @@ const styles = StyleSheet.create({
   },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, flexDirection: "row", alignItems: "center", gap: 10 },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -282,16 +343,23 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, color: "#222222", fontFamily: "Cairo-Regular", fontSize: 15, padding: 0 },
   stripWrap: { backgroundColor: "#fff", borderBottomWidth: 1, borderColor: "#f3f4f6", paddingVertical: 10 },
   chip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
     backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "#fdba74",
+    borderColor: "rgba(228, 127, 7, 0.3)",
     alignItems: "center",
     justifyContent: "center",
   },
-  chipActive: { backgroundColor: ORANGE, borderColor: ORANGE },
+  chipActive: {
+    borderWidth: 0,
+    shadowColor: "#E47F07",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 4,
+  },
   chipIconWrap: {
     width: 20,
     height: 20,
@@ -305,7 +373,7 @@ const styles = StyleSheet.create({
   chipIconTxt: {
     fontSize: 14,
   },
-  chipText: { color: ORANGE, fontWeight: "800", fontSize: 12 },
+  chipText: { color: "#E47F07", fontWeight: "800", fontSize: 12 },
   chipTextActive: { color: "#fff" },
   cardWrapper: {
     width: CARD_W,
@@ -355,5 +423,49 @@ const styles = StyleSheet.create({
   modalBtn: { marginTop: 16, backgroundColor: ORANGE, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 40 },
   modalBtnText: { color: "#fff", fontWeight: "900" },
   modalCancel: { color: "#6B7280", fontWeight: "800" },
+  // ── Coming Soon overlay ──────────────────────────────────────────────────
+  comingSoonScreen: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 999,
+  },
+  comingSoonCard: {
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    padding: 36,
+    alignItems: "center",
+    marginHorizontal: 32,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 12,
+    borderWidth: 1,
+    borderColor: "#F1F1F2",
+  },
+  comingSoonIconWrap: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: "#FFF4E6",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+  comingSoonTitle: {
+    fontSize: 24,
+    fontFamily: "Cairo-Black",
+    color: "#111827",
+    marginBottom: 10,
+  },
+  comingSoonDesc: {
+    fontSize: 14,
+    color: "#6B7280",
+    fontFamily: "Cairo-SemiBold",
+    textAlign: "center",
+    lineHeight: 22,
+  },
 });
 

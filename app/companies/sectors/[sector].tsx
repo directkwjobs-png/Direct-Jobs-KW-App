@@ -5,63 +5,50 @@ import {
   View,
   Text,
   StyleSheet,
-  Platform,
   Dimensions,
   TextInput,
   TouchableOpacity,
   StatusBar,
   ScrollView,
+  ActivityIndicator,
+  I18nManager,
+  Pressable,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useI18n, useT } from "@/i18n/I18nProvider";
-import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
-import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
-import SectionNavStrip from "@/src/components/SectionNavStrip";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
-import { readCompanyProfessionsCache } from "@/src/lib/catalogPrefetch";
-import { supabase } from "@/src/lib/supabase";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-/* ========================= CONFIG ========================= */
+import { useT, useI18n } from "@/i18n/I18nProvider";
+import { readCompanyProfessionsCache } from "@/src/lib/catalogPrefetch";
+import { supabase } from "@/src/lib/supabase";
+import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
+import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
+import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
+import { useAuth } from "@/contexts/AuthContext";
+import { isOtherProfession } from "@/constants/types";
+
+/* ========================= CONFIG & DIMENSIONS ========================= */
 
 const { width } = Dimensions.get("window");
-const GAP = STANDARD_GAP;
-const H_PADDING = STANDARD_H_PADDING;
-const CARD_W = STANDARD_CARD_W;
+const H_PADDING = 16;
+const CARD_GAP = 10;
+const CARD_WIDTH = width - H_PADDING * 2;
 
-// ✅ Blurhash placeholder (يمنع الأبيض)
-const BLURHASH = "LEHV6nWB2yk8pyo0adR*.7kCMdnj";
+const ORANGE = "#FF5B00";
+const ORANGE_LIGHT = "#FFF5EE";
 
-type SectorId =
-  | "construction"
-  | "medical"
-  | "delivery"
-  | "food"
-  | "education"
-  | "beauty"
-  | "accounting"
-  | "legal"
-  | "engineering"
-  | "technicians"
-  | "social_media"
-  | "jijij"
-  | "tailoring"
-  | "other";
+/* ========================= TYPES ========================= */
 
 type Profession = {
   id: string;
+  dbId?: number;
+  parent_profession_id?: number | null;
   name_ar?: string | null;
   name_en?: string | null;
-  parentId?: string | null;
-
-  // ✅ thumb + original (fallback)
-  imageThumbUri?: string | null;
-  imageOriginalUri?: string | null;
-
+  name_key?: string | null;
+  imageUri?: string | null;
   childrenCount?: number;
 };
 
@@ -72,62 +59,35 @@ type SectionBlock = {
   data: Profession[];
 };
 
-type ProfessionRow = {
-  rowKey: string;
-  left: Profession;
-  right?: Profession;
-};
-
-type SectionBlockRows = {
-  navKey: string;
-  title_ar?: string | null;
-  title_en?: string | null;
-  data: ProfessionRow[];
-};
-
-/* ========================= single-press hook ========================= */
-
-function useSinglePress(delay = 420) {
-  const lock = useRef(false);
-  return useCallback(
-    (fn: () => void) => {
-      if (lock.current) return;
-      lock.current = true;
-      try {
-        fn();
-      } finally {
-        setTimeout(() => {
-          lock.current = false;
-        }, delay);
-      }
-    },
-    [delay]
-  );
-}
-
-/* ========================= DB TYPES ========================= */
+type RowItem = { left: Profession; right?: Profession };
+type RowSection = { navKey: string; group_id?: number | null; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
 
 type DbSectorRow = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
   is_active: boolean;
-
   image_url?: string | null;
   image_bucket?: string | null;
   image_path?: string | null;
+  image_url_ar?: string | null;
+  image_bucket_ar?: string | null;
+  image_path_ar?: string | null;
+  image_url_en?: string | null;
+  image_bucket_en?: string | null;
+  image_path_en?: string | null;
 };
 
 type DbProfession = {
   id: number;
+  profession_code: string;
+  name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
   sort_order: number;
   is_active: boolean;
   sector_code: string;
-
   parent_profession_id?: number | null;
-
   image_url?: string | null;
   image_bucket?: string | null;
   image_path?: string | null;
@@ -144,9 +104,25 @@ type DbGroupRow = {
   }[];
 };
 
-/* ========================= IMAGE HELPERS ========================= */
+/* ========================= HELPERS ========================= */
 
-function buildOriginalUrl(image_url?: string | null, image_bucket?: string | null, image_path?: string | null) {
+function useSinglePress(delay = 420) {
+  const lock = useRef(false);
+  return useCallback(
+    (fn: () => void) => {
+      if (lock.current) return;
+      lock.current = true;
+      try {
+        fn();
+      } finally {
+        setTimeout(() => (lock.current = false), delay);
+      }
+    },
+    [delay]
+  );
+}
+
+function buildPublicUrl(image_url?: string | null, image_bucket?: string | null, image_path?: string | null): string {
   const direct = (typeof image_url === "string" ? image_url : "")?.trim();
   if (direct && direct.startsWith("http")) return direct;
 
@@ -157,41 +133,12 @@ function buildOriginalUrl(image_url?: string | null, image_bucket?: string | nul
     const pub = supabase.storage.from(bucket).getPublicUrl(path);
     return pub?.data?.publicUrl || "";
   }
-
   return "";
 }
 
-function buildThumbUrlFromOriginal(originalUrl: string, w = 320, h = 200) {
-  const u = (originalUrl || "").trim();
-  if (!u) return "";
-
-  if (u.includes("/storage/v1/object/public/")) {
-    const base = u.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-    return `${base}?width=${w}&height=${h}&resize=cover&quality=70`;
-  }
-
-  return u;
-}
-
-function buildImageUrls(image_url?: string | null, image_bucket?: string | null, image_path?: string | null) {
-  const original = buildOriginalUrl(image_url, image_bucket, image_path);
-  const thumb = original ? buildThumbUrlFromOriginal(original, 320, 200) : "";
-  return {
-    original: original || "",
-    thumb: thumb || original || "",
-  };
-}
-
-/* ========================= GRID ROWS (FIX ANDROID CRASH) ========================= */
-
-function toRows(items: Profession[]): ProfessionRow[] {
-  const rows: ProfessionRow[] = [];
-  for (let i = 0; i < items.length; i += 2) {
-    const left = items[i];
-    const right = items[i + 1];
-    const rowKey = right ? `${left.id}_${right.id}` : `${left.id}_solo`;
-    rows.push({ rowKey, left, right });
-  }
+function toRows(arr: Profession[]): RowItem[] {
+  const rows: RowItem[] = [];
+  for (let i = 0; i < arr.length; i += 2) rows.push({ left: arr[i], right: arr[i + 1] });
   return rows;
 }
 
@@ -204,7 +151,56 @@ function slugifyNavPiece(v?: string | null) {
     .slice(0, 80);
 }
 
-/* ========================= MAIN ========================= */
+/* ========================= PROFESSION NAV CARD COMPONENT ========================= */
+
+interface ProfessionNavCardProps {
+  item: Profession;
+  onPress: (p: Profession) => void;
+  isRTL: boolean;
+  title: string;
+}
+
+const ProfessionNavCard: React.FC<ProfessionNavCardProps> = React.memo(({ item, onPress, isRTL, title }) => {
+  return (
+    <Pressable
+      onPress={() => onPress(item)}
+      style={({ pressed }) => [
+        styles.cardContainer,
+        isRTL ? styles.cardContainerRTL : styles.cardContainerLTR,
+        pressed && styles.cardPressed,
+      ]}
+    >
+      {({ pressed }) => (
+        <View style={styles.cardInner}>
+          {pressed && (
+            <LinearGradient
+              colors={["#FF7A00", "#FF4500"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+          )}
+
+          <View style={[styles.cardContentRow, { flexDirection: isRTL ? "row" : "row-reverse" }]}>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color={pressed ? "#FFFFFF" : "#9CA3AF"}
+            />
+            <Text
+              style={[styles.cardTitleText, { textAlign: isRTL ? "right" : "left" }, pressed && styles.cardTitlePressed]}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+});
+
+/* ========================= MAIN SCREEN ========================= */
 
 export default function CompanySectorProfessionsScreen() {
   const router = useRouter();
@@ -212,62 +208,53 @@ export default function CompanySectorProfessionsScreen() {
   const t = useT();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { user } = useAuth();
 
   const params = useLocalSearchParams<{
-    sector?: string | string[];
-    caseType?: string | string[];
-    parentProfessionId?: string | string[];
-    parentProfessionName?: string | string[];
+    sector?: string;
+    parentProfessionId?: string;
+    parentProfessionName?: string;
+    caseType?: string;
+    mode?: string;
   }>();
 
-  const sectorParam = Array.isArray(params.sector) ? params.sector[0] : params.sector;
-  const caseTypeParam = Array.isArray(params.caseType) ? params.caseType[0] : params.caseType;
-
-  const parentProfessionIdParam = Array.isArray(params.parentProfessionId)
-    ? params.parentProfessionId[0]
-    : params.parentProfessionId;
-
-  const parentProfessionNameParam = Array.isArray(params.parentProfessionName)
-    ? params.parentProfessionName[0]
-    : params.parentProfessionName;
-
-  const sectorId = (sectorParam as SectorId) || "construction";
-  const caseType = caseTypeParam;
-
-  const parentProfessionId = parentProfessionIdParam ? String(parentProfessionIdParam) : "";
-  const parentProfessionName = parentProfessionNameParam ? String(parentProfessionNameParam) : "";
+  const sectorId = params.sector || null;
+  const parentIdNum = params.parentProfessionId ? Number(params.parentProfessionId) : null;
+  const isChildMode = !!(parentIdNum && Number.isFinite(parentIdNum));
 
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
   const [sectionsRaw, setSectionsRaw] = useState<SectionBlock[]>([]);
   const [sectorName, setSectorName] = useState<string>("");
+  const [sectorBannerUrl, setSectorBannerUrl] = useState<string | null>(null);
+  const [sectorExists, setSectorExists] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  // ✅ sector image (thumb + original)
-  const [sectorThumbUri, setSectorThumbUri] = useState<string>("");
-  const [sectorOriginalUri, setSectorOriginalUri] = useState<string>("");
+  const [childSections, setChildSections] = useState<SectionBlock[] | null>(null);
 
-  // ✅ إذا thumb فشل: نخليه يستخدم original
-  const [thumbFailed, setThumbFailed] = useState<Record<string, true>>({});
-
-  // ——— section nav strip ———
   const scrollRef = useRef<ScrollView>(null);
   const [activeNavKey, setActiveNavKey] = useState<string | null>(null);
-  // Real y positions captured by onLayout anchors in the ScrollView.
-  const sectionYRef = useRef<Record<string, number>>({});
-  const isManualScroll = useRef(false);
+
+  const pillsScrollRef = useRef<ScrollView>(null);
+  const pillLayouts = useRef<Record<string, { x: number; width: number }>>({});
+
+  const scrollToPill = useCallback((navKey: string, animated = true) => {
+    const layout = pillLayouts.current[navKey];
+    if (layout && pillsScrollRef.current) {
+      const screenWidth = Dimensions.get("window").width;
+      const scrollX = layout.x - screenWidth / 2 + layout.width / 2;
+      pillsScrollRef.current.scrollTo({ x: Math.max(0, scrollX), animated });
+    }
+  }, []);
 
   const {
     selectedSectorCode,
     selectedGroupId,
+    selectedProfessionCode,
     selectedProfessionDbId,
     selectedProfessionLabel,
   } = useGlobalCatalogFilter();
   const { setApplyHandler } = useSmartFilterOverlay();
-
-  useEffect(() => {
-    // ✅ مهم: لما نغيّر القطاع/الفلترة، صفّر أخطاء thumb
-    setThumbFailed({});
-  }, [sectorId, parentProfessionId]);
 
   const pickName = useCallback(
     (row?: { name_ar?: any; name_en?: any }) => {
@@ -285,16 +272,13 @@ export default function CompanySectorProfessionsScreen() {
 
   const goBack = useCallback(() => {
     single(() => {
-      if (parentProfessionId) {
-        router.replace(
-          {
-            pathname: "/companies/sectors/[sector]",
-            params: { sector: sectorId, ...(caseType ? { caseType } : {}) },
-          } as any
-        );
+      if (sectorId && isChildMode) {
+        router.replace({
+          pathname: "/companies/sectors/[sector]",
+          params: { sector: sectorId, ...(params.caseType ? { caseType: params.caseType } : {}) },
+        } as any);
         return;
       }
-
       try {
         // @ts-ignore
         if (typeof router.canGoBack === "function" && router.canGoBack()) {
@@ -302,36 +286,33 @@ export default function CompanySectorProfessionsScreen() {
           return;
         }
       } catch {}
-
-      router.replace(
-        {
-          pathname: "/companies/sectors/select",
-          params: { ...(caseType ? { caseType } : {}) },
-        } as any
-      );
+      router.replace("/companies/sectors/select" as any);
     });
-  }, [router, single, caseType, parentProfessionId, sectorId]);
+  }, [router, single, sectorId, isChildMode, params.caseType]);
 
   const applySmartFilter = useCallback(() => {
-    if (selectedSectorCode && selectedSectorCode !== sectorId) {
-      router.push({
-        pathname: "/companies/sectors/[sector]",
-        params: { sector: selectedSectorCode, ...(caseType ? { caseType } : {}) },
-      } as any);
+    if (!selectedSectorCode || selectedSectorCode === sectorId) {
+      if (selectedProfessionCode || selectedProfessionDbId) {
+        router.push({
+          pathname: "/companies/sectors/[sector]/applicants",
+          params: {
+            sector: sectorId ?? "",
+            professionId: String(selectedProfessionDbId || selectedProfessionCode),
+            professionName: selectedProfessionLabel || "",
+            ...(params.caseType ? { caseType: params.caseType } : {}),
+          },
+        } as any);
+      }
       return;
     }
-    if (selectedProfessionDbId) {
-      router.push({
-        pathname: "/companies/sectors/[sector]/applicants",
-        params: {
-          sector: sectorId,
-          professionId: String(selectedProfessionDbId),
-          professionName: selectedProfessionLabel || "",
-          ...(caseType ? { caseType } : {}),
-        },
-      } as any);
-    }
-  }, [caseType, router, sectorId, selectedProfessionDbId, selectedProfessionLabel, selectedSectorCode]);
+    router.push({
+      pathname: "/companies/sectors/[sector]",
+      params: {
+        sector: selectedSectorCode,
+        ...(params.caseType ? { caseType: params.caseType } : {}),
+      },
+    } as any);
+  }, [params.caseType, router, sectorId, selectedProfessionCode, selectedProfessionDbId, selectedProfessionLabel, selectedSectorCode]);
 
   const applySmartFilterRef = useRef(applySmartFilter);
   useEffect(() => { applySmartFilterRef.current = applySmartFilter; }, [applySmartFilter]);
@@ -343,44 +324,88 @@ export default function CompanySectorProfessionsScreen() {
     }, [setApplyHandler])
   );
 
-  /* ========================= CACHE LOAD ========================= */
+  /* ========================= FETCH DATA ========================= */
 
+  // Child mode fetch
   useEffect(() => {
+    if (!sectorId || !isChildMode) return;
+
     let cancelled = false;
+    setLoading(true);
+
     (async () => {
-      const cached = await readCompanyProfessionsCache(sectorId);
-      if (!cached || cancelled) return;
+      try {
+        if (!params.parentProfessionName?.trim()) {
+          const { data: parentRow } = await supabase
+            .from("app_professions")
+            .select("name_ar,name_en")
+            .eq("id", parentIdNum!)
+            .maybeSingle();
+          if (!cancelled && parentRow) setSectorName(pickName(parentRow));
+        } else {
+          setSectorName(String(params.parentProfessionName));
+        }
 
-      if (cached?.sections?.length) setSectionsRaw(cached.sections as SectionBlock[]);
+        const { data, error } = await supabase
+          .from("app_professions")
+          .select("id,profession_code,name_key,name_ar,name_en,sort_order,parent_profession_id,image_url,image_bucket,image_path")
+          .eq("sector_code", sectorId)
+          .eq("is_active", true)
+          .eq("parent_profession_id", parentIdNum!)
+          .order("sort_order", { ascending: true });
 
-      const cachedName = isRTL ? cached.sector_ar : cached.sector_en;
-      const cachedTrim = typeof cachedName === "string" ? cachedName.trim() : "";
-      if (cachedTrim) setSectorName(cachedTrim);
+        if (error) throw error;
 
-      const orig =
-        typeof cached?.sector_original_url === "string" ? cached.sector_original_url.trim() : "";
-      if (orig) {
-        setSectorOriginalUri(orig);
-        setSectorThumbUri(buildThumbUrlFromOriginal(orig, 320, 200));
+        const mapped: Profession[] = (data || []).map((p: any) => ({
+          id: String(p.id),
+          dbId: p.id,
+          parent_profession_id: p.parent_profession_id ?? null,
+          name_ar: p.name_ar ?? null,
+          name_en: p.name_en ?? null,
+          name_key: p.name_key ?? null,
+          imageUri: buildPublicUrl(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null) || null,
+        }));
+
+        if (cancelled) return;
+
+        const sections = [{ group_id: null, title_ar: null, title_en: null, data: mapped }];
+        setChildSections(sections);
+        setLoading(false);
+      } catch (e) {
+        console.log("[company child professions] error:", e);
+        if (!cancelled) {
+          setChildSections([{ title_ar: null, title_en: null, data: [] }]);
+          setLoading(false);
+        }
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [sectorId, isRTL]);
+  }, [sectorId, isChildMode, parentIdNum, params.parentProfessionName, pickName]);
 
-  /* ========================= DB FETCH ========================= */
-
+  // Main Sector fetch
   useEffect(() => {
+    if (!sectorId || isChildMode) return;
+
     let cancelled = false;
 
     (async () => {
       try {
-        const [sectorRes, groupsRes] = await Promise.all([
+        // Try prefetch cache first
+        const cached = await readCompanyProfessionsCache(sectorId);
+        if (!cancelled && cached) {
+          const cachedName = isRTL ? cached.sector_ar : cached.sector_en;
+          if (typeof cachedName === "string" && cachedName.trim()) setSectorName(cachedName.trim());
+        }
+
+        if (!sectionsRaw.length) setLoading(true);
+
+        const [sectorRes, groupsRes, allProfsRes] = await Promise.all([
           supabase
             .from("app_sectors")
-            .select("code,name_ar,name_en,is_active,image_url,image_bucket,image_path")
+            .select("code,name_ar,name_en,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
             .eq("code", sectorId)
             .eq("is_active", true)
             .maybeSingle(),
@@ -396,6 +421,8 @@ export default function CompanySectorProfessionsScreen() {
                 sort_order,
                 profession:app_professions(
                   id,
+                  profession_code,
+                  name_key,
                   name_ar,
                   name_en,
                   sort_order,
@@ -412,6 +439,11 @@ export default function CompanySectorProfessionsScreen() {
             .eq("sector_code", sectorId)
             .eq("is_active", true)
             .order("sort_order", { ascending: true }),
+          supabase
+            .from("app_professions")
+            .select("id,parent_profession_id")
+            .eq("sector_code", sectorId)
+            .eq("is_active", true),
         ]);
 
         if (sectorRes.error) throw sectorRes.error;
@@ -419,14 +451,36 @@ export default function CompanySectorProfessionsScreen() {
 
         const sRow = sectorRes.data as DbSectorRow | null;
 
-        const sectorNow = pickName(sRow || {});
-        if (!cancelled) setSectorName(sectorNow);
+        if (!sRow) {
+          if (!cancelled) {
+            setSectorExists(false);
+            setLoading(false);
+          }
+          return;
+        }
 
-        // ✅ sector image urls (thumb+original)
-        const secUrls = buildImageUrls(sRow?.image_url ?? null, sRow?.image_bucket ?? null, sRow?.image_path ?? null);
+        // Map parent_profession_id child counts
+        const childCountMap = new Map<number, number>();
+        (allProfsRes.data || []).forEach((p: any) => {
+          if (p.parent_profession_id) {
+            childCountMap.set(p.parent_profession_id, (childCountMap.get(p.parent_profession_id) || 0) + 1);
+          }
+        });
+
         if (!cancelled) {
-          setSectorOriginalUri(secUrls.original || "");
-          setSectorThumbUri(secUrls.thumb || "");
+          setSectorName(pickName(sRow));
+          setSectorExists(true);
+
+          // Language-toggled Banner Image Resolution
+          const bannerUrlAr = buildPublicUrl(sRow.image_url_ar, sRow.image_bucket_ar, sRow.image_path_ar);
+          const bannerUrlEn = buildPublicUrl(sRow.image_url_en, sRow.image_bucket_en, sRow.image_path_en);
+          const bannerUrlDefault = buildPublicUrl(sRow.image_url, sRow.image_bucket, sRow.image_path);
+
+          const resolvedBanner = isRTL
+            ? (bannerUrlAr || bannerUrlDefault || bannerUrlEn)
+            : (bannerUrlEn || bannerUrlDefault || bannerUrlAr);
+
+          setSectorBannerUrl(resolvedBanner || null);
         }
 
         const rows = (groupsRes.data || []) as unknown as DbGroupRow[];
@@ -439,9 +493,7 @@ export default function CompanySectorProfessionsScreen() {
             for (const link of links) {
               const pRaw = link.profession;
               const p = Array.isArray(pRaw) ? pRaw[0] : pRaw;
-              if (!p) continue;
-              if (!p.is_active) continue;
-              if (p.sector_code !== sectorId) continue;
+              if (!p || !p.is_active) continue;
               profs.push({ linkSort: link.sort_order ?? 0, p });
             }
 
@@ -450,375 +502,292 @@ export default function CompanySectorProfessionsScreen() {
               return (a.p.sort_order ?? 0) - (b.p.sort_order ?? 0);
             });
 
-            const data: Profession[] = profs.map(({ p }) => {
-              const urls = buildImageUrls(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null);
+            const data: Profession[] = profs.map(({ p }) => ({
+              id: String(p.id),
+              dbId: p.id,
+              parent_profession_id: p.parent_profession_id ?? null,
+              name_ar: p.name_ar ?? null,
+              name_en: p.name_en ?? null,
+              name_key: p.name_key ?? null,
+              childrenCount: childCountMap.get(p.id) || 0,
+              imageUri: buildPublicUrl(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null) || null,
+            }));
 
-              return {
-                id: String(p.id),
-                name_ar: p.name_ar ?? null,
-                name_en: p.name_en ?? null,
-                parentId: p.parent_profession_id != null ? String(p.parent_profession_id) : null,
-                imageThumbUri: urls.thumb || null,
-                imageOriginalUri: urls.original || null,
-              };
-            });
-
-            return {
-              group_id: g.id ?? null,
-              title_ar: g.name_ar ?? null,
-              title_en: g.name_en ?? null,
-              data,
-            };
+            return { group_id: g.id ?? null, title_ar: g.name_ar ?? null, title_en: g.name_en ?? null, data };
           })
           .filter((s) => s.data.length > 0);
 
         if (cancelled) return;
 
         setSectionsRaw(built);
-
-        // ✅ Prefetch أول صور فقط
-        const firstUrls: string[] = [];
-        for (const s of built) {
-          for (const p of s.data) {
-            const u = (p.imageThumbUri || p.imageOriginalUri || "").trim();
-            if (u) firstUrls.push(u);
-            if (firstUrls.length >= 12) break;
-          }
-          if (firstUrls.length >= 12) break;
-        }
-        if (firstUrls.length) {
-          // expo-image prefetch
-          ExpoImage.prefetch(firstUrls).catch(() => {});
-        }
-
-      } catch (e: any) {
+        setLoading(false);
+      } catch (e) {
         console.log("[companies/sectors/[sector]] fetch error:", e);
+        if (!cancelled) setLoading(false);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [sectorId, pickName]);
+  }, [sectorId, pickName, isChildMode, isRTL]);
 
-  /* ========================= COMPUTED ========================= */
+  const baseSections = childSections ?? sectionsRaw;
 
-  const childrenCountById = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const s of sectionsRaw) {
-      for (const p of s.data) {
-        if (!p.parentId) continue;
-        map.set(p.parentId, (map.get(p.parentId) ?? 0) + 1);
-      }
-    }
-    return map;
-  }, [sectionsRaw]);
-
-  const visibleSections = useMemo(() => {
-    const filteredByParent = sectionsRaw
+  const filteredSections = useMemo(() => {
+    if (!sectorId) return [];
+    const byGlobal = baseSections
       .map((s) => {
-        if (selectedGroupId && s.group_id && s.group_id !== selectedGroupId) {
-          return { ...s, data: [] as Profession[] };
-        }
-        const dataParentFiltered = s.data
-          .filter((p) => {
-            if (parentProfessionId) return p.parentId === parentProfessionId;
-            return !p.parentId;
-          })
-          .filter((p) => {
-            if (selectedProfessionDbId) return Number(p.id) === Number(selectedProfessionDbId);
-            return true;
-          })
-          .map((p) => ({
-            ...p,
-            childrenCount: childrenCountById.get(p.id) ?? 0,
-          }));
-
-        return { ...s, data: dataParentFiltered };
+        if (selectedGroupId && s.group_id && s.group_id !== selectedGroupId) return { ...s, data: [] as Profession[] };
+        const data = s.data.filter((p) => {
+          const matchesCode = !selectedProfessionCode || p.id === selectedProfessionCode;
+          const matchesDbId = !selectedProfessionDbId || p.dbId === selectedProfessionDbId;
+          return matchesCode && matchesDbId;
+        });
+        return { ...s, data };
       })
       .filter((s) => s.data.length > 0);
 
-    if (!debounced) return filteredByParent;
+    if (!debounced) return byGlobal;
 
-    return filteredByParent
-      .map((s) => ({
-        ...s,
-        data: s.data.filter((p) => pickName(p).toLowerCase().includes(debounced)),
-      }))
+    return byGlobal
+      .map((s) => ({ ...s, data: s.data.filter((p) => pickName(p).toLowerCase().includes(debounced)) }))
       .filter((s) => s.data.length > 0);
-  }, [sectionsRaw, debounced, pickName, parentProfessionId, childrenCountById, selectedGroupId, selectedProfessionDbId]);
+  }, [baseSections, debounced, pickName, sectorId, selectedGroupId, selectedProfessionCode, selectedProfessionDbId]);
 
-  // ✅ تحويل بيانات كل Section إلى Rows (حل الكراش على Android)
-  const listSections: SectionBlockRows[] = useMemo(() => {
-    return visibleSections.map((s, idx) => ({
-      navKey:
-        `${sectorId}:${s.group_id ?? slugifyNavPiece(s.title_en || s.title_ar || `group-${idx}`)}`,
-      title_ar: s.title_ar,
-      title_en: s.title_en,
-      data: toRows(s.data),
-    }));
-  }, [visibleSections, sectorId]);
-
-  // Stable fingerprint so the reset only fires when the actual section keys change,
-  // not on every new array reference (e.g. cache-load followed by identical DB data).
-  const navKeysFingerprint = useMemo(
-    () => listSections.map((s) => s.navKey).join("|"),
-    [listSections]
+  const rowSections: RowSection[] = useMemo(
+    () =>
+      filteredSections.map((s, idx) => ({
+        navKey: `${sectorId || "sector"}:${s.group_id ?? slugifyNavPiece(s.title_en || s.title_ar || `group-${idx}`)}`,
+        group_id: s.group_id,
+        title_ar: s.title_ar ?? null,
+        title_en: s.title_en ?? null,
+        data: toRows(s.data),
+      })),
+    [filteredSections, sectorId]
   );
+
+  const currentActiveKey = useMemo(() => {
+    if (!rowSections.length) return null;
+    if (activeNavKey && rowSections.some((s) => s.navKey === activeNavKey)) {
+      return activeNavKey;
+    }
+    return rowSections[0].navKey;
+  }, [rowSections, activeNavKey]);
 
   useEffect(() => {
-    sectionYRef.current = {};
-    setActiveNavKey(listSections[0]?.navKey ?? null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navKeysFingerprint]);
-
-  // Sticky header indices: structure per section is [anchor, header, rows] = 3 children.
-  const stickyHeaderIndices = useMemo(
-    () => (parentProfessionId ? [] : listSections.map((_, i) => i * 3 + 1)),
-    [parentProfessionId, listSections]
-  );
-
-  // Scroll to a section using the y position captured by its anchor onLayout.
-  const scrollToSectionByKey = useCallback((navKey: string) => {
-    const y = sectionYRef.current[navKey];
-    if (typeof y === "number" && scrollRef.current) {
-      isManualScroll.current = true;
-      scrollRef.current.scrollTo({ y: Math.max(0, y), animated: true });
-      setTimeout(() => {
-        isManualScroll.current = false;
-      }, 500);
+    if (rowSections.length && !activeNavKey) {
+      setActiveNavKey(rowSections[0].navKey);
     }
+  }, [rowSections, activeNavKey]);
+
+  const displayedSections = useMemo(() => {
+    if (!rowSections.length) return [];
+    const targetKey = currentActiveKey || rowSections[0]?.navKey;
+    const found = rowSections.find((s) => s.navKey === targetKey);
+    return found ? [found] : [rowSections[0]];
+  }, [rowSections, currentActiveKey]);
+
+  const displayedProfessionsCount = useMemo(() => {
+    return displayedSections.reduce((acc, s) => {
+      return acc + s.data.reduce((rAcc, r) => rAcc + 1 + (r.right ? 1 : 0), 0);
+    }, 0);
+  }, [displayedSections]);
+
+  const onSelectPill = useCallback((navKey: string) => {
+    setActiveNavKey(navKey);
   }, []);
 
-  const handleScroll = useCallback((event: any) => {
-    if (parentProfessionId || isManualScroll.current) return;
-    
-    const yOffsets = Object.entries(sectionYRef.current).map(([key, y]) => ({ key, y }));
-    if (!yOffsets.length) return;
-    
-    yOffsets.sort((a, b) => a.y - b.y);
-    
-    const currentY = event.nativeEvent.contentOffset.y;
-    const threshold = 60; // Offset for headers
-    
-    let foundKey = yOffsets[0]?.key || null;
-    for (let i = 0; i < yOffsets.length; i++) {
-        if (currentY >= yOffsets[i].y - threshold) {
-            foundKey = yOffsets[i].key;
-        } else {
-            break;
-        }
-    }
-    
-    if (foundKey) {
-      setActiveNavKey((prev) => (prev !== foundKey ? foundKey : prev));
-    }
-  }, [parentProfessionId]);
-
-  /* ========================= ACTIONS ========================= */
+  /* ========================= ROUTING & ACTIONS ========================= */
 
   const onOpen = useCallback(
     (p: Profession) =>
       single(() => {
+        const label = pickName(p);
         const hasChildren = (p.childrenCount ?? 0) > 0;
 
         if (hasChildren) {
           router.push({
             pathname: "/companies/sectors/[sector]",
             params: {
-              sector: sectorId,
-              parentProfessionId: p.id,
-              parentProfessionName: pickName(p),
-              ...(caseType ? { caseType } : {}),
-              _ts: Date.now().toString(),
+              sector: sectorId ?? "",
+              parentProfessionId: String(p.dbId || p.id),
+              parentProfessionName: label,
+              ...(params.caseType ? { caseType: params.caseType } : {}),
             },
           } as any);
-          return;
+        } else {
+          router.push({
+            pathname: "/companies/sectors/[sector]/applicants",
+            params: {
+              sector: sectorId ?? "",
+              professionId: String(p.dbId || p.id),
+              professionName: label,
+              ...(params.caseType ? { caseType: params.caseType } : {}),
+            },
+          } as any);
         }
-
-        router.push({
-          pathname: "/companies/sectors/[sector]/applicants",
-          params: {
-            sector: sectorId,
-            professionId: p.id,
-            professionName: pickName(p),
-            ...(caseType ? { caseType } : {}),
-            _ts: Date.now().toString(),
-          },
-        } as any);
       }),
-    [single, router, sectorId, caseType, pickName]
+    [single, router, sectorId, params, pickName]
   );
 
-  const renderProfessionCard = useCallback(
-    (item: Profession) => {
-      const hasChildren = (item.childrenCount ?? 0) > 0;
+  const headerTitle = sectorName?.trim() ? sectorName.trim() : pickName(undefined);
 
-      const thumb = (item.imageThumbUri || "").trim();
-      const original = (item.imageOriginalUri || "").trim();
-
-      const sectorThumb = (sectorThumbUri || "").trim();
-      const sectorOrig = (sectorOriginalUri || "").trim();
-
-      const useFallback = !!thumbFailed[item.id];
-
-      const imageToShow = useFallback
-        ? original || sectorOrig || ""
-        : thumb || original || sectorThumb || sectorOrig || "";
-
-      return (
-        <UnifiedCard
-          imageUri={imageToShow}
-          title={pickName(item)}
-          onPress={() => onOpen(item)}
-          subtitle={hasChildren ? (isRTL ? "مهن فرعية" : "Sub-professions") : undefined}
-          showSubtitleIcon={hasChildren}
-          isRTL={isRTL}
-          cardWidth={CARD_W}
-          blurhash={BLURHASH}
-          cachePolicy="memory-disk"
-        />
-      );
-    },
-    [onOpen, pickName, isRTL, sectorThumbUri, sectorOriginalUri, thumbFailed]
-  );
-
-  const renderSectionHeader = useCallback(
-    ({ section }: { section: SectionBlockRows }) => (
-      <View style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-        <View style={styles.h3Box}>
-          <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>
-            {pickName({ name_ar: section.title_ar, name_en: section.title_en })}
-          </Text>
-        </View>
+  if (!sectorId || !sectorExists) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Feather name="alert-circle" size={48} color={ORANGE} />
+        <Text style={styles.invalidText}>{t("sectorBrowse.common.invalidSector") || (isRTL ? "قطاع غير صالح" : "Invalid Sector")}</Text>
+        <TouchableOpacity onPress={goBack} style={styles.goBackBtn}>
+          <Text style={styles.goBackText}>{isRTL ? "رجوع" : "Go Back"}</Text>
+        </TouchableOpacity>
       </View>
-    ),
-    [isRTL, pickName]
-  );
-
-  const headerTitle = useMemo(() => {
-    const base = sectorName?.trim() ? sectorName.trim() : pickName(undefined);
-    const parentTrim = parentProfessionName?.trim();
-    return parentTrim ? parentTrim : base;
-  }, [sectorName, parentProfessionName, pickName]);
-
-  const headerSubtitle = useMemo(() => {
-    if (parentProfessionId) return isRTL ? "اختر مهنة فرعية" : "Choose a sub-profession";
-    return t("common.chooseProfessionSubtitle");
-  }, [parentProfessionId, isRTL, t]);
+    );
+  }
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        animated
-        translucent={Platform.OS === "android"}
-        backgroundColor="transparent"
-      />
+      <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
+      {/* Header Top Bar */}
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
-        <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+        <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#1F2937" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={{ flex: 1 }} />
           <SmartFilterHeaderButton />
         </View>
 
-        <View style={styles.headerRow}>
-          <Text style={styles.headerTitle}>{headerTitle}</Text>
-          <Text style={styles.headerSubtitle}>{headerSubtitle}</Text>
+        <View style={styles.headerTextStackWrap}>
+          <Text style={styles.headerTitleCenter} numberOfLines={1}>{headerTitle}</Text>
+          <Text style={styles.headerSubtitleCenter} numberOfLines={1}>
+            {t("sectorBrowse.header.subtitle") || (isRTL ? "اختر تخصصك المهني" : "Select your professional specialty")}
+          </Text>
         </View>
       </SafeAreaView>
 
-      <View style={{ padding: 16, paddingBottom: 8 }}>
-        <View style={styles.searchRow}>
-          <TextInput
-            value={q}
-            onChangeText={setQ}
-            placeholder={
-              parentProfessionId
-                ? isRTL
-                  ? "ابحث ضمن المهن الفرعية"
-                  : "Search sub-professions"
-                : t("common.searchProfessionPlaceholder")
-            }
-            placeholderTextColor="#9aa0b4"
-            style={styles.input}
-            textAlign={isRTL ? "right" : "left"}
-          />
-        </View>
-      </View>
-
-      {!parentProfessionId && (
-        <SectionNavStrip
-          sections={listSections}
-          activeKey={activeNavKey}
-          onPress={(navKey) => {
-            setActiveNavKey(navKey);
-            scrollToSectionByKey(navKey);
-          }}
-          isRTL={isRTL}
-          pickName={pickName}
-        />
-      )}
-
       <ScrollView
         ref={scrollRef}
-        stickyHeaderIndices={stickyHeaderIndices}
-        contentContainerStyle={{ paddingBottom: 0, paddingHorizontal: H_PADDING }}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
       >
-        {listSections.flatMap((section): React.ReactNode[] => {
-          const nodes: React.ReactNode[] = [];
-
-          // [0] Zero-height anchor — onLayout in a plain ScrollView gives
-          // the true y within the scroll content (not cell-relative).
-          nodes.push(
-            <View
-              key={`anc:${section.navKey}`}
-              onLayout={(e) => {
-                sectionYRef.current[section.navKey] = e.nativeEvent.layout.y;
-              }}
+        {/* Pure Image Banner */}
+        <View style={styles.bannerWrap}>
+          {sectorBannerUrl ? (
+            <ExpoImage
+              source={{ uri: sectorBannerUrl }}
+              style={styles.bannerImage}
+              contentFit="cover"
+              transition={200}
             />
-          );
+          ) : (
+            <LinearGradient
+              colors={["#FF8C00", "#FF5B00"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.bannerFallbackGradient}
+            />
+          )}
+        </View>
 
-          // [1] Section header (sticky via stickyHeaderIndices when not in sub-profession mode)
-          if (!parentProfessionId) {
-            nodes.push(
-              <View
-                key={`hdr:${section.navKey}`}
-                style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}
-              >
-                <View style={styles.h3Box}>
-                  <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>
-                    {pickName({ name_ar: section.title_ar, name_en: section.title_en })}
-                  </Text>
-                </View>
-              </View>
-            );
-          }
+        {/* Overlapping Floating Search Bar */}
+        <View style={styles.searchBarWrap}>
+          <View style={[styles.searchBar, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <Feather name="search" size={18} color="#9CA3AF" />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              placeholder={t("sectorBrowse.search.placeholder") || (isRTL ? "ابحث عن المهنة..." : "Search for profession...")}
+              placeholderTextColor="#9CA3AF"
+              style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
+            />
+          </View>
+        </View>
 
-          // [2] Rows
-          nodes.push(
-            <View key={`rows:${section.navKey}`}>
-              {section.data.map((row) => (
-                <View
-                  key={row.rowKey}
-                  style={[styles.rowWrap, { flexDirection: isRTL ? "row-reverse" : "row" }]}
-                >
-                  {renderProfessionCard(row.left)}
-                  {row.right ? renderProfessionCard(row.right) : <View style={{ width: CARD_W }} />}
-                </View>
+        {/* Sub-Sector Horizontal Filter Pills Carousel */}
+        {!isChildMode && rowSections.length > 0 && (
+          <View style={styles.pillsSectionWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              ref={pillsScrollRef}
+              contentContainerStyle={[styles.pillsContainer, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+            >
+              {rowSections.map((sec) => {
+                const isActive = (currentActiveKey || rowSections[0]?.navKey) === sec.navKey;
+                const pillLabel = pickName({ name_ar: sec.title_ar, name_en: sec.title_en });
+
+                return (
+                  <TouchableOpacity
+                    key={sec.navKey}
+                    onLayout={(e) => {
+                      pillLayouts.current[sec.navKey] = {
+                        x: e.nativeEvent.layout.x,
+                        width: e.nativeEvent.layout.width,
+                      };
+                      if (isActive) {
+                        setTimeout(() => scrollToPill(sec.navKey, false), 50);
+                      }
+                    }}
+                    onPress={() => {
+                      onSelectPill(sec.navKey);
+                      scrollToPill(sec.navKey, true);
+                    }}
+                    activeOpacity={0.8}
+                    style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
+                  >
+                    <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
+                      {pillLabel}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Available Professions Section Header */}
+        <View style={[styles.sectionHeaderRow, { flexDirection: isRTL ? "row" : "row-reverse" }]}>
+          <Text style={styles.countText}>{displayedProfessionsCount} {isRTL ? "مهنة" : "professions"}</Text>
+          <Text style={styles.sectionTitle}>{isRTL ? "المهن المتاحة" : "Available Professions"}</Text>
+        </View>
+
+        {/* Professions - One per Row */}
+        {loading ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color={ORANGE} />
+          </View>
+        ) : displayedSections.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <Feather name="inbox" size={44} color="#D1D5DB" />
+            <Text style={styles.emptyText}>{t("sectorBrowse.empty") || (isRTL ? "لا توجد مهن متاحة حالياً" : "No professions available")}</Text>
+          </View>
+        ) : (
+          displayedSections.map((sec) => (
+            <View key={sec.navKey} style={styles.groupSection}>
+              {sec.data.map((row, idx) => (
+                <React.Fragment key={`${sec.navKey}-item-${idx}`}>
+                  <ProfessionNavCard
+                    item={row.left}
+                    onPress={onOpen}
+                    isRTL={isRTL}
+                    title={pickName(row.left)}
+                  />
+                  {row.right && (
+                    <ProfessionNavCard
+                      item={row.right}
+                      onPress={onOpen}
+                      isRTL={isRTL}
+                      title={pickName(row.right)}
+                    />
+                  )}
+                </React.Fragment>
               ))}
             </View>
-          );
-
-          return nodes;
-        })}
+          ))
+        )}
       </ScrollView>
     </View>
   );
@@ -827,62 +796,259 @@ export default function CompanySectorProfessionsScreen() {
 /* ========================= STYLES ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7F7F7" },
+  container: {
+    flex: 1,
+    backgroundColor: "#F8F9FA",
+  },
+  center: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  invalidText: {
+    color: ORANGE,
+    fontSize: 16,
+    fontFamily: "Cairo-Bold",
+    marginTop: 12,
+  },
+  goBackBtn: {
+    marginTop: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    backgroundColor: ORANGE,
+    borderRadius: 8,
+  },
+  goBackText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontFamily: "Cairo-Bold",
+  },
 
+  /* Header */
   headerContainer: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
-    paddingBottom: 14,
+    borderBottomColor: "#F3F4F6",
+    elevation: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    paddingBottom: 4,
   },
-  headerTopRow: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
+  headerRow: {
+    paddingHorizontal: H_PADDING,
+    paddingTop: 4,
+    paddingBottom: 0,
     alignItems: "center",
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: "#F5F5F5",
-    alignItems: "center", justifyContent: "center",
-  },
-
-  headerRow: {
-    paddingHorizontal: 16,
-    paddingTop: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#F3F4F6",
     alignItems: "center",
+    justifyContent: "center",
   },
-  headerTitle: { fontSize: 24, fontFamily: "Cairo-Black", color: "#111111", textAlign: "center" },
-  headerSubtitle: {
-    fontSize: 14,
-    color: "#6F747A",
-    marginTop: 4,
+  headerTextStackWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: H_PADDING,
+    marginTop: 0,
+  },
+  headerTitleCenter: {
+    fontSize: 14.5,
+    color: "#111827",
+    fontFamily: "Cairo-Bold",
+    textAlign: "center",
+    lineHeight: 18,
+  },
+  headerSubtitleCenter: {
+    fontSize: 9.5,
+    color: "#6B7280",
+    marginTop: 1,
     fontFamily: "Cairo-Regular",
     textAlign: "center",
+    lineHeight: 13,
   },
 
-  searchRow: {
-    backgroundColor: "#fff",
+  /* Scroll Body */
+  scrollContent: {
+    paddingBottom: 40,
+  },
+
+  /* Hero Banner */
+  bannerWrap: {
+    marginHorizontal: H_PADDING,
+    marginTop: 30,
+    height: 140,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#E5E7EB",
+  },
+  bannerImage: {
+    width: "100%",
+    height: "100%",
+  },
+  bannerFallbackGradient: {
+    flex: 1,
+  },
+
+  /* Overlapping Search Bar */
+  searchBarWrap: {
+    marginHorizontal: H_PADDING + 8,
+    marginTop: 16,
+    marginBottom: 16,
+    zIndex: 10,
+  },
+  searchBar: {
+    backgroundColor: "#FFFFFF",
     borderRadius: 14,
-    borderWidth: 1.6,
-    borderColor: "#f57c00",
-    height: 52,
-    justifyContent: "center",
     paddingHorizontal: 14,
+    paddingVertical: 10,
+    alignItems: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#F3F4F6",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  input: { color: "#0f172a", fontSize: 15, height: 52 },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: "#111827",
+    fontFamily: "Cairo-Regular",
+    padding: 0,
+  },
 
-  h3Wrap: { backgroundColor: "#f5f5f5", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6 },
-  h3Box: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: "#f57c00" },
-  h3: { fontSize: 15, fontWeight: "900", color: "#ffffff" },
+  /* Sub-Sector Pills Carousel */
+  pillsSectionWrap: {
+    marginBottom: 16,
+  },
+  pillsContainer: {
+    paddingHorizontal: H_PADDING,
+    gap: 8,
+  },
+  pillItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pillActive: {
+    backgroundColor: ORANGE,
+  },
+  pillInactive: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pillText: {
+    fontSize: 13,
+    fontFamily: "Cairo-SemiBold",
+  },
+  pillTextActive: {
+    color: "#FFFFFF",
+  },
+  pillTextInactive: {
+    color: "#4B5563",
+  },
 
-  rowWrap: { justifyContent: "space-between", gap: GAP, marginBottom: GAP },
+  /* Section Header */
+  sectionHeaderRow: {
+    paddingHorizontal: H_PADDING,
+    marginBottom: 12,
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  countText: {
+    fontSize: 13,
+    fontFamily: "Cairo-Regular",
+    color: "#6B7280",
+  },
 
+  /* Grid & Cards */
+  groupSection: {
+    paddingHorizontal: H_PADDING,
+    marginBottom: CARD_GAP,
+  },
+  gridRow: {
+    justifyContent: "space-between",
+    marginBottom: CARD_GAP,
+  },
+  cardContainer: {
+    width: CARD_WIDTH,
+    height: 52,
+    marginBottom: 4,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#F0F0F4",
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  cardContainerRTL: {
+    borderRightWidth: 4,
+    borderRightColor: ORANGE,
+  },
+  cardContainerLTR: {
+    borderLeftWidth: 4,
+    borderLeftColor: ORANGE,
+  },
+  cardPressed: {
+    borderColor: ORANGE,
+    transform: [{ scale: 0.98 }],
+  },
+  cardInner: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
+  cardContentRow: {
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  cardTitleText: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Cairo-SemiBold",
+    color: "#1F2937",
+    marginHorizontal: 4,
+  },
+  cardTitlePressed: {
+    color: "#FFFFFF",
+  },
+  cardPlaceholder: {
+    width: CARD_WIDTH,
+    height: 0,
+  },
+
+  /* States */
+  loadingBox: {
+    paddingVertical: 50,
+    alignItems: "center",
+  },
+  emptyBox: {
+    paddingVertical: 50,
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 13,
+    color: "#9CA3AF",
+    fontFamily: "Cairo-Regular",
+    marginTop: 10,
+  },
 });
-
-export {};

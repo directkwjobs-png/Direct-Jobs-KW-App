@@ -7,6 +7,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import { useCommercialAdsQuery, CommercialAd } from "@/src/lib/commercialAds";
 import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
@@ -25,12 +26,14 @@ export default function MyCommercialAdsScreen() {
   const t = useT();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
   const [tab, setTab] = useState<Tab>("all");
 
   const { data = [], isLoading } = useCommercialAdsQuery({
     myOnly: true,
     userId: user?.id,
     status: tab,
+    countryCode: activeCountry?.market_code || undefined,
   });
 
   if (!user?.id) {

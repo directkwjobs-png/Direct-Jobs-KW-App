@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
 import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
@@ -32,15 +33,16 @@ const { width } = Dimensions.get("window");
 
 const GAP = STANDARD_GAP;
 const H_PADDING = STANDARD_H_PADDING;
-const CARD_W = STANDARD_CARD_W;
+const FULL_CARD_W = width - H_PADDING * 2;
+const FULL_CARD_H = Math.round((FULL_CARD_W * 123) / 320);
 const ORANGE = "#f57c00";
 
 /** ✅ Blurhash placeholder (بدل الأبيض) */
 const BLURHASH = "LGF5]+Yk^6#M@-5c,1J5@[or[Q6.";
 
 /** ✅ حجم thumbnail (أصغر = أسرع) */
-const THUMB_W = Math.min(900, Math.max(320, CARD_W * 2)); // retina
-const THUMB_H = Math.min(600, Math.max(180, 90 * 2)); // 90 was MEDIA_H
+const THUMB_W = Math.min(900, Math.max(320, FULL_CARD_W * 2)); // retina
+const THUMB_H = Math.min(600, Math.max(180, FULL_CARD_H * 2));
 const IMG_TRANSFORM = {
   width: THUMB_W,
   height: THUMB_H,
@@ -48,7 +50,7 @@ const IMG_TRANSFORM = {
   quality: 75,
 };
 
-type CaseType = "inside" | "outside" | "extra";
+type CaseType = "inside" | "outside" | "extra" | "saudi";
 
 type Sector = {
   id: string;
@@ -108,36 +110,20 @@ function buildSectorImageUrl(row: SectorRow, isRTL: boolean = false): string {
   const bucketField = isRTL ? row.image_bucket_ar : row.image_bucket_en;
   const pathField = isRTL ? row.image_path_ar : row.image_path_en;
 
-  const direct = (typeof urlField === "string" ? urlField : typeof row.image_url === "string" ? row.image_url : "")?.trim();
+  const direct = (urlField || row.image_url || "")?.trim();
 
   if (direct && direct.startsWith("http")) {
-    if (direct.includes("/storage/v1/object/public/")) {
-      const base = direct.replace(
-        "/storage/v1/object/public/",
-        "/storage/v1/render/image/public/"
-      );
-      const join = base.includes("?") ? "&" : "?";
-      return `${base}${join}width=${IMG_TRANSFORM.width}&height=${IMG_TRANSFORM.height}&resize=${IMG_TRANSFORM.resize}&quality=${IMG_TRANSFORM.quality}`;
-    }
     return direct;
   }
 
-  const bucket = (typeof bucketField === "string" ? bucketField : typeof row.image_bucket === "string" ? row.image_bucket : "")?.trim();
-  const path = (typeof pathField === "string" ? pathField : typeof row.image_path === "string" ? row.image_path : "")?.trim();
+  const bucket = (bucketField || row.image_bucket || "")?.trim();
+  const path = (pathField || row.image_path || "")?.trim();
 
   if (bucket && path) {
-    try {
-      const pubT = supabase.storage.from(bucket).getPublicUrl(path, { transform: IMG_TRANSFORM });
-      const urlT = pubT?.data?.publicUrl || "";
-      if (urlT) return urlT;
-    } catch {}
-
     try {
       const pub = supabase.storage.from(bucket).getPublicUrl(path);
       return pub?.data?.publicUrl || "";
     } catch {}
-
-    return "";
   }
 
   return "";
@@ -168,13 +154,16 @@ export default function CompaniesSelectSector() {
   else if (normalized.includes("extra") || normalized.includes("part")) viewCase = "extra";
   else if (normalized.includes("inside")) viewCase = "inside";
 
+  const { activeCountry } = useMarket();
+  const countryName = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
+
   const headerSubtitleText = isAllMode
-    ? t("companiesSectorPick.v2.subtitle.all")
+    ? t("companiesSectorPick.v2.subtitle.all", { country: countryName })
     : viewCase === "extra"
-    ? t("companiesSectorPick.v2.subtitle.extra")
+    ? t("companiesSectorPick.v2.subtitle.extra", { country: countryName })
     : viewCase === "outside"
-    ? t("companiesSectorPick.v2.subtitle.outside")
-    : t("companiesSectorPick.v2.subtitle.inside");
+    ? t("companiesSectorPick.v2.subtitle.outside", { country: countryName })
+    : t("companiesSectorPick.v2.subtitle.inside", { country: countryName });
 
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [loading, setLoading] = useState(true);
@@ -325,16 +314,19 @@ export default function CompaniesSelectSector() {
 
   const renderCard = useCallback(
     ({ item }: { item: Sector }) => (
-      <UnifiedCard
-        imageUri={item.imageUri}
-        title={pickDbName(item)}
-        onPress={() => goSector(item.id)}
-        isRTL={isRTL}
-        cardWidth={CARD_W}
-        blurhash={BLURHASH}
-        cachePolicy="memory-disk"
-        imageOnly={true}
-      />
+      <View style={{ marginBottom: GAP }}>
+        <UnifiedCard
+          imageUri={item.imageUri}
+          title={pickDbName(item)}
+          onPress={() => goSector(item.id)}
+          isRTL={isRTL}
+          cardWidth={FULL_CARD_W}
+          cardHeight={FULL_CARD_H}
+          blurhash={BLURHASH}
+          cachePolicy="memory-disk"
+          imageOnly={true}
+        />
+      </View>
     ),
     [goSector, pickDbName, isRTL]
   );
@@ -353,7 +345,7 @@ export default function CompaniesSelectSector() {
           <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -389,8 +381,6 @@ export default function CompaniesSelectSector() {
           data={shownSectors}
           keyExtractor={(s) => String(s.id)}
           renderItem={renderCard}
-          numColumns={2}
-          columnWrapperStyle={[styles.rowWrap, dirRow]}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews
@@ -428,20 +418,20 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
 
   headerRow: { paddingHorizontal: 16, paddingTop: 6 },
-  headerTitle: { fontSize: 26, fontFamily: "Cairo-Black", color: "#111111" },
+  headerTitle: { fontSize: 21, fontFamily: "Cairo-Black", color: "#111111" },
   headerSubtitle: {
-    fontSize: 16,
+    fontSize: 13,
     color: "#6F747A",
-    marginTop: 6,
+    marginTop: 4,
     fontFamily: "Cairo-Regular",
   },
 

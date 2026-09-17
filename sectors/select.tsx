@@ -34,7 +34,8 @@ const { width } = Dimensions.get("window");
 
 const GAP = STANDARD_GAP;
 const H_PADDING = STANDARD_H_PADDING;
-const CARD_W = STANDARD_CARD_W;
+const FULL_CARD_W = width - H_PADDING * 2;
+const FULL_CARD_H = Math.round((FULL_CARD_W * 123) / 320);
 
 const ORANGE = "#f57c00";
 
@@ -78,23 +79,13 @@ function buildOriginalUrl(image_url?: string | null, image_bucket?: string | nul
   return "";
 }
 
-// ✅ يحاول يبني Thumb سريع (إذا كان render endpoint شغال)
-// لكن رح نوقفه نهائياً إذا فشل مرة واحدة (لمنع طلبين لكل صورة)
-function buildThumbUrlFromOriginal(originalUrl: string, w = 360, h = 220) {
-  const u = (originalUrl || "").trim();
-  if (!u) return "";
-
-  if (u.includes("/storage/v1/object/public/")) {
-    const base = u.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-    return `${base}?width=${w}&height=${h}&resize=cover&quality=70`;
-  }
-
-  return u;
+function buildThumbUrlFromOriginal(originalUrl: string, w = 640, h = 246) {
+  return originalUrl;
 }
 
 function buildImageUrls(image_url?: string | null, image_bucket?: string | null, image_path?: string | null) {
   const original = buildOriginalUrl(image_url, image_bucket, image_path);
-  const thumb = original ? buildThumbUrlFromOriginal(original, 360, 220) : "";
+  const thumb = original ? buildThumbUrlFromOriginal(original, 640, 246) : "";
   return {
     original: original || "",
     thumb: thumb || "", // ✅ نخليه فارغ إذا ما في
@@ -287,6 +278,7 @@ export default function JobSeekerSelectSector() {
           if (mode === "inside_kw") caseType = "inside";
           else if (mode === "outside_kw") caseType = "outside";
           else if (mode === "part_time_kw") caseType = "extra";
+          else if (mode === "saudi") caseType = "saudi";
 
           router.push({
             pathname: "/companies/sectors/[sector]",
@@ -346,13 +338,17 @@ export default function JobSeekerSelectSector() {
       const canTryThumb = thumbsEnabled !== false && !!thumb && thumb !== original;
 
       return (
-        <UnifiedCard
-          imageUri={uri}
-          title={pickDbName(item)}
-          onPress={() => goSector(item.code)}
-          isRTL={isRTL}
-          cardWidth={CARD_W}
-        />
+        <View style={{ marginBottom: GAP }}>
+          <UnifiedCard
+            imageUri={uri}
+            title={pickDbName(item)}
+            onPress={() => goSector(item.code)}
+            isRTL={isRTL}
+            cardWidth={FULL_CARD_W}
+            cardHeight={FULL_CARD_H}
+            imageOnly={true}
+          />
+        </View>
       );
     },
     [goSector, pickDbName, thumbsEnabled, isRTL]
@@ -360,10 +356,9 @@ export default function JobSeekerSelectSector() {
 
   // ✅ ثابت: يساعد السحب + يقلل حسابات القياس
   const getItemLayout = useCallback((_: any, index: number) => {
-    const rowIndex = Math.floor(index / 2);
-    const rowHeight = 150 + GAP; // 150 was CARD_H + gap between rows
-    return { length: rowHeight, offset: rowIndex * rowHeight, index };
-  }, []);
+    const rowHeight = FULL_CARD_H + GAP;
+    return { length: rowHeight, offset: index * rowHeight, index };
+  }, [FULL_CARD_H]);
 
   if (loading) {
     return (
@@ -420,10 +415,8 @@ export default function JobSeekerSelectSector() {
         data={shownItems}
         keyExtractor={(s) => s.code}
         renderItem={renderCard}
-        numColumns={2}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        columnWrapperStyle={[styles.rowWrap, dirRow]}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         getItemLayout={getItemLayout}

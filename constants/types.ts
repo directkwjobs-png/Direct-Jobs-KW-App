@@ -1,4 +1,4 @@
-export type UserRole = 'job_seeker' | 'company';
+export type UserRole = 'job_seeker' | 'company' | 'advertiser';
 
 export type Sector = 
   | 'construction'
@@ -17,6 +17,8 @@ export interface User {
   role: UserRole;
   phone?: string;
   avatar?: string;
+  nationality?: string;
+  country_of_residency?: string;
   twoFactorEnabled: boolean;
   createdAt: string;
 }
@@ -78,3 +80,24 @@ export interface Applicant {
   appliedAt: string;
   status: 'pending' | 'reviewed' | 'accepted' | 'rejected';
 }
+
+export function isOtherProfession(p?: {
+  profession_code?: string | null;
+  name_key?: string | null;
+  name_ar?: string | null;
+  name_en?: string | null;
+} | null): boolean {
+  if (!p) return false;
+  const code = (p.profession_code || "").toLowerCase().trim();
+  const key = (p.name_key || "").toLowerCase().trim();
+  const ar = (p.name_ar || "").toLowerCase().trim();
+  const en = (p.name_en || "").toLowerCase().trim();
+
+  if (code === "other" || code === "other_profession" || code.endsWith("_other")) return true;
+  if (key === "common.otherprofession" || key.includes("otherprofession")) return true;
+  if (ar === "أخرى" || ar === "مهنة أخرى" || ar.includes("مهنة أخرى")) return true;
+  if (en === "other" || en === "other profession" || en.includes("other profession")) return true;
+
+  return false;
+}
+

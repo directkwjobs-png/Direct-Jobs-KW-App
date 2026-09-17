@@ -796,7 +796,7 @@ export default function SearchScreen() {
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, dirRow]}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
             <Text style={[styles.title, dirText]}>{t("search.title")}</Text>
@@ -867,44 +867,6 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.body}>
-            {/* ✅ فلاتر القطاعات */}
-            <View style={[styles.sectionHead, dirRow]}>
-              <Text style={[styles.sectionTitle, dirText]}>
-                {(t("search.sections.sectors") as any) || (lang === "ar" ? "تصفية حسب القطاع" : "Filter by sector")}
-              </Text>
-
-              {selectedSector ? (
-                <TouchableOpacity
-                  onPress={() => singlePress(() => setSelectedSector(null))}
-                  activeOpacity={0.85}
-                  style={styles.resetBtn}
-                >
-                  <Text style={styles.resetText}>
-                    {(t("search.actions.reset") as any) || (lang === "ar" ? "إلغاء" : "Reset")}
-                  </Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            <FlatList
-              data={sectors}
-              keyExtractor={(item) => item.code}
-              renderItem={renderSectorChip}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-              inverted={isRTL}
-              style={{ maxHeight: 52 }}
-            />
-
-            {/* ✅ رسالة التلميح */}
-            {!!hint && (
-              <View style={styles.hintBox}>
-                <Feather name="info" size={18} color="#6b7280" />
-                <Text style={[styles.hintText, dirText]}>{hint}</Text>
-              </View>
-            )}
-
             {/* ✅ نتائج القطاعات */}
             {sectorResults.length > 0 && (
               <>
@@ -962,14 +924,24 @@ export default function SearchScreen() {
               </>
             )}
 
-            {/* ✅ إجمالي النتائج */}
-            {totalResults > 0 && (
+            {/* ✅ إجمالي النتائج / حالة عدم وجود نتائج */}
+            {query.trim().length > 0 && totalResults === 0 && !isSearching ? (
+              <View style={{ padding: 40, alignItems: "center", justifyContent: "center" }}>
+                <Feather name="search" size={44} color="#D1D5DB" style={{ marginBottom: 12 }} />
+                <Text style={{ color: "#374151", fontSize: 16, fontFamily: "Cairo-Bold", textAlign: "center" }}>
+                  {lang === "ar" ? "لا توجد نتائج مطابقة لبحثك" : "No matching results found"}
+                </Text>
+                <Text style={{ color: "#9CA3AF", fontSize: 13, fontFamily: "Cairo-Regular", textAlign: "center", marginTop: 6 }}>
+                  {lang === "ar" ? "جرب البحث بكلمات أخرى أو اختر مهنة مختلفة" : "Try searching with different keywords or select a different profession"}
+                </Text>
+              </View>
+            ) : totalResults > 0 ? (
               <View style={styles.totalBox}>
                 <Text style={[styles.totalText, dirText]}>
                   {(t("search.totalResults") as any) || (lang === "ar" ? "إجمالي النتائج" : "Total results")}: {totalResults}
                 </Text>
               </View>
-            )}
+            ) : null}
 
             <View style={{ height: 40 }} />
           </View>
@@ -1000,14 +972,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
   },
-  placeholder: { width: 36, height: 36 },
+  placeholder: { width: 28, height: 28 },
   title: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
 
   modeChipsRow: {

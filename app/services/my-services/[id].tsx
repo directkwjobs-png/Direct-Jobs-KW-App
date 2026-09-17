@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, ScrollView } from "react-native";
+import { supabase } from "@/src/lib/supabase";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -32,6 +33,24 @@ export default function MyServiceDetailsScreen() {
   const { data, isLoading } = useServiceAdQuery(id);
   const del = useDeleteServiceAdMutation();
   const renew = useRenewServiceAdMutation();
+
+  const [pinPrice, setPinPrice] = useState(10);
+  const [pinDays, setPinDays] = useState(7);
+
+  useEffect(() => {
+    async function loadPlan() {
+      const { data } = await supabase
+        .from("app_plans")
+        .select("price, duration_days")
+        .eq("name_en", "Pin")
+        .single();
+      if (data) {
+        if (data.price) setPinPrice(Number(data.price));
+        if (data.duration_days) setPinDays(Number(data.duration_days));
+      }
+    }
+    loadPlan();
+  }, []);
 
   const onDelete = () => {
     if (!id) return;
@@ -160,7 +179,7 @@ export default function MyServiceDetailsScreen() {
             <TouchableOpacity style={[styles.btnSecondary, !canPinUpgrade && { opacity: 0.6 }]} onPress={onPinUpgrade} disabled={!canPinUpgrade}>
               <View style={styles.pinRow}>
                 <Feather name="bookmark" size={15} color={ORANGE} />
-                <Text style={styles.btnSecondaryText}>{(isRTL ? "ترقية تثبيت الإعلان (10 د.ك / 7 أيام)" : "Pin Upgrade (10 KWD / 7 days)")}</Text>
+                <Text style={styles.btnSecondaryText}>{(isRTL ? `ترقية تثبيت الإعلان (${pinPrice} د.ك / ${pinDays} أيام)` : `Pin Upgrade (${pinPrice} KWD / ${pinDays} days)`)}</Text>
               </View>
             </TouchableOpacity>
 
@@ -170,9 +189,11 @@ export default function MyServiceDetailsScreen() {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity style={styles.btnPrimary} onPress={onRenew} disabled={renew.isPending}>
-              {renew.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnPrimaryText}>{isRTL ? "تجديد" : "Renew"}</Text>}
-            </TouchableOpacity>
+            {deriveAdStatus({ expiresAt: data.expires_at, paymentStatus: data.payment_status, rawStatus: data.status }).status === "expired" && (
+              <TouchableOpacity style={styles.btnPrimary} onPress={onRenew} disabled={renew.isPending}>
+                {renew.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnPrimaryText}>{isRTL ? "تجديد" : "Renew"}</Text>}
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity style={styles.btnDanger} onPress={onDelete} disabled={del.isPending}>
               {del.isPending ? <ActivityIndicator color="#b91c1c" /> : <Text style={styles.btnDangerText}>{isRTL ? "حذف" : "Delete"}</Text>}

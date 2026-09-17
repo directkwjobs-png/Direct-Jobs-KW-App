@@ -10,7 +10,7 @@
 //  - font: Cairo, 14px, weight 600
 //  - FAB: white circle, orange gradient fill, orange icon
 
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -19,6 +19,7 @@ import {
   Animated,
   I18nManager,
   Platform,
+  Alert,
 } from "react-native";
 import { useRouter, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,12 +30,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChatUnread } from "@/contexts/ChatContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
-import WalkthroughStep from "@/src/components/WalkthroughStep";
-import type { WalkthroughKey } from "@/contexts/WalkthroughContext";
 
-// ─── Figma Design Tokens ────────────────────────────────────────────────────
-const ORANGE         = "#E47F07";   // active state color (Figma label "لوحة التحكم")
-const ORANGE_LIGHT   = "#FF9C27";   // FAB gradient top
+// ─── Design Tokens ─────────────────────────────────────────────────────────
+const ORANGE         = "#FF5B00";   // Peach theme active state & primary accent
+const ORANGE_LIGHT   = "#FF8C00";   // Peach FAB gradient top
 const INACTIVE       = "#939393";   // inactive tab color (Figma all non-active tabs)
 const NAV_BG         = "#FFFFFF";   // bar background
 const NAV_BORDER     = "#F1F1F2";   // top hairline border
@@ -164,8 +163,13 @@ export default function GlobalBottomNav() {
   }, [isAuthenticated, isLoading, router, single]);
 
   const goCreateGateway = useCallback(
-    () => single(() => router.push("/create-gateway" as any)),
-    [router, single]
+    () => single(() => {
+      Alert.alert(
+        isRTL ? "قريباً" : "Available Soon",
+        isRTL ? "سيتم إطلاق الإعلانات التجارية قريباً. ترقبوا!" : "Commercial Ads will be available soon. Stay tuned!"
+      );
+    }),
+    [isRTL, single]
   );
 
   // ── Chat tab handler ───────────────────────────────────────────────────
@@ -247,10 +251,63 @@ export default function GlobalBottomNav() {
     return ordered;
   }, [goCommercialAds, goHome, goProfile, goSearch, goChats, goCreateGateway, isRTL, labels, t, pathname, unreadCount]);
 
+  // ── Premium pill label animations ──────────────────────────────────────
+  // 1. Entrance: scale + opacity fade-in on mount
+  const pillEntrance = useRef(new Animated.Value(0)).current;
+  // 2. Breathing: slow scale pulse for the pill container
+  const pillBreath  = useRef(new Animated.Value(0)).current;
+  // 3. Halo bloom: pulsing shadow opacity for the FAB
+  const haloBloom   = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Entrance fires once after a short delay
+    Animated.sequence([
+      Animated.delay(400),
+      Animated.spring(pillEntrance, {
+        toValue: 1,
+        useNativeDriver: true,
+        tension: 65,
+        friction: 8,
+      }),
+    ]).start();
+
+    // Breathing pulse loop (1.6 s cycle)
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pillBreath, { toValue: 1, duration: 1600, useNativeDriver: true }),
+        Animated.timing(pillBreath, { toValue: 0, duration: 1600, useNativeDriver: true }),
+      ])
+    ).start();
+
+    // Halo bloom loop on the FAB (slightly out-of-phase for organic feel)
+    Animated.sequence([
+      Animated.delay(200),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(haloBloom, { toValue: 1, duration: 1400, useNativeDriver: true }),
+          Animated.timing(haloBloom, { toValue: 0, duration: 1400, useNativeDriver: true }),
+        ])
+      ),
+    ]).start();
+  }, []);
+
+  const pillEntranceStyle = {
+    opacity: pillEntrance,
+    transform: [{
+      translateY: pillEntrance.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }),
+    }],
+  };
+  // Gentle breath animation is removed for the label to maintain crisp legibility,
+  // matching best practices for bottom navigation text clarity.
+  // Halo: subtle FAB scale bloom only, no opacity shift
+  const haloStyle = {
+    transform: [{ scale: haloBloom.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }],
+  };
+
   return (
     <View style={styles.bottomArea}>
 
-      {/* ── FAB — positioned above the bar (ORIGINAL) ─────────────────── */}
+      {/* ── FAB — positioned above the bar ─────────────────────────────── */}
       <View
         style={[styles.fabWrapper, { bottom: Math.max(insets.bottom, 0) + 14 }]}
         pointerEvents="box-none"
@@ -258,7 +315,8 @@ export default function GlobalBottomNav() {
         {navItems.map((item: any) => {
           if (!item.isFab) return null;
           return (
-            <WalkthroughStep key="fab" tutorialKey="nav_create">
+            // Animated.View wrapping the FAB carries the halo bloom scale
+            <Animated.View key="fab_anim" style={haloStyle}>
               <TouchableOpacity
                 activeOpacity={0.88}
                 onPress={item.onPress}
@@ -273,9 +331,11 @@ export default function GlobalBottomNav() {
                   <Feather name="plus" size={32} color="#fff" />
                 </LinearGradient>
               </TouchableOpacity>
-            </WalkthroughStep>
+            </Animated.View>
           );
         })}
+
+        {/* label lives in the tab row placeholder — see below */}
       </View>
 
       {/* ── Tab Bar — Figma "Choose" white bar ─────────────────────────── */}
@@ -285,19 +345,23 @@ export default function GlobalBottomNav() {
           // FAB slot — wider invisible placeholder so adjacent icons
           // don't crowd under the floating button
           if (item.isFab) {
-            return <View key={item.key} style={styles.fabPlaceholder} pointerEvents="none" />;
+            // Render label at the same vertical position as all other tab labels.
+            // marginTop = icon-height(23) + gap(5) = 28, matching NavItem's layout.
+            return (
+              <View key={item.key} style={styles.fabPlaceholder} pointerEvents="none">
+                <Text
+                  style={styles.fabLabel}
+                  numberOfLines={1}
+                >
+                  {isRTL ? "أضف إعلانك" : "Add your ad"}
+                </Text>
+              </View>
+            );
           }
 
-          // Walkthrough wrappers (ORIGINAL — preserved)
-          const tutorialKeyMap: Record<string, WalkthroughKey> = {
-            profile:    "nav_profile",
-            commercial: "nav_commercial",
-            search:     "nav_search",
-          };
-          const tutKey = tutorialKeyMap[item.key];
-
-          const navItemEl = (
+          return (
             <NavItem
+              key={item.key}
               icon={item.icon}
               label={item.label}
               onPress={item.onPress}
@@ -307,16 +371,6 @@ export default function GlobalBottomNav() {
               accessibilityLabel={item.accessibilityLabel}
             />
           );
-
-          if (tutKey) {
-            return (
-              <WalkthroughStep key={item.key} tutorialKey={tutKey} style={{ flex: 1 }}>
-                {navItemEl}
-              </WalkthroughStep>
-            );
-          }
-
-          return React.cloneElement(navItemEl, { key: item.key });
         })}
       </View>
     </View>
@@ -424,11 +478,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
+    // Multi-layer bloom: tight sharp halo + wide soft bloom
     shadowColor: ORANGE,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45,
-    shadowRadius: 10,
-    elevation: 12,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 16,
+    elevation: 18,
     transform: [{ translateY: -8 }],
   },
   fabGrad: {
@@ -437,5 +492,20 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  // ── FAB caption label ─────────────────────────────────────────────────
+  // Lives inside the fabPlaceholder slot in the actual tab row — same baseline
+  // as every other tab label. marginTop = icon(23) + gap(5) = 28px.
+  // Styling: Solid orange without text-shadows or opacity fades to ensure
+  // crisp, high-contrast readability matching the navigation bar standards.
+  fabLabel: {
+    marginTop: 32,
+    fontSize: isRTL_Static ? 12 : 10,
+    lineHeight: isRTL_Static ? 15 : 13,
+    fontFamily: isRTL_Static ? "Tajawal-Black" : "Inter-Black",
+    color: "#E27352", // Dark peach
+    letterSpacing: 0.2,
+    textAlign: "center",
   },
 });

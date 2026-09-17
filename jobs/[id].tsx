@@ -68,7 +68,7 @@ const LEGACY_JOB_KEY_BY_ID: Record<string, string> = {
 };
 
 type PickedFile = { name: string; uri: string; mime?: string; size?: number };
-type Mode = "inside_kw" | "outside_kw" | "part_time_kw" | undefined;
+type Mode = "inside_kw" | "outside_kw" | "part_time_kw" | "gcc" | "no_nationality" | "saudi" | undefined;
 
 type CountryDial = { code: string; dial: string; flag: string; name_ar: string; name_en: string };
 
@@ -354,7 +354,7 @@ async function invokeEdge<T>(fn: string, body: any) {
 
 /* ========================= Edge Types ========================= */
 type CreateDirectAdReq = {
-  mode: "direct_ad";
+  mode: "inside_kw" | "outside_kw" | "part_time_kw" | "gcc" | "no_nationality" | "saudi" | "direct_ad";
   apply_case: "inside" | "outside" | "extra";
   part_time_type: "morning" | "evening" | null;
   sector_code: string | null;
@@ -765,27 +765,70 @@ export default function JobApplicationScreen() {
   const [pendingErr, setPendingErr] = useState<string | null>(null);
   const didNavigateRef = useRef(false);
 
-  useEffect(() => {
-    if (Platform.OS !== "web") {
-      ImagePicker.requestMediaLibraryPermissionsAsync();
-    }
-  }, []);
 
-  // ✅ جلب الخطة النشطة من app_plans
+
+  const [isFirstAd, setIsFirstAd] = useState(false);
+
+  // ✅ جلب الخطة النشطة من app_plans dynamically based on user ad history
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("app_plans")
-          .select("id, name_ar, name_en, duration_days, price")
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true })
-          .limit(1)
-          .single();
+        let firstAdEligible = false;
+        if (user?.id) {
+          const { count } = await supabase
+            .from("app_applications")
+            .select("id", { count: "exact", head: true })
+            .eq("applicant_user_id", user.id);
+          firstAdEligible = (count ?? 0) === 0 && appMode === "inside_kw";
+        }
+        if (!cancelled) setIsFirstAd(firstAdEligible);
 
-        if (error) throw error;
-        if (!cancelled && data) setActivePlan(data);
+        let planData = null;
+
+        if (firstAdEligible) {
+          const { data: firstAdPlan } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price")
+            .eq("is_active", true)
+            .eq("name_en", "First Ad")
+            .limit(1)
+            .maybeSingle();
+          planData = firstAdPlan;
+
+          if (!planData) {
+            const { data: zeroPlan } = await supabase
+              .from("app_plans")
+              .select("id, name_ar, name_en, duration_days, price")
+              .eq("is_active", true)
+              .eq("price", 0)
+              .limit(1)
+              .maybeSingle();
+            planData = zeroPlan;
+          }
+        } else {
+          const { data: publishPlan } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price")
+            .eq("is_active", true)
+            .eq("name_en", "Publish")
+            .limit(1)
+            .maybeSingle();
+          planData = publishPlan;
+
+          if (!planData) {
+            const { data: fallbackPlan } = await supabase
+              .from("app_plans")
+              .select("id, name_ar, name_en, duration_days, price")
+              .eq("is_active", true)
+              .order("sort_order", { ascending: true })
+              .limit(1)
+              .maybeSingle();
+            planData = fallbackPlan;
+          }
+        }
+
+        if (!cancelled && planData) setActivePlan(planData as any);
       } catch (e) {
         console.log("[jobs/[id]] fetch plan error:", e);
       } finally {
@@ -795,7 +838,7 @@ export default function JobApplicationScreen() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user]);
 
   const goBack = useCallback(() => {
     single(() => {
@@ -813,11 +856,33 @@ export default function JobApplicationScreen() {
   const userRole = useMemo(() => getUserRole(user as any), [user]);
   const isCompany = userRole === "company";
 
+  const isSaudiMode = appMode === "saudi" || modeParam === "saudi";
+
+  useEffect(() => {
+    if (isSaudiMode) {
+      setNationalityCode("SAU");
+      setNationalityText(isRTL ? "المملكة العربية السعودية" : "Saudi Arabia");
+      const saCountry = countries.find((c) => c.code === "SA" || c.code === "SAU");
+      if (saCountry) {
+        setSelectedCountry(saCountry);
+      } else {
+        setSelectedCountry({
+          code: "SA",
+          dial: "+966",
+          flag: "🇸🇦",
+          name_ar: "السعودية",
+          name_en: "Saudi Arabia",
+        });
+      }
+    }
+  }, [isSaudiMode, countries, isRTL]);
+
   const modeSubtitle = useMemo(() => {
+    if (appMode === "saudi") return isRTL ? "مواطنو المملكة العربية السعودية" : "Saudi Citizens";
     if (appMode === "inside_kw") return t("jobs.application.mode.inside");
     if (appMode === "part_time_kw") return t("jobs.application.mode.partTime");
     return t("jobs.application.mode.outside");
-  }, [appMode, t]);
+  }, [appMode, t, isRTL]);
 
   const checkImageWithOpenAI = useCallback(
     async (uri: string, label: string) => {
@@ -886,10 +951,20 @@ export default function JobApplicationScreen() {
           didNavigateRef.current = true;
           setPendingPayVisible(false);
 
-          router.replace({
-            pathname: "/jobs/payment" as any,
-            params: { applicationId: it.applicationId },
-          } as any);
+          if (payAmount === 0 || isFirstAd) {
+            Alert.alert(
+              t("common.success") || (isRTL ? "تم بنجاح" : "Success"),
+              isRTL
+                ? "تم نشر الاعلان بنجاح"
+                : "Ad published successfully",
+              [{ text: isRTL ? "حسناً" : "OK", onPress: () => router.replace("/my-ads" as any) }]
+            );
+          } else {
+            router.replace({
+              pathname: "/jobs/payment" as any,
+              params: { applicationId: it.applicationId },
+            } as any);
+          }
         }
 
         if (it.status === "FAILED" && !didNavigateRef.current) {
@@ -905,38 +980,7 @@ export default function JobApplicationScreen() {
     };
   }, [pendingPayId, router, t]);
 
-  if (isAuthenticated && isCompany) {
-    return (
-      <View style={styles.container}>
-        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
-        <OrangeHeader
-          title={effectiveJobTitle}
-          modeSubtitle={t("jobs.application.mode.outside")}
-          subtitle={t("jobs.application.alerts.titleNotice")}
-          align={align}
-          rowDir={rowDir}
-          isRTL={isRTL}
-          onBack={goBack}
-        />
-
-        <View style={styles.body}>
-          <View style={{ padding: 16 }}>
-            <View style={[styles.notice, { flexDirection: rowDir }]}>
-              <Feather name="alert-triangle" size={18} color="#f57c00" />
-              <Text style={[styles.noticeText, { textAlign: align }]}>
-                {t("jobs.application.alerts.companyNotAllowed")}
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={goBack} style={styles.payBtn}>
-              <Text style={styles.payBtnText}>{t("common.actions.back")}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  }
 
   // ✅ جلب بيانات المهنة من DB
   useEffect(() => {
@@ -1216,7 +1260,7 @@ export default function JobApplicationScreen() {
       }
 
       const payload: CreateDirectAdReq = {
-        mode: "direct_ad",
+        mode: appMode || "outside_kw",
         apply_case: mapApplyCase(appMode),
         part_time_type: appMode === "part_time_kw" ? (partTimeType || null) : null,
 
@@ -1295,6 +1339,39 @@ export default function JobApplicationScreen() {
   ]);
 
   const pay = () => single(() => submitViaEdge());
+
+  if (isAuthenticated && isCompany) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
+
+        <OrangeHeader
+          title={effectiveJobTitle}
+          modeSubtitle={t("jobs.application.mode.outside")}
+          subtitle={t("jobs.application.alerts.titleNotice")}
+          align={align}
+          rowDir={rowDir}
+          isRTL={isRTL}
+          onBack={goBack}
+        />
+
+        <View style={styles.body}>
+          <View style={{ padding: 16 }}>
+            <View style={[styles.notice, { flexDirection: rowDir }]}>
+              <Feather name="alert-triangle" size={18} color="#f57c00" />
+              <Text style={[styles.noticeText, { textAlign: align }]}>
+                {t("jobs.application.alerts.companyNotAllowed")}
+              </Text>
+            </View>
+
+            <TouchableOpacity onPress={goBack} style={styles.payBtn}>
+              <Text style={styles.payBtnText}>{t("common.actions.back")}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   /* ========================= AUTH GATE ========================= */
   if (!isAuthenticated) {
@@ -1401,7 +1478,7 @@ export default function JobApplicationScreen() {
                     onChangeText={setPhoneLocal}
                     placeholder={t("jobs.application.fields.phonePlaceholder")}
                     placeholderTextColor="#9aa0b4"
-                    style={[styles.input, { textAlign: align }]}
+                    style={[styles.input, { textAlign: align, paddingLeft: 38 }]}
                     keyboardType="phone-pad"
                   />
                   <View style={styles.inputIcon}>
@@ -1442,10 +1519,12 @@ export default function JobApplicationScreen() {
               <View style={{ flex: 1, marginTop: 10 }}>
                 <Text style={[styles.label, { textAlign: align }]}>{t("jobs.application.fields.nationality")}</Text>
 
-                <View style={[styles.nationalityCombo, { flexDirection: rowDir }]}>
+                <View style={[styles.nationalityCombo, { flexDirection: rowDir, opacity: isSaudiMode ? 0.9 : 1, backgroundColor: isSaudiMode ? "#F1F5F9" : "#FFFFFF", borderRadius: 12 }]}>
                   <TextInput
                     value={nationalityText}
+                    editable={!isSaudiMode}
                     onChangeText={(txt) => {
+                      if (isSaudiMode) return;
                       setNationalityText(txt);
                       // if user types manually, clear code so we use raw text
                       if (nationalityCode) {
@@ -1455,14 +1534,15 @@ export default function JobApplicationScreen() {
                     }}
                     placeholder={t("jobs.application.fields.nationalityPlaceholder")}
                     placeholderTextColor="#9aa0b4"
-                    style={[styles.input, { textAlign: align, flex: 1 }]}
+                    style={[styles.input, { textAlign: align, flex: 1, color: isSaudiMode ? "#334155" : "#1E293B" }]}
                   />
                   <TouchableOpacity
-                    onPress={() => setNationalityModalVisible(true)}
-                    style={styles.nationalityListBtn}
+                    onPress={() => !isSaudiMode && setNationalityModalVisible(true)}
+                    disabled={isSaudiMode}
+                    style={[styles.nationalityListBtn, isSaudiMode && { opacity: 0.5 }]}
                     activeOpacity={0.8}
                   >
-                    <Feather name="chevron-down" size={18} color="#f57c00" />
+                    <Feather name={isSaudiMode ? "lock" : "chevron-down"} size={18} color="#f57c00" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -1790,7 +1870,7 @@ function LabeledInput({
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor="#9aa0b4"
-          style={[styles.input, { textAlign: align }]}
+          style={[styles.input, { textAlign: align }, icon ? { paddingLeft: 38 } : null]}
           keyboardType={keyboardType}
         />
         {icon ? <View style={styles.inputIcon}>{icon}</View> : null}

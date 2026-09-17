@@ -14,6 +14,7 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -21,6 +22,7 @@ import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
@@ -28,34 +30,41 @@ import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
 import PinBadge from "@/src/components/PinBadge";
 import { useBannersQuery } from "@/src/lib/banners";
 import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
+import { useMarket } from "@/contexts/MarketContext";
 
 /* ================== LAYOUT CONSTS ================== */
 const { width } = Dimensions.get("window");
-const GAP = 10;
-const H_PADDING = 16;
+const GAP = 8;
+const H_PADDING = 12;
 const GRID_CARD_W = Math.floor((width - H_PADDING * 2 - GAP * 2) / 3);
-const GRID_IMAGE_H = 90;
-const ORANGE = "#f57c00";
-const HEADER_ORANGE = ["#ff9800", "#fb8c00", "#f57c00"] as const;
+const GRID_IMAGE_H = Math.round(GRID_CARD_W * 0.63);
+const ORANGE = "#FF5B00";
+const HEADER_ORANGE = ["#FF8C00", "#FF6B00", "#FF5B00"] as const;
 
 /* ================== TYPES ================== */
 type SectorId =
   | "construction"
   | "medical"
   | "delivery"
-  | "food"
-  | "education"
-  | "beauty"
+  | "restaurant"
+  | "sales"
+  | "teaching"
+  | "guards"
+  | "salon"
+  | "domestic"
+  | "tailoring"
   | "accounting"
   | "legal"
   | "engineering"
   | "other";
 
-type CaseType = "inside" | "outside" | "extra" | "all";
+type CaseType = "inside" | "outside" | "extra" | "saudi" | "all";
 type PartTimeType = "all" | "morning" | "evening";
 
 type AdItem = {
   id: string;
+  applicantUserId?: string | null;
+  phone?: string | null;
   fullName: string;
   adTitle: string;
   role: string;
@@ -77,6 +86,7 @@ type AdItem = {
 type DbApplicationRow = {
   id: string;
   applicant_user_id?: string | null;
+  phone?: string | null;
   full_name: string | null;
   ad_title: string | null;
   nationality_code: string | null;
@@ -96,6 +106,7 @@ type DbApplicationRow = {
   pin_status: string | null;
   pin_expires_at: string | null;
   pinned_at: string | null;
+  governorate_id: number | null;
 };
 
 type DbProfessionRow = {
@@ -136,6 +147,19 @@ function getPublicUrl(bucket: string, path: string): string | null {
   } catch {
     return null;
   }
+}
+
+function openPhone(phone?: string | null) {
+  if (!phone) return;
+  const cleaned = phone.replace(/\s+/g, "");
+  Linking.openURL(`tel:${cleaned}`).catch(() => {});
+}
+
+function openWhatsApp(phone?: string | null) {
+  if (!phone) return;
+  const digits = phone.replace(/[^\d+]/g, "");
+  const normalized = digits.startsWith("+") ? digits : `+965${digits}`;
+  Linking.openURL(`https://wa.me/${normalized.replace("+", "")}`).catch(() => {});
 }
 
 async function fetchAvatarsForApplications(appIds: string[]): Promise<Map<string, string>> {
@@ -200,6 +224,7 @@ function useSinglePress(delay = 420) {
 /* ================== HELPERS ================== */
 function normalizeCaseType(caseType?: string): CaseType {
   const normalized = (caseType || "").toString().toLowerCase();
+  if (normalized.includes("saudi")) return "saudi";
   if (normalized.includes("outside")) return "outside";
   if (normalized.includes("extra") || normalized.includes("part")) return "extra";
   if (normalized.includes("all")) return "all";
@@ -310,11 +335,13 @@ async function bumpViewOnce(applicationId: string): Promise<number | null> {
 }
 
 /* ================== MAIN ================== */
-export default function ApplicantsScreen() {
+export default function SectorApplicantsScreen() {
   const router = useRouter();
-  const single = useSinglePress();
-  const { t, dir } = useI18n();
+  const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { user } = useAuth();
+  const single = useSinglePress();
+  const { t } = useI18n();
 
   const params = useLocalSearchParams();
 
@@ -349,8 +376,8 @@ export default function ApplicantsScreen() {
   const groupIdNum = useMemo(() => toNumberOrNull(groupIdParam), [groupIdParam]);
   const { selectedSectorCode, selectedProfessionDbId } = useGlobalCatalogFilter();
   const { setApplyHandler } = useSmartFilterOverlay();
-
-  const { data: banners = [] } = useBannersQuery("applicants");
+  const { activeCountry } = useMarket();
+  const { data: banners = [] } = useBannersQuery("applicants", activeCountry?.market_code);
 
   /* ✅ هنا نخزن اسم المهنة من DB (عربي + إنجليزي) */
   const [professionDb, setProfessionDb] = useState<{ ar?: string; en?: string } | null>(null);
@@ -455,11 +482,17 @@ export default function ApplicantsScreen() {
     return isRTL ? "مهنة" : "Profession";
   }, [professionDb, incomingProfessionName, isRTL]);
 
+  const countryName = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
+
   const headerCaseText = useMemo(() => {
-    return viewCase === "outside"
+    return viewCase === "saudi"
       ? isRTL
-        ? "عرض المتقدمين من خارج الكويت"
-        : "Applicants from outside Kuwait"
+        ? "عرض طلبات الكوادر السعودية"
+        : "Saudi Citizen Applicants"
+      : viewCase === "outside"
+      ? isRTL
+        ? `عرض المتقدمين من خارج ${countryName}`
+        : `Applicants from outside ${countryName}`
       : viewCase === "extra"
       ? isRTL
         ? "عرض المتقدمين للدوام الجزئي"
@@ -469,9 +502,9 @@ export default function ApplicantsScreen() {
         ? "عرض جميع المتقدمين"
         : "All applicants"
       : isRTL
-      ? "عرض المتقدمين من داخل الكويت"
-      : "Applicants inside Kuwait";
-  }, [viewCase, isRTL]);
+      ? `عرض المتقدمين من داخل ${countryName}`
+      : `Applicants inside ${countryName}`;
+  }, [viewCase, isRTL, countryName]);
 
   const goBack = useCallback(() => {
     single(() => {
@@ -497,6 +530,33 @@ export default function ApplicantsScreen() {
 
   const [extraShiftFilter, setExtraShiftFilter] = useState<PartTimeType>("all");
 
+  // Governorate Filter State
+  type DbGovernorateRow = { id: number; name_en: string; name_ar: string };
+  const [governoratesList, setGovernoratesList] = useState<DbGovernorateRow[]>([]);
+  const [governorateFilter, setGovernorateFilter] = useState<number | "all">("all");
+  const [showGovernorateMenu, setShowGovernorateMenu] = useState(false);
+
+  // Fetch Governorates
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!activeCountry?.market_code) return;
+      try {
+        const { data, error } = await supabase
+          .from("app_governorates")
+          .select("id, name_en, name_ar")
+          .eq("market_code", activeCountry.market_code)
+          .order("sort_order", { ascending: true });
+        if (mounted && !error && data) {
+          setGovernoratesList(data);
+        }
+      } catch (err) {
+        console.log("[applicants] Error fetching governorates:", err);
+      }
+    })();
+    return () => { mounted = false; };
+  }, [activeCountry?.market_code]);
+
   const [items, setItems] = useState<AdItem[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isFetchingMore, setIsFetchingMore] = useState(false);
@@ -521,24 +581,32 @@ export default function ApplicantsScreen() {
     let q = supabase
       .from("app_applications")
       .select(
-        "id,applicant_user_id,full_name,ad_title,nationality_code,experience_years,apply_case,part_time_type,profession_other_title,created_at,status,sector_code,group_id,profession_id,mode,views_count,pin_status,pin_expires_at,pinned_at"
+        "id,applicant_user_id,full_name,ad_title,phone,nationality_code,experience_years,apply_case,part_time_type,profession_other_title,created_at,status,sector_code,group_id,profession_id,mode,views_count,pin_status,pin_expires_at,pinned_at,governorate_id"
       )
       .eq("mode", "direct_ad")
       .in("status", [...ALLOWED_STATUSES] as any)
       .eq("payment_status", "paid")
       .eq("sector_code", sectorId);
 
+    if (activeCountry?.market_code) {
+      q = q.eq("market_code", activeCountry.market_code);
+    }
+
     if (effectiveProfessionId !== null) {
       q = q.eq("profession_id", effectiveProfessionId);
       if (groupIdNum !== null) q = q.eq("group_id", groupIdNum);
     } else {
       q = q.is("profession_id", null);
-      // لا نفلتر بـ group_id للمهن الأخرى لأنها null دايماً
     }
-    if (viewCase !== "all") q = q.eq("apply_case", viewCase);
+    if (viewCase === "saudi") {
+      q = q.or("applicant_category.eq.saudi_citizen,apply_case.eq.saudi");
+    } else if (viewCase !== "all") {
+      q = q.eq("apply_case", viewCase);
+    }
     if (viewCase === "extra" && extraShiftFilter !== "all") q = q.eq("part_time_type", extraShiftFilter);
     if (yearsFilter !== "all") q = q.eq("experience_years", yearsFilter);
     if (nationalityFilter !== "all") q = q.eq("nationality_code", nationalityFilter);
+    if (governorateFilter !== "all") q = q.eq("governorate_id", governorateFilter);
 
     const s = sanitizeLikePrefix(debouncedSearch);
     if (s && !isFirstLoadRef.current) {
@@ -549,7 +617,7 @@ export default function ApplicantsScreen() {
 
     q = q.order("created_at", { ascending: false }).order("id", { ascending: false });
     return q;
-  }, [sectorId, effectiveProfessionId, groupIdNum, viewCase, extraShiftFilter, yearsFilter, nationalityFilter, debouncedSearch]);
+  }, [sectorId, effectiveProfessionId, groupIdNum, viewCase, extraShiftFilter, yearsFilter, nationalityFilter, governorateFilter, debouncedSearch, activeCountry?.market_code]);
 
   const mapRowsToItems = useCallback(
     async (rows: DbApplicationRow[]) => {
@@ -564,12 +632,13 @@ export default function ApplicantsScreen() {
         const adTitle = (r.ad_title || "").trim() || (isRTL ? "بدون عنوان" : "No title");
         const applyCaseReal = normalizeCaseType(String(r.apply_case || viewCase));
 
-        // ✅ اسم المهنة: أولوية profession_other_title ثم DB
         const profOtherTitle = (r.profession_other_title || "").trim();
         const roleTitle = profOtherTitle || professionTitle;
 
         return {
           id: r.id,
+          applicantUserId: r.applicant_user_id,
+          phone: r.phone,
           fullName,
           adTitle,
           role: roleTitle,
@@ -745,6 +814,52 @@ export default function ApplicantsScreen() {
     [router, single]
   );
 
+  const handleStartChat = useCallback(
+    async (item: AdItem) => {
+      if (!user) {
+        router.push("/auth/login" as any);
+        return;
+      }
+      if (!item.applicantUserId) {
+        router.push("/chats" as any);
+        return;
+      }
+
+      try {
+        const { data: existingRoom } = await supabase
+          .from("app_chat_rooms")
+          .select("id")
+          .or(`and(user1_id.eq.${user.id},user2_id.eq.${item.applicantUserId}),and(user1_id.eq.${item.applicantUserId},user2_id.eq.${user.id})`)
+          .single();
+
+        if (existingRoom?.id) {
+          router.push(`/chats/${existingRoom.id}` as any);
+          return;
+        }
+
+        const { data: newRoom, error: roomErr } = await supabase
+          .from("app_chat_rooms")
+          .insert({
+            user1_id: user.id,
+            user2_id: item.applicantUserId,
+            application_id: item.id,
+          })
+          .select("id")
+          .single();
+
+        if (!roomErr && newRoom?.id) {
+          router.push(`/chats/${newRoom.id}` as any);
+        } else {
+          router.push("/chats" as any);
+        }
+      } catch (err) {
+        console.log("Error opening chat:", err);
+        router.push("/chats" as any);
+      }
+    },
+    [user, router]
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: AdItem }) => (
       <TouchableOpacity activeOpacity={0.9} style={styles.cardGrid} onPress={() => onPressAd(item)}>
@@ -761,9 +876,9 @@ export default function ApplicantsScreen() {
         <View style={styles.cardImageWrap}>
           <Image
             source={{
-              uri: item.img || "https://images.unsplash.com/photo-1603415526960-f7e0325d5c3f?fit=crop&w=600&q=80",
+              uri: item.img || "https://images.unsplash.com/photo-1603415526960-f7e0325d5c3f?fit=crop&w=400&q=80",
             }}
-            style={[styles.cardImage, { height: GRID_IMAGE_H }]}
+            style={styles.cardImage}
             resizeMode="cover"
           />
         </View>
@@ -773,46 +888,69 @@ export default function ApplicantsScreen() {
             {item.role}
           </Text>
 
-          <Text style={[styles.nameText, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={2}>
+          <Text style={[styles.nameText, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={1}>
             {item.fullName}
           </Text>
 
-          <Text style={[styles.adTitleText, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={1}>
-            {item.adTitle}
-          </Text>
-
           <Text style={[styles.metaText, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={1}>
-            {isRTL ? "الجنسية: " : "Nationality: "}
             {item.nationalityLabel}
           </Text>
 
           <View style={[styles.viewsRow, { justifyContent: isRTL ? "flex-end" : "flex-start" }]}>
-            <Feather name="eye" size={12} color="#6b7280" />
-            <Text style={styles.viewsText}>
-              {isRTL ? "مشاهدات: " : "Views: "}
-              {item.viewsCount ?? 0}
-            </Text>
+            <Feather name="eye" size={10} color="#6b7280" />
+            <Text style={styles.viewsText}>{item.viewsCount ?? 0}</Text>
           </View>
 
-          {viewCase !== "outside" ? (
-            <View style={styles.badgesRowWrap}>
-              <View style={[styles.badgePill, { backgroundColor: ORANGE }]}>
-                <Text style={[styles.badgeText, { color: "#fff" }]} numberOfLines={1}>
-                  {item.experienceYearsRaw
-                    ? isRTL
-                      ? `داخل الكويت ${item.experienceYearsRaw} سنة`
-                      : `Inside Kuwait ${item.experienceYearsRaw} years`
-                    : isRTL
-                    ? "سنوات غير محددة"
-                    : "Years not set"}
-                </Text>
-              </View>
+          {item.experienceYearsRaw ? (
+            <View style={styles.expBadge}>
+              <Text style={styles.expBadgeTxt}>
+                {isRTL
+                  ? viewCase === "outside"
+                    ? `${item.experienceYearsRaw} سنوات خبرة`
+                    : `داخل ${countryName} ${item.experienceYearsRaw} سنة`
+                  : viewCase === "outside"
+                  ? `${item.experienceYearsRaw} yrs exp.`
+                  : `Inside ${countryName} ${item.experienceYearsRaw} yrs`}
+              </Text>
             </View>
           ) : null}
+
+          {/* Actions: Phone, WhatsApp, and In-App Chat */}
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              style={styles.actionIconBtn}
+              onPress={(e) => {
+                e.stopPropagation();
+                openPhone(item.phone);
+              }}
+            >
+              <Feather name="phone" size={11} color="#2563EB" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.actionIconBtn}
+              onPress={(e) => {
+                e.stopPropagation();
+                openWhatsApp(item.phone);
+              }}
+            >
+              <Feather name="message-circle" size={11} color="#16A34A" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.actionIconBtn, styles.chatBtn]}
+              onPress={(e) => {
+                e.stopPropagation();
+                handleStartChat(item);
+              }}
+            >
+              <Feather name="message-square" size={11} color={ORANGE} />
+            </TouchableOpacity>
+          </View>
         </View>
       </TouchableOpacity>
     ),
-    [onPressAd, isRTL, viewCase]
+    [onPressAd, isRTL, viewCase, handleStartChat]
   );
 
   const onEndReached = useCallback(() => {
@@ -863,18 +1001,25 @@ export default function ApplicantsScreen() {
         <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
         <SafeAreaView edges={["top"]} style={styles.headerContainer}>
-          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+          <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between" }]}>
+            <TouchableOpacity
+              onPress={goBack}
+              activeOpacity={0.85}
+              style={styles.backBtn}
+            >
+              <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
             </TouchableOpacity>
-            <View style={{ flex: 1 }} />
+
             <SmartFilterHeaderButton />
           </View>
 
-          <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-            <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>{professionTitle}</Text>
-            <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>{isRTL ? "المتقدمين" : "Applicants"}</Text>
-            <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
+          <View style={styles.headerTextStackWrap}>
+            <Text style={styles.headerSectorCenter} numberOfLines={1}>
+              {professionTitle}
+            </Text>
+            <Text style={styles.headerSubtitleCentered} numberOfLines={1}>
+              {headerCaseText}
+            </Text>
           </View>
         </SafeAreaView>
 
@@ -893,24 +1038,31 @@ export default function ApplicantsScreen() {
       <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
 
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
-        <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-          <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+        <View style={[styles.headerTopRow, { flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between" }]}>
+          <TouchableOpacity
+            onPress={goBack}
+            activeOpacity={0.85}
+            style={styles.backBtn}
+          >
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
-          <View style={{ flex: 1 }} />
+
           <SmartFilterHeaderButton />
         </View>
 
-        <View style={[styles.headerContent, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-          <Text style={[styles.headerSector, { textAlign: isRTL ? "right" : "left" }]}>{professionTitle}</Text>
-          <Text style={[styles.headerRole, { textAlign: isRTL ? "right" : "left" }]}>{isRTL ? "المتقدمين" : "Applicants"}</Text>
-          <Text style={[styles.headerCase, { textAlign: isRTL ? "right" : "left" }]}>{headerCaseText}</Text>
+        <View style={styles.headerTextStackWrap}>
+          <Text style={styles.headerSectorCenter} numberOfLines={1}>
+            {professionTitle}
+          </Text>
+          <Text style={styles.headerSubtitleCentered} numberOfLines={1}>
+            {headerCaseText}
+          </Text>
         </View>
       </SafeAreaView>
 
       {banners.length > 0 ? (
         <View style={styles.bannerPlacementTop}>
-          <ImageBannerCarousel banners={banners} aspectRatio={3} />
+          <ImageBannerCarousel banners={banners} aspectRatio={2.5} />
         </View>
       ) : null}
 
@@ -921,7 +1073,7 @@ export default function ApplicantsScreen() {
             <TextInput
               value={searchText}
               onChangeText={setSearchText}
-              placeholder={isRTL ? "ابحث بالاسم أو الجنسية..." : "Search by name or nationality..."}
+              placeholder={isRTL ? "ابحث بالجنسية..." : "Search by nationality..."}
               placeholderTextColor="#9ca3af"
               style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
             />
@@ -949,6 +1101,7 @@ export default function ApplicantsScreen() {
             onPress={() => {
               setShowNationalityMenu((p) => !p);
               setShowYearsMenu(false);
+              setShowGovernorateMenu(false);
             }}
           >
             <Text style={styles.chipBtnText}>
@@ -956,6 +1109,25 @@ export default function ApplicantsScreen() {
             </Text>
             <Feather name="chevron-down" size={15} color="#ffffff" />
           </TouchableOpacity>
+
+          {(viewCase === "inside" || viewCase === "all") && governoratesList.length > 0 && (
+            <TouchableOpacity
+              style={styles.chipBtn}
+              activeOpacity={0.85}
+              onPress={() => {
+                setShowGovernorateMenu((p) => !p);
+                setShowYearsMenu(false);
+                setShowNationalityMenu(false);
+              }}
+            >
+              <Text style={styles.chipBtnText}>
+                {governorateFilter === "all"
+                  ? (isRTL ? (activeCountry?.market_code === 'AE' ? "كل الإمارات" : "كل المحافظات") : (activeCountry?.market_code === 'AE' ? "All Emirates" : "All Governorates"))
+                  : (isRTL ? governoratesList.find(g => g.id === governorateFilter)?.name_ar : governoratesList.find(g => g.id === governorateFilter)?.name_en) || ""}
+              </Text>
+              <Feather name="chevron-down" size={15} color="#ffffff" />
+            </TouchableOpacity>
+          )}
 
           {viewCase === "extra" && (
             <TouchableOpacity
@@ -1044,6 +1216,57 @@ export default function ApplicantsScreen() {
             </ScrollView>
           </View>
         )}
+
+        {showGovernorateMenu && (
+          <View style={styles.menuContainer}>
+            <View style={styles.menuHeaderRow}>
+              <Text style={styles.menuTitle}>
+                {isRTL 
+                  ? (activeCountry?.market_code === 'AE' ? "الإمارات" : "المحافظات") 
+                  : (activeCountry?.market_code === 'AE' ? "Emirates" : "Governorates")}
+              </Text>
+              <TouchableOpacity onPress={() => setShowGovernorateMenu(false)} style={styles.menuCloseBtn}>
+                <Feather name="x" size={16} color={ORANGE} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator={false}>
+              <TouchableOpacity
+                style={styles.menuOptionRow}
+                onPress={() => {
+                  setGovernorateFilter("all");
+                  setShowGovernorateMenu(false);
+                }}
+              >
+                <View style={styles.radioCircleOuter}>
+                  {governorateFilter === "all" && <View style={styles.radioCircleInner} />}
+                </View>
+                <Text style={styles.menuOptionText}>
+                  {isRTL 
+                    ? (activeCountry?.market_code === 'AE' ? "كل الإمارات" : "كل المحافظات") 
+                    : (activeCountry?.market_code === 'AE' ? "All Emirates" : "All Governorates")}
+                </Text>
+              </TouchableOpacity>
+              {governoratesList.map((gov) => (
+                <TouchableOpacity
+                  key={gov.id}
+                  style={styles.menuOptionRow}
+                  onPress={() => {
+                    setGovernorateFilter(gov.id);
+                    setShowGovernorateMenu(false);
+                  }}
+                >
+                  <View style={styles.radioCircleOuter}>
+                    {governorateFilter === gov.id && <View style={styles.radioCircleInner} />}
+                  </View>
+                  <Text style={styles.menuOptionText}>
+                    {isRTL ? gov.name_ar : gov.name_en}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
       </View>
 
       <FlatList
@@ -1079,7 +1302,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
     borderBottomColor: "#F0F0F0",
-    paddingBottom: 14,
+    paddingBottom: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -1088,34 +1311,54 @@ const styles = StyleSheet.create({
   },
   headerTopRow: {
     paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 1,
+    paddingBottom: 0,
     alignItems: "center",
     justifyContent: "space-between",
   },
   backBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
-    alignItems: "center", justifyContent: "center",
+    alignItems: "center",
+    justifyContent: "center",
   },
-
-  headerContent: { paddingHorizontal: 16, paddingTop: 6 },
-  headerSector: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
-  headerRole: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#6F747A", marginTop: 2 },
-  headerCase: { fontSize: 14, fontFamily: "Cairo-Regular", color: "#6F747A", marginTop: 2 },
+  headerTextStackWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    marginTop: -1,
+  },
+  headerSectorCenter: {
+    fontSize: 12,
+    fontFamily: "Cairo-Bold",
+    color: "#111111",
+    textAlign: "center",
+    lineHeight: 15,
+  },
+  headerSubtitleCentered: {
+    fontSize: 8.5,
+    fontFamily: "Cairo-Regular",
+    color: "#6F747A",
+    textAlign: "center",
+    marginTop: 0,
+    lineHeight: 11,
+  },
 
   filtersWrapOuter: {
     backgroundColor: "#f5f5f5",
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(0,0,0,0.06)",
   },
-  bannerPlacementTop: { marginBottom: 8 },
+  bannerPlacementTop: { marginHorizontal: 0, marginTop: 0, marginBottom: 8 },
   filterRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    rowGap: 8,
-    columnGap: 8,
+    rowGap: 6,
+    columnGap: 6,
     alignItems: "center",
     justifyContent: "space-between",
   },
@@ -1124,26 +1367,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#fff",
-    borderWidth: 1.4,
+    borderWidth: 1.2,
     borderColor: ORANGE,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    height: 44,
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    height: 40,
     flexGrow: 1,
-    minWidth: "48%",
+    minWidth: "38%",
   },
-  searchInput: { flex: 1, fontSize: 13, color: "#111827", paddingHorizontal: 6 },
+  searchInput: { flex: 1, fontSize: 12, color: "#111827", paddingHorizontal: 4 },
 
   chipBtn: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: ORANGE,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 44,
-    gap: 6,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    height: 35,
+    gap: 4,
   },
-  chipBtnText: { fontSize: 13, fontWeight: "700", color: "#fff" },
+  chipBtnText: { fontSize: 12, fontWeight: "700", color: "#fff" },
 
   menuContainer: {
     backgroundColor: "#fff",
@@ -1183,35 +1426,38 @@ const styles = StyleSheet.create({
   radioCircleInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: ORANGE },
   menuOptionText: { fontSize: 13, fontWeight: "600", color: "#111827" },
 
-  gridRowWrap: { flexDirection: "row", justifyContent: "space-between", marginBottom: GAP },
+  gridRowWrap: { flexDirection: "row", justifyContent: "flex-start", gap: GAP, marginBottom: GAP },
 
   cardGrid: {
     width: GRID_CARD_W,
     position: "relative",
-    borderRadius: 14,
-    backgroundColor: "#fff",
-    borderWidth: 1.5,
-    borderColor: ORANGE,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#F1F1F2",
     overflow: "hidden",
-    elevation: 2,
     shadowColor: "#000",
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  cardImageWrap: { backgroundColor: "#eee" },
-  cardImage: { width: "100%", backgroundColor: "#eee" },
+  cardImageWrap: { height: GRID_IMAGE_H, width: "100%", backgroundColor: "#F3F4F6" },
+  cardImage: { width: "100%", height: "100%" },
 
-  cardBody: { backgroundColor: "#f57c00", paddingHorizontal: 6, paddingVertical: 6 },
-  roleText: { color: "#ffffff", fontSize: 10, fontWeight: "600", marginBottom: 2 },
-  nameText: { color: "#ffffff", fontSize: 12, fontWeight: "800", lineHeight: 16 },
-  adTitleText: { color: "#ffffff", fontSize: 9.5, fontWeight: "800", marginTop: 2 },
-  metaText: { fontSize: 9, color: "#ffffff", marginTop: 2 },
+  cardBody: { padding: 6 },
+  roleText: { fontSize: 11, fontWeight: "800", color: "#1F2937", lineHeight: 14 },
+  nameText: { fontSize: 10, fontWeight: "600", color: "#4B5563", marginTop: 2, lineHeight: 13 },
+  adTitleText: { fontSize: 9, color: "#6B7280", marginTop: 1 },
+  metaText: { fontSize: 9, color: "#6B7280", marginTop: 1 },
 
-  viewsRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  viewsText: { fontSize: 9.5, color: "#ffffff", fontWeight: "800" },
+  viewsRow: { flexDirection: "row", alignItems: "center", gap: 3, marginTop: 3 },
+  viewsText: { fontSize: 9, color: "#6B7280" },
 
-  badgesRowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 4 },
-  badgePill: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3 },
-  badgeText: { fontSize: 9, fontWeight: "800" },
+  expBadge: { backgroundColor: "#FFF4E6", borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2, marginTop: 4, alignSelf: "flex-start" },
+  expBadgeTxt: { fontSize: 8.5, fontWeight: "700", color: ORANGE },
+
+  actionsRow: { flexDirection: "row", justifyContent: "space-around", marginTop: 6, paddingTop: 4, borderTopWidth: 1, borderTopColor: "#F3F4F6" },
+  actionIconBtn: { width: 24, height: 24, borderRadius: 12, backgroundColor: "#F3F4F6", alignItems: "center", justifyContent: "center" },
+  chatBtn: { backgroundColor: "#FFF4E6" },
 }) as any;

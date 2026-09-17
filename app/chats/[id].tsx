@@ -23,6 +23,7 @@ import {
   ActionSheetIOS,
   Linking,
   Animated,
+  Modal,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -34,6 +35,7 @@ import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChatContext } from "@/contexts/ChatContext";
 import { useI18n } from "@/i18n/I18nProvider";
+import { sendChatPushNotification } from "@/src/lib/chatNotifications";
 
 const ORANGE = "#f57c00";
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -97,8 +99,20 @@ function sameDay(a: string, b: string) {
   return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
-function isImageType(type: string) {
-  return type.startsWith("image/") || type.startsWith("video/");
+function isImageType(type: string, name?: string) {
+  const t = type ? type.toLowerCase() : "";
+  const n = name ? name.toLowerCase() : "";
+  return (
+    t.startsWith("image/") ||
+    t.startsWith("video/") ||
+    n.endsWith(".jpg") ||
+    n.endsWith(".jpeg") ||
+    n.endsWith(".png") ||
+    n.endsWith(".gif") ||
+    n.endsWith(".webp") ||
+    n.endsWith(".mp4") ||
+    n.endsWith(".mov")
+  );
 }
 
 // ─── Avatar bubble helper ──────────────────────────────────────────────────
@@ -140,12 +154,14 @@ const MessageBubble = React.memo(function MessageBubble({
   t,
   otherInitial,
   myInitial,
+  onImagePress,
 }: {
   msg: ChatMessage;
   isRTL: boolean;
   t: any;
   otherInitial: string;
   myInitial: string;
+  onImagePress: (url: string) => void;
 }) {
   const isMine = !!msg.isMine;
   const bg        = isMine ? ORANGE : "#FFFFFF";
@@ -199,11 +215,17 @@ const MessageBubble = React.memo(function MessageBubble({
             msg.attachments.map((att, idx) => (
               <TouchableOpacity
                 key={idx}
-                onPress={() => Linking.openURL(att.url).catch(() => {})}
+                onPress={() => {
+                  if (isImageType(att.type, att.name)) {
+                    onImagePress(att.url);
+                  } else {
+                    Linking.openURL(att.url).catch(() => {});
+                  }
+                }}
                 style={styles.attachmentChip}
                 activeOpacity={0.85}
               >
-                {isImageType(att.type) ? (
+                {isImageType(att.type, att.name) ? (
                   <Image
                     source={{ uri: att.url }}
                     style={styles.attachmentImage}
@@ -261,16 +283,16 @@ const MessageBubble = React.memo(function MessageBubble({
               {msg.sending ? t("chat.uploading") : formatTime(msg.created_at)}
             </Text>
             {isMine && !msg.sending && (
-              <Feather
-                name="check-circle"
-                size={11}
-                color={
-                  msg.is_read
-                    ? "rgba(255,255,255,0.9)"
-                    : "rgba(255,255,255,0.45)"
-                }
-                style={{ marginLeft: 3 }}
-              />
+              <View style={{ flexDirection: "row", alignItems: "center", marginLeft: 4 }}>
+                {msg.is_read ? (
+                  <View style={{ flexDirection: "row", width: 15, alignItems: "center" }}>
+                    <Feather name="check" size={13} color="rgba(255,255,255,0.9)" />
+                    <Feather name="check" size={13} color="rgba(255,255,255,0.9)" style={{ marginLeft: -6 }} />
+                  </View>
+                ) : (
+                  <Feather name="check" size={13} color="rgba(255,255,255,0.5)" />
+                )}
+              </View>
             )}
           </View>
         </View>
@@ -287,7 +309,7 @@ export default function ChatRoomScreen() {
   const router   = useRouter();
   const insets   = useSafeAreaInsets();
   const { user } = useAuth();
-  const { refreshUnread } = useChatContext();
+  const { refreshUnread, setActiveRoomId } = useChatContext();
   const { t, dir } = useI18n();
   const isRTL = dir === "rtl";
 
@@ -295,10 +317,22 @@ export default function ChatRoomScreen() {
   const roomId = typeof params.id === "string" ? params.id : "";
 
   const [messages,  setMessages]  = useState<ChatMessage[]>([]);
+
+  // Set active room id in ChatContext to immediately ignore its messages in the global unread badge
+  useEffect(() => {
+    if (roomId) {
+      setActiveRoomId(roomId);
+    }
+    return () => {
+      setActiveRoomId(null);
+    };
+  }, [roomId, setActiveRoomId]);
   const [loading,   setLoading]   = useState(true);
   const [roomInfo,  setRoomInfo]  = useState<RoomInfo | null>(null);
   const [text,      setText]      = useState("");
   const [uploading, setUploading] = useState(false);
+
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const listRef    = useRef<FlatList>(null);
   const channelRef = useRef<any>(null);
@@ -378,16 +412,17 @@ export default function ChatRoomScreen() {
     }
   }, [roomId, user?.id]);
 
-  // ── Mark all messages in this room as read ────────────────────────────────
-
   const markAsRead = useCallback(async () => {
     if (!roomId || !user?.id) return;
-    await supabase
+    const { error } = await supabase
       .from("app_chat_messages")
       .update({ is_read: true })
       .eq("room_id", roomId)
       .neq("sender_user_id", user.id)
       .eq("is_read", false);
+    if (error) {
+      console.error("[ChatRoom] markAsRead error:", error);
+    }
     refreshUnread();
   }, [roomId, user?.id, refreshUnread]);
 
@@ -414,10 +449,11 @@ export default function ChatRoomScreen() {
           event: "INSERT",
           schema: "public",
           table: "app_chat_messages",
-          filter: `room_id=eq.${roomId}`,
         },
-        (payload) => {
+        async (payload) => {
           const newMsg = payload.new as any;
+          if (newMsg.room_id !== roomId) return;
+
           const chatMsg: ChatMessage = {
             ...newMsg,
             attachments: Array.isArray(newMsg.attachments) ? newMsg.attachments : [],
@@ -432,7 +468,7 @@ export default function ChatRoomScreen() {
 
           // Mark as read if it's not ours
           if (newMsg.sender_user_id !== user.id) {
-            supabase
+            await supabase
               .from("app_chat_messages")
               .update({ is_read: true })
               .eq("id", newMsg.id);
@@ -449,10 +485,11 @@ export default function ChatRoomScreen() {
           event: "UPDATE",
           schema: "public",
           table: "app_chat_messages",
-          filter: `room_id=eq.${roomId}`,
         },
         (payload) => {
           const updated = payload.new as any;
+          if (updated.room_id !== roomId) return;
+
           setMessages((prev) =>
             prev.map((m) =>
               m.id === updated.id
@@ -516,6 +553,16 @@ export default function ChatRoomScreen() {
 
         // Remove optimistic message (real one arrives via subscription)
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
+
+        // Dispatch device push notification to recipient with Contact NAME and message text
+        sendChatPushNotification({
+          roomId,
+          senderUserId: user.id,
+          messageText: msgText.trim() || null,
+          attachments,
+        }).catch((err) =>
+          console.warn("[ChatRoom] Failed to send chat push notification:", err)
+        );
       } catch (e) {
         console.warn("[ChatRoom] sendMessage error:", e);
         setMessages((prev) =>
@@ -531,29 +578,49 @@ export default function ChatRoomScreen() {
   // ── Attachment picker ─────────────────────────────────────────────────────
 
   const uploadToStorage = useCallback(
-    async (uri: string, name: string, type: string): Promise<string | null> => {
+    async (uri: string, name: string, type: string, fileSize?: number): Promise<string | null> => {
       try {
-        const response = await fetch(uri);
-        const blob = await response.blob();
-
-        if (blob.size > MAX_FILE_SIZE_BYTES) {
+        if (fileSize && fileSize > MAX_FILE_SIZE_BYTES) {
           Alert.alert("", t("chat.attachmentTooLarge"));
           return null;
         }
 
-        const path = `${user?.id}/${Date.now()}_${name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const { data, error } = await supabase.storage
-          .from(CHAT_BUCKET)
-          .upload(path, blob, { contentType: type });
+        // Fetch the local file as an ArrayBuffer — most reliable in Expo React Native
+        const response = await fetch(uri);
+        const arrayBuffer = await response.arrayBuffer();
 
-        if (error) throw error;
+        if (arrayBuffer.byteLength === 0) {
+          Alert.alert("Upload Error", `File read returned 0 bytes. URI: ${uri.substring(0, 80)}`);
+          return null;
+        }
+
+        const safeType = type || "application/octet-stream";
+        const path = `${user?.id}/${Date.now()}_${name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from(CHAT_BUCKET)
+          .upload(path, arrayBuffer, {
+            contentType: safeType,
+            upsert: false,
+          });
+
+        if (uploadError) {
+          Alert.alert("Upload Error", uploadError.message);
+          throw uploadError;
+        }
 
         const { data: signed } = await supabase.storage
           .from(CHAT_BUCKET)
-          .createSignedUrl(path, 60 * 60 * 24 * 30); // 30-day signed URL
+          .createSignedUrl(path, 60 * 60 * 24 * 365); // 1-year signed URL
 
-        return signed?.signedUrl || null;
-      } catch (e) {
+        if (!signed?.signedUrl) {
+          Alert.alert("URL Error", "Could not generate a signed URL for the uploaded file.");
+          return null;
+        }
+
+        return signed.signedUrl;
+      } catch (e: any) {
+        Alert.alert("Upload Exception", e?.message || String(e));
         console.warn("[ChatRoom] uploadToStorage error:", e);
         return null;
       }
@@ -576,7 +643,7 @@ export default function ChatRoomScreen() {
 
     setUploading(true);
     try {
-      const url = await uploadToStorage(asset.uri, name, type);
+      const url = await uploadToStorage(asset.uri, name, type, asset.fileSize || 0);
       if (!url) return;
       await sendMessage("", [{ url, name, type, size: asset.fileSize || 0 }]);
     } finally {
@@ -603,7 +670,7 @@ export default function ChatRoomScreen() {
 
     setUploading(true);
     try {
-      const url = await uploadToStorage(asset.uri, name, type);
+      const url = await uploadToStorage(asset.uri, name, type, asset.size || 0);
       if (!url) return;
       await sendMessage("", [{ url, name, type, size: asset.size || 0 }]);
     } finally {
@@ -672,6 +739,7 @@ export default function ChatRoomScreen() {
           t={t}
           otherInitial={otherInitial}
           myInitial={myInitial}
+          onImagePress={setPreviewImage}
         />
       );
     },
@@ -692,10 +760,7 @@ export default function ChatRoomScreen() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <View style={{ flex: 1 }}>
       <View style={[styles.container, { paddingTop: insets.top }]}>
 
         {/* ── Header: white bg, company info right, back+button left (Figma) ── */}
@@ -831,7 +896,32 @@ export default function ChatRoomScreen() {
           </TouchableOpacity>
         </View>
       </View>
-    </KeyboardAvoidingView>
+
+      {/* Image Preview Modal */}
+      {previewImage && (
+        <Modal
+          visible={!!previewImage}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setPreviewImage(null)}
+        >
+          <View style={styles.modalContainer}>
+            <TouchableOpacity 
+              style={styles.modalCloseButton} 
+              onPress={() => setPreviewImage(null)}
+            >
+              <Feather name="x" size={28} color="#fff" />
+            </TouchableOpacity>
+            
+            <Image 
+              source={{ uri: previewImage }} 
+              style={styles.modalImage} 
+              resizeMode="contain" 
+            />
+          </View>
+        </Modal>
+      )}
+    </View>
   );
 }
 
@@ -957,7 +1047,7 @@ const styles = StyleSheet.create({
     maxWidth: "85%",
   },
   bubble: {
-    flex: 1,
+    flexShrink: 1,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 9,
@@ -1022,5 +1112,22 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 4,
     elevation: 3,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalCloseButton: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 50 : 30,
+    right: 20,
+    zIndex: 10,
+    padding: 10,
+  },
+  modalImage: {
+    width: "100%",
+    height: "80%",
   },
 });

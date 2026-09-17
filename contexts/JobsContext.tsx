@@ -4,6 +4,7 @@ import createContextHook from "@nkzw/create-context-hook";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Job, Sector, Applicant } from "@/constants/types";
 import { useAuth } from "./AuthContext";
+import { useMarket } from "./MarketContext";
 import { supabase } from "@/src/lib/supabase";
 
 /* ================== Application Types ================== */
@@ -221,6 +222,7 @@ function mapAttachmentsToUris(attachments: any[] | null | undefined) {
 
 export const [JobsProvider, useJobs] = createContextHook(() => {
   const { user } = useAuth();
+  const { activeCountry } = useMarket();
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<JobApplication[]>([]);
@@ -230,7 +232,7 @@ export const [JobsProvider, useJobs] = createContextHook(() => {
 
   const fetchJobs = useCallback(async () => {
     // jobs public
-    const { data, error } = await supabase
+    let query = supabase
       .from("app_jobs")
       .select(
         `
@@ -254,6 +256,12 @@ export const [JobsProvider, useJobs] = createContextHook(() => {
       .order("created_at", { ascending: false })
       .limit(300);
 
+    if (activeCountry?.market_code) {
+      query = query.eq("market_code", activeCountry.market_code);
+    }
+
+    const { data, error } = await query;
+
     if (error) {
       console.warn("[jobs] fetchJobs error:", error.message);
       return [] as Job[];
@@ -267,10 +275,10 @@ export const [JobsProvider, useJobs] = createContextHook(() => {
         return st !== "deleted";
       })
       .map(mapDbJobToJob);
-  }, []);
+  }, [activeCountry?.market_code]);
 
   const fetchMyApplications = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
+    let query = supabase
       .from("app_applications")
       .select(
         `
@@ -310,6 +318,12 @@ export const [JobsProvider, useJobs] = createContextHook(() => {
       .order("created_at", { ascending: false })
       .limit(300);
 
+    if (activeCountry?.market_code) {
+      query = query.eq("market_code", activeCountry.market_code);
+    }
+
+    const { data, error } = await query;
+
     if (error) {
       console.warn("[jobs] fetchMyApplications error:", error.message);
       return [] as JobApplication[];
@@ -321,7 +335,7 @@ export const [JobsProvider, useJobs] = createContextHook(() => {
       const uris = mapAttachmentsToUris(r?.attachments);
       return { ...base, ...uris };
     });
-  }, []);
+  }, [activeCountry?.market_code]);
 
   const loadData = useCallback(async () => {
     try {

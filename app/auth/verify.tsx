@@ -203,10 +203,7 @@ export default function VerifyScreen() {
     <View style={styles.container}>
       <LinearGradient colors={["#ff9800", "#fb8c00", ORANGE]} style={styles.gradient}>
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={styles.keyboardView}
-          >
+          <View style={styles.keyboardView}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
@@ -320,7 +317,7 @@ export default function VerifyScreen() {
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </View>
         </SafeAreaView>
       </LinearGradient>
     </View>

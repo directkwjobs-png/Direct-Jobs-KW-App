@@ -11,6 +11,8 @@ import {
   StatusBar,
   Platform,
   ActivityIndicator,
+  Image,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -18,13 +20,14 @@ import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth, isGccNationality, isSaudiNationality } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useBannersQuery } from "@/src/lib/banners";
 import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
-import WalkthroughStep from "@/src/components/WalkthroughStep";
-import { useWalkthrough } from "@/contexts/WalkthroughContext";
+import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
+import { useMarket } from "@/contexts/MarketContext";
+import { CountryPickerModal } from "@/src/components/CountryPickerModal";
 
 // ─── Design Tokens ───────────────────────────────────────────────────────────
 const ORANGE          = "#E47F07";
@@ -42,11 +45,13 @@ const BG_CARD         = "#FFFFFF";
 const BUBBLE_ORANGE   = "#FFF4E6";   // Local jobs & services
 const BUBBLE_ROSE     = "#FFF0F5";   // International jobs
 const BUBBLE_AMBER    = "#FEF3E2";   // Part-time jobs
+const BUBBLE_TERRACOTTA = "#FFF7ED"; // GCC citizens
 
 // Icon Colors
 const ICON_ORANGE     = "#E47F07";
 const ICON_ROSE       = "#BE185D";
 const ICON_AMBER      = "#B45309";
+const ICON_TERRACOTTA = "#EA580C";
 
 // Borders & Shadows
 const BORDER_CARD     = "#F1F1F2";
@@ -123,19 +128,21 @@ export default function HomeScreen() {
   const isRTL       = dir === "rtl";
   const isArabic    = lang === "ar";
   const insets      = useSafeAreaInsets();
-  const { startWalkthrough, setRootScrollRef } = useWalkthrough();
   const listRef     = useRef<FlatList>(null);
-
-  useEffect(() => { setRootScrollRef(listRef); }, [setRootScrollRef]);
 
   const toggleLang = useCallback((newLang: "ar" | "en") => {
     setLanguage(newLang);
   }, [setLanguage]);
 
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const [booting, setBooting]           = useState(true);
-  const { data: homeBanners = [] }      = useBannersQuery("home");
+  const { activeCountry }               = useMarket();
+  const isKuwaitMarket                  = (activeCountry?.market_code || "KW").toUpperCase() === "KW";
+  const isSaudiMarket                   = (activeCountry?.market_code || "KW").toUpperCase() === "SA";
+  const countryName                     = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
+  const { data: homeBanners = [] }      = useBannersQuery("home", activeCountry?.market_code);
   const onboardingCheckedRef            = useRef(false);
+  const [showCountryPicker, setShowCountryPicker] = useState(false);
 
   const goLogin = useCallback(() => { router.push(LOGIN_ROUTE); }, [router]);
 
@@ -157,12 +164,10 @@ export default function HomeScreen() {
         }
         if (!cancelled) {
           setBooting(false);
-          setTimeout(() => { startWalkthrough(); }, 2000);
         }
       } catch {
         if (!cancelled) {
           setBooting(false);
-          setTimeout(() => { startWalkthrough(); }, 2000);
         }
       }
     })();
@@ -182,8 +187,8 @@ export default function HomeScreen() {
   const F = useMemo(() => ({
     black:      { fontFamily: isArabic ? "Cairo-Black"    : "Inter-Black"    },
     bold:       { fontFamily: isArabic ? "Cairo-Bold"     : "Inter-Bold"     },
-    semibold:   { fontFamily: isArabic ? "Cairo-SemiBold" : "Inter-SemiBold" },
-    medium:     { fontFamily: isArabic ? "Cairo-Medium"   : "Inter-Medium"   },
+    semibold:   { fontFamily: isArabic ? "Cairo-Bold"     : "Inter-Bold"     },
+    medium:     { fontFamily: isArabic ? "Cairo-Medium"   : "Inter-Regular"  },
   }), [isArabic]);
 
   // ── Handlers ───────────────────────────────────────────────────────────────
@@ -211,6 +216,39 @@ export default function HomeScreen() {
     if (!isAuthenticated) { goLogin(); return; }
     router.push("/sectors/select?mode=part_time_kw" as any);
   }), [goLogin, isAuthenticated, isLoading, router, singlePress]);
+  const goJobSeekerGcc        = useCallback(() => singlePress(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) { goLogin(); return; }
+    if (!isGccNationality(user?.nationality)) {
+      Alert.alert(
+        isRTL ? "تنبيه" : "Notice",
+        isRTL
+          ? "هذا القسم مخصص لمواطني دول مجلس التعاون الخليجي فقط. يرجى التأكد من اختيار جنسية خليجية في ملفك الشخصي."
+          : "This section is restricted to GCC citizens only. Please ensure your registered nationality is a GCC nationality in your profile."
+      );
+      return;
+    }
+    router.push("/upload-category-cv?category=gcc" as any);
+  }), [goLogin, isAuthenticated, isLoading, isRTL, router, singlePress, user?.nationality]);
+  const goJobSeekerNoNationality = useCallback(() => singlePress(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) { goLogin(); return; }
+    router.push("/upload-category-cv?category=no_nationality" as any);
+  }), [goLogin, isAuthenticated, isLoading, router, singlePress]);
+  const goJobSeekerSaudi      = useCallback(() => singlePress(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) { goLogin(); return; }
+    if (!isSaudiNationality(user?.nationality)) {
+      Alert.alert(
+        isRTL ? "تنبيه" : "Notice",
+        isRTL
+          ? "هذا القسم مخصص للمواطنين السعوديين فقط. يرجى التأكد من اختيار الجنسية السعودية في ملفك الشخصي."
+          : "This section is restricted to Saudi citizens only. Please ensure your registered nationality is Saudi in your profile."
+      );
+      return;
+    }
+    router.push("/sectors/select?mode=saudi" as any);
+  }), [goLogin, isAuthenticated, isLoading, isRTL, router, singlePress, user?.nationality]);
 
   if (booting) {
     return (
@@ -233,15 +271,21 @@ export default function HomeScreen() {
       >
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row", justifyContent: "space-between" }]}>
           <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 10 }}>
-            <WalkthroughStep tutorialKey="nav_profile">
-              <TouchableOpacity
-                style={styles.profileHeaderBtn}
-                onPress={goProfile}
-                activeOpacity={0.85}
-              >
-                <Feather name="user" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
-            </WalkthroughStep>
+            <TouchableOpacity
+              style={styles.profileHeaderBtn}
+              onPress={() => setShowCountryPicker(true)}
+              activeOpacity={0.85}
+            >
+              <Text style={{ fontSize: 18 }}>{activeCountry?.flag_emoji || "🌐"}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.profileHeaderBtn}
+              onPress={goProfile}
+              activeOpacity={0.85}
+            >
+              <Feather name="user" size={20} color="#FFFFFF" />
+            </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.notificationHeaderBtn}
@@ -256,6 +300,7 @@ export default function HomeScreen() {
               )}
             </TouchableOpacity>
           </View>
+
           <View style={styles.langPill}>
             {(["ar", "en"] as const).map((l) => (
               <TouchableOpacity
@@ -272,9 +317,13 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.headerTexts, dirStyles.alignEnd]}>
-          <Text style={[styles.headerTitle, dirStyles.textAlign, F.black]}>{t("home.appTitle")}</Text>
-          <Text style={[styles.headerSub,   dirStyles.textAlign, F.semibold]}>{t("home.appSubtitle")}</Text>
+        <View style={styles.headerTextStackWrap}>
+          <Text style={[styles.headerTitle, { textAlign: "center" }, F.black]} numberOfLines={1}>
+            {t("home.appTitle")}
+          </Text>
+          <Text style={[styles.headerSub, { textAlign: "center" }, F.semibold]} numberOfLines={1}>
+            {t("home.appSubtitle")}
+          </Text>
         </View>
       </LinearGradient>
 
@@ -303,7 +352,7 @@ export default function HomeScreen() {
               {/* ════════════════════════════════════════════════════════════
                   1. SERVICES MARKETPLACE (White Card)
                ════════════════════════════════════════════════════════════ */}
-              <WalkthroughStep tutorialKey="services_card">
+              {ENABLE_SERVICES_MARKETPLACE && (
                 <TouchableOpacity
                   style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }]}
                   activeOpacity={0.85}
@@ -331,12 +380,11 @@ export default function HomeScreen() {
                     </View>
                   </View>
                 </TouchableOpacity>
-              </WalkthroughStep>
+              )}
 
               {/* ════════════════════════════════════════════════════════════
                   2. COMPANIES (White Card)
                ════════════════════════════════════════════════════════════ */}
-              <WalkthroughStep tutorialKey="companies">
                 <TouchableOpacity
                   style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }]}
                   activeOpacity={0.85}
@@ -359,12 +407,11 @@ export default function HomeScreen() {
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
                       <Text style={[styles.badgeSecondaryTxt, { color: ORANGE_CTA }, F.bold]}>
-                        {isRTL ? "عرض الشركات" : "View Companies"}
+                        {isRTL ? "تصفح الأن" : "View Companies"}
                       </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
-              </WalkthroughStep>
 
               {/* ── Section Divider ───────────────────────────────────────── */}
               <View style={[styles.dividerRow, dirStyles.row]}>
@@ -378,7 +425,6 @@ export default function HomeScreen() {
               {/* ════════════════════════════════════════════════════════════
                   3. JOB SEEKER — INSIDE KUWAIT (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
-              <WalkthroughStep tutorialKey="jobs_local">
                 <TouchableOpacity
                   style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
                   activeOpacity={0.85}
@@ -390,28 +436,31 @@ export default function HomeScreen() {
                     </IconBubble>
                     <View style={[styles.cardTexts, dirStyles.iconMargin]}>
                       <Text style={[styles.cardTitle, dirStyles.textAlign, F.bold]}>
-                        {t("home.jobSeeker_inside")}
+                        {t("home.jobSeeker_inside", { country: countryName })}
                       </Text>
                       <Text style={[styles.cardSub, dirStyles.textAlign, F.semibold]}>
-                        {t("home.jobSeeker_inside_desc")}
+                        {t("home.jobSeeker_inside_desc", { country: countryName })}
                       </Text>
                     </View>
                     <ArrowChip isRTL={isRTL} color={ICON_ORANGE} bgColor={BUBBLE_ORANGE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
-                    <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
-                      <Text style={[styles.badgeSecondaryTxt, { color: ORANGE_CTA }, F.bold]}>
+                    <LinearGradient
+                      colors={['#FF9800', '#FD8D08']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ORANGE_CTA, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                    >
+                      <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
                         {isRTL ? "قدّم الآن" : "Apply Now"}
                       </Text>
-                    </View>
+                    </LinearGradient>
                   </View>
                 </TouchableOpacity>
-              </WalkthroughStep>
 
               {/* ════════════════════════════════════════════════════════════
                   4. JOB SEEKER — OUTSIDE KUWAIT (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
-              <WalkthroughStep tutorialKey="jobs_intl">
                 <TouchableOpacity
                   style={[styles.card, { shadowColor: ICON_ROSE, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
                   activeOpacity={0.85}
@@ -423,64 +472,186 @@ export default function HomeScreen() {
                     </IconBubble>
                     <View style={[styles.cardTexts, dirStyles.iconMargin]}>
                       <Text style={[styles.cardTitle, dirStyles.textAlign, F.bold]}>
-                        {t("home.jobSeeker_outside")}
+                        {t("home.jobSeeker_outside", { country: countryName })}
                       </Text>
                       <Text style={[styles.cardSub, dirStyles.textAlign, F.semibold]}>
-                        {t("home.jobSeeker_outside_desc")}
+                        {t("home.jobSeeker_outside_desc", { country: countryName })}
                       </Text>
                     </View>
                     <ArrowChip isRTL={isRTL} color={ICON_ROSE} bgColor={BUBBLE_ROSE} />
                   </View>
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
-                    <View style={[styles.badgeSecondary, { borderColor: ICON_ROSE }]}>
-                      <Text style={[styles.badgeSecondaryTxt, { color: ICON_ROSE }, F.bold]}>
+                    <LinearGradient
+                      colors={['#FB7185', '#BE185D']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                    >
+                      <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
                         {isRTL ? "قدّم من الخارج" : "Apply Overseas"}
                       </Text>
-                    </View>
+                    </LinearGradient>
                   </View>
                 </TouchableOpacity>
-              </WalkthroughStep>
 
               {/* ════════════════════════════════════════════════════════════
                   5. JOB SEEKER — PART-TIME (White Card Styled)
                ════════════════════════════════════════════════════════════ */}
-              <WalkthroughStep tutorialKey="jobs_part">
-                <TouchableOpacity
-                  style={[styles.card, { shadowColor: ICON_AMBER, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
-                  activeOpacity={0.85}
-                  onPress={goJobSeekerPartTime}
-                >
-                  <View style={[styles.cardInner, dirStyles.row]}>
-                    <IconBubble bgColor={BUBBLE_AMBER} size={52}>
-                      <Feather name="clock" size={24} color={ICON_AMBER} />
-                    </IconBubble>
-                    <View style={[styles.cardTexts, dirStyles.iconMargin]}>
-                      <Text style={[styles.cardTitle, dirStyles.textAlign, F.bold]}>
-                        {t("home.jobSeeker_partTime")}
-                      </Text>
-                      <Text style={[styles.cardSub, dirStyles.textAlign, F.semibold]}>
-                        {t("home.jobSeeker_partTime_desc")}
-                      </Text>
-                      {/* Pill Badge */}
-                      <View style={styles.partBadge}>
-                        <Text style={[styles.partBadgeTxt, F.bold]}>{t("home.jobSeeker_partTime_d")}</Text>
+                {isKuwaitMarket && (
+                  <TouchableOpacity
+                    style={[styles.card, { shadowColor: ICON_AMBER, shadowOpacity: 0.34, shadowRadius: 10, shadowOffset: { width: 0, height: 5 } }]}
+                    activeOpacity={0.85}
+                    onPress={goJobSeekerPartTime}
+                  >
+                    <View style={[styles.cardInner, dirStyles.row]}>
+                      <IconBubble bgColor={BUBBLE_AMBER} size={52}>
+                        <Feather name="clock" size={24} color={ICON_AMBER} />
+                      </IconBubble>
+                      <View style={[styles.cardTexts, dirStyles.iconMargin]}>
+                        <Text style={[styles.cardTitle, dirStyles.textAlign, F.bold]}>
+                          {t("home.jobSeeker_partTime", { country: countryName })}
+                        </Text>
+                        <Text style={[styles.cardSub, dirStyles.textAlign, F.semibold]}>
+                          {t("home.jobSeeker_partTime_desc", { country: countryName })}
+                        </Text>
+                        {/* Pill Badge */}
+                        <View style={styles.partBadge}>
+                          <Text style={[styles.partBadgeTxt, F.bold]}>{t("home.jobSeeker_partTime_d")}</Text>
+                        </View>
                       </View>
+                      <ArrowChip isRTL={isRTL} color={ICON_AMBER} bgColor={BUBBLE_AMBER} />
                     </View>
-                    <ArrowChip isRTL={isRTL} color={ICON_AMBER} bgColor={BUBBLE_AMBER} />
-                  </View>
-                  <View style={[styles.cardFooter, dirStyles.rowReverse]}>
-                    <View style={[styles.badgeSecondary, { borderColor: ICON_AMBER }]}>
-                      <Text style={[styles.badgeSecondaryTxt, { color: ICON_AMBER }, F.bold]}>
-                        {isRTL ? "دوام جزئي" : "Part-Time"}
+                    <View style={[styles.cardFooter, dirStyles.rowReverse]}>
+                      <LinearGradient
+                        colors={['#FBBF24', '#B45309']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_AMBER, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                      >
+                        <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
+                          {isRTL ? "دوام جزئي" : "Part-Time"}
+                        </Text>
+                      </LinearGradient>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
+              {/* ════════════════════════════════════════════════════════════
+                  6. GCC CITIZENS, NO-NATIONALITY & SAUDI CITIZENS CV UPLOAD
+               ════════════════════════════════════════════════════════════ */}
+              <View style={[{ flexDirection: isRTL ? "row-reverse" : "row", gap: 10, marginTop: 12 }]}>
+                {/* GCC Box (Rendered on all markets) */}
+                <TouchableOpacity
+                  style={{ flex: 1, shadowColor: "#E47F07", shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}
+                  activeOpacity={0.85}
+                  onPress={goJobSeekerGcc}
+                >
+                  <LinearGradient
+                    colors={['#FFF4E0', '#FFE0A0', '#FFCB6B']}
+                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                    style={{ flex: 1, borderRadius: 20, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255,200,80,0.55)' }}
+                  >
+                    {/* Glass inner overlay */}
+                    <View style={{ flex: 1, padding: 14, justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.28)' }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <IconBubble bgColor="rgba(255,255,255,0.55)" size={42}>
+                          <Image source={require("../assets/images/arab-man.png")} style={{ width: 22, height: 22, tintColor: "#B45309" }} />
+                        </IconBubble>
+                      </View>
+                      <Text style={[dirStyles.textAlign, F.bold, { color: '#7C3A00', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
+                        {isRTL ? "ارفع سيرتك الذاتية\n(مواطنو دول الخليج)" : "Upload your CV\nif you are a GCC citizen"}
                       </Text>
+                      <LinearGradient
+                        colors={['#F59E0B', '#B45309']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#B45309", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                      >
+                        <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
+                          {isRTL ? "ارفع CV" : "Upload CV"}
+                        </Text>
+                      </LinearGradient>
                     </View>
-                  </View>
+                  </LinearGradient>
                 </TouchableOpacity>
-              </WalkthroughStep>
+
+                  {/* Saudi Citizens Box (Saudi Market Only) */}
+                  {isSaudiMarket && (
+                    <TouchableOpacity
+                      style={{ flex: 1, shadowColor: "#047857", shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}
+                      activeOpacity={0.85}
+                      onPress={goJobSeekerSaudi}
+                    >
+                      <LinearGradient
+                        colors={['#065F46', '#047857', '#059669']}
+                        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                        style={{ flex: 1, padding: 14, borderRadius: 20, justifyContent: 'space-between', borderWidth: 1.5, borderColor: 'rgba(52,211,153,0.35)' }}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <IconBubble bgColor="rgba(255,255,255,0.2)" size={42}>
+                            <Image source={require("../assets/images/arab-man.png")} style={{ width: 22, height: 22, tintColor: "#FFFFFF" }} />
+                          </IconBubble>
+                        </View>
+                        <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
+                          {isRTL ? "ارفع سيرتك الذاتية\n(مواطنو المملكة)" : "Upload your CV\nif you are a Saudi citizen"}
+                        </Text>
+                        <LinearGradient
+                          colors={['#10B981', '#047857']}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#047857", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                        >
+                          <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
+                            {isRTL ? "ارفع CV" : "Upload CV"}
+                          </Text>
+                        </LinearGradient>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  )}
+
+                  {/* No-Nationality Box (Kuwait Market Only) */}
+                  {isKuwaitMarket && (
+                    <TouchableOpacity
+                      style={{ flex: 1, shadowColor: ICON_ROSE, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } }}
+                      activeOpacity={0.85}
+                      onPress={goJobSeekerNoNationality}
+                    >
+                      <LinearGradient
+                        colors={['#BE185D', '#9D174D']}
+                        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                        style={{ flex: 1, padding: 14, borderRadius: 20, justifyContent: 'space-between' }}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <IconBubble bgColor="rgba(255,255,255,0.2)" size={42}>
+                            <Feather name="file-text" size={20} color="#FFFFFF" />
+                          </IconBubble>
+                        </View>
+                        <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
+                          {isRTL ? "ارفع سيرتك الذاتية\n (غير محددي الجنسية)" : "Upload your CV if you are a no-nationality"}
+                        </Text>
+                        <LinearGradient
+                          colors={['#F43F5E', '#BE185D']}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
+                        >
+                          <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
+                            {isRTL ? "ارفع CV" : "Upload CV"}
+                          </Text>
+                        </LinearGradient>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  )}
+                </View>
 
             </View>
           </View>
         )}
+      />
+      
+      <CountryPickerModal 
+        visible={showCountryPicker} 
+        onClose={() => setShowCountryPicker(false)} 
       />
     </View>
   );
@@ -495,11 +666,19 @@ const styles = StyleSheet.create({
   // ── Header ─────────────────────────────────────────────────────────────────
   headerGrad: {
     paddingHorizontal: 16,
-    paddingBottom: 20,
+    paddingBottom: 12,
   },
   headerRow: {
+    flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
+    justifyContent: "space-between",
+    position: "relative",
+    marginBottom: 4,
+  },
+  headerTextStackWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
   },
   notificationHeaderBtn: {
     width: 36,
@@ -555,14 +734,13 @@ const styles = StyleSheet.create({
     color: "rgba(255,255,255,0.88)",
   },
   langBtnTxtActive: { color: ORANGE },
-  headerTexts: { paddingBottom: 2 },
   headerTitle: {
-    fontSize: 26,
+    fontSize: 21,
     color: TEXT_DARK,
     letterSpacing: 0.1,
   },
   headerSub: {
-    fontSize: 13,
+    fontSize: 10.5,
     color: TEXT_DARK,
     opacity: 0.75,
     marginTop: 2,

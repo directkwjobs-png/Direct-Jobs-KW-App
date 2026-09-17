@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
+  Text,
   StyleSheet,
   TouchableOpacity,
   Dimensions,
@@ -8,6 +9,8 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
   Image,
+  Alert,
+  Linking,
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Haptics from "expo-haptics";
@@ -17,8 +20,11 @@ import Animated, {
   withSpring, 
   interpolateColor 
 } from "react-native-reanimated";
+import { Feather } from "@expo/vector-icons";
 
+import { useI18n } from "@/i18n/I18nProvider";
 import { Banner } from "@/src/lib/banners";
+import CommercialAdModal, { CommercialAdModalData } from "@/src/components/CommercialAdModal";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -36,12 +42,16 @@ export default function ImageBannerCarousel({
   aspectRatio = 2,
   autoPlayInterval = 6000,
 }: ImageBannerCarouselProps) {
+  const { dir } = useI18n();
+  const isRTL = dir === "rtl";
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [carouselWidth, setCarouselWidth] = useState(SCREEN_WIDTH);
   const flatListRef = useRef<FlatList>(null);
   const scrollX = useSharedValue(0);
   const isAutoPlaying = useRef(true);
   const timerRef = useRef<any>(null);
+  const [selectedBannerModal, setSelectedBannerModal] = useState<CommercialAdModalData | null>(null);
   
   // Layout Constants (Moved up to fix hoisting errors)
   const viewportWidth = carouselWidth || SCREEN_WIDTH;
@@ -94,13 +104,36 @@ export default function ImageBannerCarousel({
   };
 
   const handlePress = async (banner: Banner) => {
-    if (banner.link_url) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      await WebBrowser.openBrowserAsync(banner.link_url, {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (banner.link_url?.trim()) {
+      await WebBrowser.openBrowserAsync(banner.link_url.trim(), {
         showTitle: true,
         enableBarCollapsing: true,
       });
+    } else {
+      setSelectedBannerModal({
+        id: banner.id,
+        imageUrl: banner.image_url,
+        description: (banner as any).description ?? null,
+        whatsappCountryCode: null,
+        whatsappNumber: null,
+        callCountryCode: null,
+        callNumber: null,
+      });
     }
+  };
+
+  const handleContactPress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Alert.alert(
+      isRTL ? "تواصل معنا للإعلان" : "Contact Us to Advertise",
+      isRTL ? "اختر أحد الأرقام التالية لرفع بنرك الإعلاني:" : "Select a contact number to publish your ad banner:",
+      [
+        { text: "+965 55587660", onPress: () => Linking.openURL("tel:+96555587660") },
+        { text: "+965 55587990", onPress: () => Linking.openURL("tel:+96555587990") },
+        { text: isRTL ? "إلغاء" : "Cancel", style: "cancel" },
+      ]
+    );
   };
 
   if (!banners || banners.length === 0) return null;
@@ -149,6 +182,32 @@ export default function ImageBannerCarousel({
           ))}
         </View>
       )}
+
+      {/* Banner Upload Contact Pill */}
+      <TouchableOpacity
+        style={[styles.bannerPill, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+        onPress={handleContactPress}
+        activeOpacity={0.8}
+      >
+        <Feather name="phone-call" size={12} color="#fd8d08" />
+        <Text style={styles.bannerPillText}>
+          {isRTL
+            ? "إذا كنت ترغب في رفع بنرك الإعلاني تواصل معنا"
+            : "If you want to upload your banner contact us"}
+        </Text>
+        <Feather
+          name={isRTL ? "chevron-left" : "chevron-right"}
+          size={12}
+          color="#9CA3AF"
+        />
+      </TouchableOpacity>
+
+      {/* Commercial Ad Full Image Modal */}
+      <CommercialAdModal
+        visible={selectedBannerModal !== null}
+        onClose={() => setSelectedBannerModal(null)}
+        ad={selectedBannerModal}
+      />
     </View>
   );
 }
@@ -191,6 +250,27 @@ const styles = StyleSheet.create({
   dot: {
     height: 8,
     borderRadius: 4,
+  },
+  bannerPill: {
+    alignSelf: "center",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#FFF7ED",
+    borderWidth: 1,
+    borderColor: "#FFEDC7",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    marginTop: 8,
+    shadowColor: "#fd8d08",
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  bannerPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#C25E00",
   },
 });
 

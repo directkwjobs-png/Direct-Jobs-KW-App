@@ -6,6 +6,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image as ExpoImage } from "expo-image";
 
 import { useI18n } from "@/i18n/I18nProvider";
+import { useMarket } from "@/contexts/MarketContext";
 import { useServiceAdsQuery, useServiceCategoriesQuery } from "@/src/lib/servicesMarketplace";
 import CommercialContactPills from "@/src/components/CommercialContactPills";
 import PinBadge from "@/src/components/PinBadge";
@@ -23,11 +24,17 @@ export default function ServiceBrowseCategoryScreen() {
   const categoryId = String(id || "");
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
   const [q, setQ] = useState("");
 
   const { data: categories = [] } = useServiceCategoriesQuery();
   const category = useMemo(() => categories.find((c) => c.id === categoryId), [categories, categoryId]);
-  const { data = [], isLoading } = useServiceAdsQuery({ categoryId, q, status: "active" });
+  const { data = [], isLoading } = useServiceAdsQuery({
+    categoryId,
+    q,
+    status: "active",
+    countryCode: activeCountry?.market_code || undefined,
+  });
 
   return (
     <View style={styles.container}>

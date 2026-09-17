@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { Feather } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 
 /* ========================= CONFIG ========================= */
 
@@ -53,6 +54,8 @@ export interface UnifiedCardProps {
   blurhash?: string;
   /** Cache policy for images */
   cachePolicy?: "none" | "disk" | "memory" | "memory-disk";
+  /** Apply glassmorphism overlay on top of the image at the bottom */
+  glassmorphism?: boolean;
 }
 
 /* ========================= COMPONENT ========================= */
@@ -72,6 +75,7 @@ export default function UnifiedCard({
   placeholderBg = "#FFF7ED",
   blurhash,
   cachePolicy = "memory-disk",
+  glassmorphism = false,
 }: UnifiedCardProps) {
   const trimmedTitle = (title || "").trim();
   const isLongTitle = trimmedTitle.length > 20;
@@ -79,7 +83,7 @@ export default function UnifiedCard({
   const titleFontSize = isRTL ? (isLongTitle ? 12 : 13) : (isLongTitle ? 12 : 13);
   const titleLineHeight = isRTL ? (isLongTitle ? 18 : 20) : (isLongTitle ? 16 : 18);
 
-  const actualImageHeight = imageOnly ? cardHeight : imageHeight;
+  const actualImageHeight = (imageOnly || glassmorphism) ? cardHeight : imageHeight;
 
   const styles = StyleSheet.create({
     card: {
@@ -88,7 +92,7 @@ export default function UnifiedCard({
       backgroundColor: "#ffffff",
       borderRadius: 18,
       borderWidth: 1,
-      borderColor: "rgba(17,24,39,0.05)",
+      borderColor: glassmorphism ? "rgba(255, 255, 255, 0.4)" : "rgba(17, 24, 39, 0.05)",
       overflow: "hidden",
       elevation: 4,
       shadowColor: "#000",
@@ -147,6 +151,47 @@ export default function UnifiedCard({
       fontFamily: "Cairo-Regular",
       fontWeight: undefined,
     },
+    glassTextContainer: {
+      position: "absolute",
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: "rgba(255, 255, 255, 0.45)",
+      borderTopWidth: 1,
+      borderTopColor: "rgba(255, 255, 255, 0.4)",
+      flexDirection: isRTL ? "row-reverse" : "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+    },
+    glassTextRow: {
+      flex: 1,
+      alignItems: isRTL ? "flex-end" : "flex-start",
+    },
+    glassCardText: {
+      fontSize: 15,
+      color: "#111111",
+      fontFamily: "Cairo-Bold",
+      textAlign: isRTL ? "right" : "left",
+    },
+    glassSubtitleText: {
+      fontSize: 11,
+      color: "#4b5563",
+      fontFamily: "Cairo-Regular",
+      textAlign: isRTL ? "right" : "left",
+      marginTop: 2,
+    },
+    glassArrowChip: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: "rgba(255, 255, 255, 0.65)",
+      alignItems: "center",
+      justifyContent: "center",
+      marginLeft: isRTL ? 0 : 8,
+      marginRight: isRTL ? 8 : 0,
+    },
   });
 
   return (
@@ -177,8 +222,35 @@ export default function UnifiedCard({
         )}
       </View>
 
+      {/* Glassmorphic Text overlay */}
+      {glassmorphism && (
+        <BlurView
+          intensity={65}
+          tint="light"
+          style={styles.glassTextContainer}
+        >
+          <View style={styles.glassTextRow}>
+            <Text style={styles.glassCardText} numberOfLines={1}>
+              {title}
+            </Text>
+            {subtitle && (
+              <Text style={styles.glassSubtitleText} numberOfLines={1}>
+                {subtitle}
+              </Text>
+            )}
+          </View>
+          <View style={styles.glassArrowChip}>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={16}
+              color="#111111"
+            />
+          </View>
+        </BlurView>
+      )}
+
       {/* Text Section (Conditionally Rendered) */}
-      {!imageOnly && (
+      {!imageOnly && !glassmorphism && (
         <View style={styles.textContainer}>
           <Text style={styles.cardText} numberOfLines={subtitle ? 1 : 2}>
             {title}

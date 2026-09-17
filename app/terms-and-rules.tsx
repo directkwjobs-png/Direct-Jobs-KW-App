@@ -318,7 +318,7 @@ export default function TermsAndRulesScreen() {
           >
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -332,7 +332,7 @@ export default function TermsAndRulesScreen() {
           </View>
 
           {/* placeholder لتوازن الهيدر */}
-          <View style={{ width: 36, height: 36 }} />
+          <View style={{ width: 28, height: 28 }} />
         </View>
       </SafeAreaView>
 
@@ -464,9 +464,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",

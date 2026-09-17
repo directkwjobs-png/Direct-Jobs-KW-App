@@ -27,6 +27,7 @@ import { WebView } from "react-native-webview";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { openApplicationWhatsApp, fetchEmployerCompanyName } from "@/src/utils/whatsapp";
 
 const { width } = Dimensions.get("window");
 const IMG_H = 260;
@@ -266,8 +267,10 @@ type ApplicationRow = {
 
   apply_case?: string | null;
   part_time_type?: string | null;
+  ad_title?: string | null;
 
-  profession?: { name_key: string | null } | null;
+  job?: { title: string | null } | null;
+  profession?: { name_key: string | null; name_ar?: string | null; name_en?: string | null } | null;
 };
 
 type AttachmentRow = {
@@ -331,6 +334,15 @@ export default function AdDetailsScreen() {
 
   const dirRow = useMemo(() => ({ flexDirection: isRTL ? "row-reverse" : "row" } as const), [isRTL]);
 
+  // ✅ Employer company name for WhatsApp pre-filled message
+  const [employerCompanyName, setEmployerCompanyName] = useState<string>("Direct Jobs");
+
+  useEffect(() => {
+    fetchEmployerCompanyName(supabase).then((name) => {
+      if (name) setEmployerCompanyName(name);
+    });
+  }, []);
+
   // ✅ FIX TS: أضف sector للنوع (حتى لو ما كان دايمًا موجود)
   const params = useLocalSearchParams<{ applicationId?: string; sector?: string }>();
   const applicationId = typeof params.applicationId === "string" ? params.applicationId : undefined;
@@ -387,7 +399,9 @@ export default function AdDetailsScreen() {
           applicant_user_id,
           apply_case,
           part_time_type,
-          profession:app_professions!app_applications_profession_id_fkey(name_key)
+          ad_title,
+          job:app_jobs(title),
+          profession:app_professions!app_applications_profession_id_fkey(name_key, name_ar, name_en)
         `
         )
         .eq("id", applicationId)
@@ -406,6 +420,19 @@ export default function AdDetailsScreen() {
   useEffect(() => {
     fetchPersonalData();
   }, [fetchPersonalData]);
+
+  // ✅ Resolve job title for WhatsApp message
+  const resolvedJobTitle = useMemo(() => {
+    if (!appRow) return "Job Position";
+    return (
+      appRow.job?.title ||
+      appRow.ad_title ||
+      (isRTL ? appRow.profession?.name_ar : appRow.profession?.name_en) ||
+      appRow.profession?.name_key ||
+      appRow.apply_case ||
+      "Job Position"
+    );
+  }, [appRow, isRTL]);
 
   // ========= Avatar from Storage =========
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -856,7 +883,15 @@ export default function AdDetailsScreen() {
         <View style={styles.sectionBlock}>
           <Text style={[styles.sectionHeader, dirText]}>{t("adDetails.shortCvTitle")}</Text>
           <View style={styles.textGroup}>
-            <Text style={[styles.descText, dirText]}>{shortCvText}</Text>
+            <Text
+              style={[
+                styles.descText,
+                (shortCvText === t("adDetails.defaultShortCv") || shortCvText === "-" || !shortCvText) && styles.emptyValue,
+                dirText
+              ]}
+            >
+              {shortCvText}
+            </Text>
           </View>
         </View>
 
@@ -987,7 +1022,19 @@ export default function AdDetailsScreen() {
           <Feather name="phone" size={26} color="#ffffff" />
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.actionBtn, styles.whatsappBtn]} activeOpacity={0.9} onPress={() => openWhatsApp(phoneNumber)} disabled={!phoneNumber}>
+        <TouchableOpacity
+          style={[styles.actionBtn, styles.whatsappBtn]}
+          activeOpacity={0.9}
+          onPress={() =>
+            openApplicationWhatsApp({
+              phone: phoneNumber,
+              applicantName: appRow?.full_name,
+              jobTitle: resolvedJobTitle,
+              companyName: employerCompanyName,
+            })
+          }
+          disabled={!phoneNumber}
+        >
           <Image source={{ uri: WHATSAPP_ICON_URL }} style={styles.whatsappIcon} resizeMode="contain" />
         </TouchableOpacity>
 
@@ -1012,10 +1059,17 @@ export default function AdDetailsScreen() {
 }
 
 function InfoItem({ label, value, dirText }: { label: string; value: string; dirText: any }) {
+  const isDefault = !value ||
+                    value.trim() === "-" ||
+                    value === "Unknown" ||
+                    value === "غير محدد" ||
+                    value === "No bio provided." ||
+                    value === "لا توجد نبذة.";
+
   return (
     <View style={styles.infoItem}>
       <Text style={[styles.infoLabel, dirText]}>{label}</Text>
-      <Text style={[styles.infoValue, dirText]} numberOfLines={2}>
+      <Text style={[styles.infoValue, isDefault && styles.emptyValue, dirText]} numberOfLines={2}>
         {value}
       </Text>
     </View>
@@ -1095,6 +1149,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   descText: { fontSize: 13.5, fontWeight: "600", color: "#4B5563", lineHeight: 20 },
+  emptyValue: {
+    color: "#9CA3AF",
+    fontWeight: "400",
+    fontStyle: "italic",
+  },
 
   attachCard: {
     borderRadius: 12,

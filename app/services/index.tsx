@@ -71,7 +71,7 @@ export default function ServicesHomeScreen() {
           >
             <Feather
               name="arrow-left"
-              size={20}
+              size={16}
               color="#333333"
               style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }}
             />
@@ -134,7 +134,7 @@ export default function ServicesHomeScreen() {
                         contentFit="contain"
                       />
                     ) : (
-                      <MaterialCommunityIcons name={(mappedIcon || "briefcase-outline") as any} size={42} color={ORANGE} />
+                      <MaterialCommunityIcons name={(mappedIcon || "briefcase-outline") as any} size={75} color={ORANGE} />
                     )}
                   </View>
                   <View style={styles.titleArea}>
@@ -170,7 +170,7 @@ export default function ServicesHomeScreen() {
               style={styles.secondary}
               onPress={() => {
                 setAuthModal(false);
-                router.push("/auth/register?next=%2Fservices%2Fcreate" as any);
+                router.push("/auth/account-selection?next=%2Fservices%2Fcreate" as any);
               }}
             >
               <Text style={styles.secondaryText}>{isRTL ? "إنشاء حساب" : "Register"}</Text>
@@ -205,9 +205,9 @@ const styles = StyleSheet.create({
   postBtnText: { color: "#fff", fontFamily: "Cairo-Bold", fontSize: 12 },
   content: { padding: 14, flex: 1 },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 14, fontFamily: "Cairo-Bold", color: "#111827", marginBottom: 8 },
   card: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFF7ED",
     borderRadius: 16,
     overflow: "hidden",
     shadowColor: "#000",
@@ -241,25 +241,27 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
+    borderWidth: 1,
+    borderColor: "#FFEDD5",
   },
   iconBg: {
     width: "100%",
     aspectRatio: 1,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    backgroundColor: "#FFF7ED",
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   cardIconImg: {
-    width: 72,
-    height: 72,
+    width: "85%",
+    height: "85%",
   },
   titleArea: {
     paddingHorizontal: 6,
     paddingVertical: 8,
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "transparent",
   },
   cardTitle: { color: "#1F2937", fontFamily: "Cairo-Bold", fontSize: 12 },
   loading: { textAlign: "center", color: "#6B7280", marginTop: 20, fontFamily: "Cairo-Bold" },

@@ -20,7 +20,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { countries } from "countries-list";
+import { ALL_COUNTRIES, getCountryDisplayName, CountryItem } from "@/src/constants/countries";
+import { supabase } from "@/src/lib/supabase";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
@@ -109,9 +110,9 @@ export default function RegisterScreen() {
 
   const selectedRole: UserRole = "job_seeker";
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("+965");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -123,27 +124,68 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
 
   const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [dropdownType, setDropdownType] = useState<"nationality" | "countryOfResidency" | null>(null);
+  const [dropdownType, setDropdownType] = useState<"nationality" | "countryOfResidency" | "phoneCode" | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [dbCountries, setDbCountries] = useState<CountryItem[]>(ALL_COUNTRIES);
 
-  const countryList = useMemo(() => {
-    return Object.values(countries).map((c) => c.name).sort();
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("app_countries")
+          .select("code, name_ar, name_en, sort_order")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true });
+
+        if (!error && data?.length && !cancelled) {
+          const fetchedMap = new Map<string, Partial<CountryItem>>();
+          data.forEach((r: any) => {
+            if (r.code && r.name_en && r.name_ar) {
+              fetchedMap.set(r.code.toUpperCase(), {
+                code: r.code.toUpperCase(),
+                name_en: r.name_en,
+                name_ar: r.name_ar,
+              });
+            }
+          });
+
+          const merged = ALL_COUNTRIES.map((c) => {
+            const fetched = fetchedMap.get(c.code);
+            return fetched ? { ...c, ...fetched } : c;
+          });
+          setDbCountries(merged);
+        }
+      } catch (e) {
+        console.log("[register] fetch countries error:", e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const filteredCountries = useMemo(() => {
-    if (!searchQuery) return countryList;
-    return countryList.filter((c) => c.toLowerCase().includes(searchQuery.toLowerCase()));
-  }, [searchQuery, countryList]);
+    if (!searchQuery.trim()) return dbCountries;
+    const q = searchQuery.trim().toLowerCase();
+    return dbCountries.filter(
+      (c) =>
+        c.name_ar.toLowerCase().includes(q) ||
+        c.name_en.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q)
+    );
+  }, [searchQuery, dbCountries]);
 
-  const openDropdown = (type: "nationality" | "countryOfResidency") => {
+  const openDropdown = (type: "nationality" | "countryOfResidency" | "phoneCode") => {
     setDropdownType(type);
     setSearchQuery("");
     setDropdownVisible(true);
   };
 
-  const selectCountry = (country: string) => {
-    if (dropdownType === "nationality") setNationality(country);
-    else if (dropdownType === "countryOfResidency") setCountryOfResidency(country);
+  const selectCountry = (country: CountryItem) => {
+    if (dropdownType === "nationality") setNationality(country.name_en);
+    else if (dropdownType === "countryOfResidency") setCountryOfResidency(country.name_en);
+    else if (dropdownType === "phoneCode") setPhoneCode(country.phoneCode || "");
     setDropdownVisible(false);
   };
 
@@ -176,16 +218,15 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     const e = email.trim().toLowerCase();
     const p = password;
-    const fName = firstName.trim();
-    const lName = lastName.trim();
+    const fName = fullName.trim();
 
-    if (!fName || !lName || !isEmailValid(e) || !p || !confirmPassword || !nationality.trim() || !countryOfResidency.trim()) {
-      Alert.alert(
-        t("register.alertErrorTitle") || "خطأ",
-        t("register.alertFillJobseeker") || "املأ كل الحقول المطلوبة."
-      );
-      return;
-    }
+    if (!fName) { Alert.alert("خطأ", isArabic ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name"); return; }
+    if (!e) { Alert.alert("خطأ", "الرجاء إدخال البريد الإلكتروني"); return; }
+    if (!isEmailValid(e)) { Alert.alert("خطأ", "البريد الإلكتروني غير صحيح. تأكد من احتوائه على @ و ."); return; }
+    if (!nationality.trim()) { Alert.alert("خطأ", "الرجاء اختيار الجنسية"); return; }
+    if (!countryOfResidency.trim()) { Alert.alert("خطأ", "الرجاء اختيار بلد الإقامة"); return; }
+    if (!p) { Alert.alert("خطأ", "الرجاء إدخال كلمة المرور"); return; }
+    if (!confirmPassword) { Alert.alert("خطأ", "الرجاء تأكيد كلمة المرور"); return; }
 
     if (!acceptedTerms) {
       Alert.alert(
@@ -221,18 +262,23 @@ export default function RegisterScreen() {
     }
     lastRegisterAtRef.current = now;
 
-    const displayName = `${fName} ${lName}`.trim();
-
     try {
       setLoading(true);
 
       // ✅ استخدام authRegister من AuthContext — يحطّ الـ state فوراً
-      const result = await authRegister(e, p, displayName, nationality.trim(), countryOfResidency.trim());
+      const result = await authRegister(
+        e,
+        p,
+        fName,
+        nationality.trim(),
+        countryOfResidency.trim(),
+        `${phoneCode}${phone.trim()}`
+      );
 
       if (!result.success) {
         Alert.alert(
           t("register.alertErrorTitle") || "خطأ",
-          t(result.errorKey) || safeErrorMsg
+          t(result.errorKey || "") || safeErrorMsg
         );
         return;
       }
@@ -275,9 +321,9 @@ export default function RegisterScreen() {
           ]
         );
       }
-    } catch (err) {
+    } catch (err: any) {
       console.log("[register] unexpected error:", err);
-      Alert.alert(t("register.alertErrorTitle") || "خطأ", safeErrorMsg);
+      Alert.alert(t("register.alertErrorTitle") || "خطأ", `${safeErrorMsg}\n\n[EXCEPTION]: ${err?.message || JSON.stringify(err)}`);
     } finally {
       setLoading(false);
     }
@@ -291,7 +337,7 @@ export default function RegisterScreen() {
         resizeMode="cover"
       >
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
-          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardView}>
+          <View style={styles.keyboardView}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
@@ -310,37 +356,20 @@ export default function RegisterScreen() {
               {/* FORM */}
               <View style={styles.form}>
 
-                {/* ── First Name ─────────────────────────────────────── */}
+                {/* ── Full Name ──────────────────────────────────────── */}
                 <Text style={[styles.inputLabel, dirText, F.bold]}>
-                  {isArabic ? "اسم الأول" : "First Name"}
+                  {isArabic ? "الاسم الكامل" : "Full Name"}
                 </Text>
                 <View style={[styles.inputContainer, dirRow]}>
                   <Feather name="user" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
                     style={[styles.input, dirText, F.regular]}
-                    placeholder={isArabic ? "اسم الأول" : "First Name"}
+                    placeholder={isArabic ? "الاسم الكامل" : "Full Name"}
                     placeholderTextColor="#9CA3AF"
-                    value={firstName}
-                    onChangeText={setFirstName}
+                    value={fullName}
+                    onChangeText={setFullName}
                     autoCorrect={false}
-                    maxLength={50}
-                  />
-                </View>
-
-                {/* ── Last Name ──────────────────────────────────────── */}
-                <Text style={[styles.inputLabel, dirText, F.bold]}>
-                  {isArabic ? "اسم العائلة" : "Last Name"}
-                </Text>
-                <View style={[styles.inputContainer, dirRow]}>
-                  <Feather name="user" size={20} color="#9CA3AF" style={styles.fieldIcon} />
-                  <TextInput
-                    style={[styles.input, dirText, F.regular]}
-                    placeholder={isArabic ? "اسم العائلة" : "Last Name"}
-                    placeholderTextColor="#9CA3AF"
-                    value={lastName}
-                    onChangeText={setLastName}
-                    autoCorrect={false}
-                    maxLength={50}
+                    maxLength={100}
                   />
                 </View>
 
@@ -350,6 +379,14 @@ export default function RegisterScreen() {
                 </Text>
                 <View style={[styles.inputContainer, dirRow]}>
                   <Feather name="phone" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+                  <TouchableOpacity
+                    style={[styles.phoneCodeContainer, dirRow]}
+                    onPress={() => openDropdown("phoneCode")}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.phoneCodeText, F.regular]}>{phoneCode}</Text>
+                    <Feather name="chevron-down" size={14} color="#9CA3AF" />
+                  </TouchableOpacity>
                   <TextInput
                     style={[styles.input, dirText, F.regular]}
                     placeholder={isArabic ? "أدخل الرقم" : "Enter phone number"}
@@ -387,7 +424,7 @@ export default function RegisterScreen() {
                 <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("nationality")} activeOpacity={0.8}>
                   <Feather name="flag" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <Text style={[styles.dropdownText, dirText, F.regular, !nationality && { color: "#9CA3AF" }]}>
-                    {nationality || (isArabic ? "اختر الجنسية" : "Select Nationality")}
+                    {nationality ? getCountryDisplayName(nationality, isArabic) : (isArabic ? "اختر الجنسية" : "Select Nationality")}
                   </Text>
                   <Feather name="chevron-down" size={18} color="#9CA3AF" />
                 </TouchableOpacity>
@@ -399,7 +436,7 @@ export default function RegisterScreen() {
                 <TouchableOpacity style={[styles.inputContainer, dirRow]} onPress={() => openDropdown("countryOfResidency")} activeOpacity={0.8}>
                   <Feather name="map-pin" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <Text style={[styles.dropdownText, dirText, F.regular, !countryOfResidency && { color: "#9CA3AF" }]}>
-                    {countryOfResidency || (isArabic ? "اختر بلد الإقامة" : "Select Country")}
+                    {countryOfResidency ? getCountryDisplayName(countryOfResidency, isArabic) : (isArabic ? "اختر بلد الإقامة" : "Select Country")}
                   </Text>
                   <Feather name="chevron-down" size={18} color="#9CA3AF" />
                 </TouchableOpacity>
@@ -412,7 +449,7 @@ export default function RegisterScreen() {
                   <Feather name="lock" size={20} color="#9CA3AF" style={styles.fieldIcon} />
                   <TextInput
                     style={[styles.input, dirText, F.regular]}
-                    placeholder={isArabic ? "+8 أحرف وأرقام" : "8+ characters and numbers"}
+                    placeholder={isArabic ? "ادخل كلمة المرور" : "enter password"}
                     placeholderTextColor="#9CA3AF"
                     value={password}
                     onChangeText={setPassword}
@@ -505,7 +542,7 @@ export default function RegisterScreen() {
 
               </View>
             </ScrollView>
-          </KeyboardAvoidingView>
+          </View>
         </SafeAreaView>
       </ImageBackground>
 
@@ -515,7 +552,11 @@ export default function RegisterScreen() {
           <View style={styles.modalContainer}>
             <View style={[styles.modalHeader, dirRow]}>
               <Text style={[styles.modalTitle, F.bold]}>
-                {dropdownType === "nationality" ? t("register.selectNationalityTitle") : t("register.selectCountryTitle")}
+                {dropdownType === "nationality" 
+                  ? t("register.selectNationalityTitle") 
+                  : dropdownType === "phoneCode"
+                  ? (isArabic ? "اختر مفتاح الدولة" : "Select Country Code")
+                  : t("register.selectCountryTitle")}
               </Text>
               <TouchableOpacity onPress={() => setDropdownVisible(false)}>
                 <Feather name="x" size={24} color="#333" />
@@ -530,14 +571,29 @@ export default function RegisterScreen() {
             />
             <FlatList
               data={filteredCountries}
-              keyExtractor={(item) => item}
+              keyExtractor={(item) => item.code}
               renderItem={({ item }) => (
                 <TouchableOpacity style={[styles.countryItem, dirRow]} onPress={() => selectCountry(item)}>
-                  <Text style={[styles.countryText, dirText, F.regular]}>{item}</Text>
+                  <Text style={[styles.countryText, dirText, F.regular, { flex: 1 }]}>
+                    {isArabic ? item.name_ar : item.name_en}
+                  </Text>
+                  {dropdownType === "phoneCode" && item.phoneCode ? (
+                    <Text style={[styles.countryText, F.bold, { color: "#6B7280" }]}>
+                      {item.phoneCode}
+                    </Text>
+                  ) : null}
                 </TouchableOpacity>
               )}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={{ padding: 24, alignItems: "center" }}>
+                  <Feather name="search" size={24} color="#9CA3AF" style={{ marginBottom: 8 }} />
+                  <Text style={[styles.countryText, dirText, F.bold, { color: "#6B7280" }]}>
+                    {isArabic ? "لا توجد نتائج" : "No data found"}
+                  </Text>
+                </View>
+              }
             />
           </View>
         </KeyboardAvoidingView>
@@ -582,6 +638,17 @@ const styles = StyleSheet.create({
   },
   fieldIcon: {
     marginHorizontal: 4,
+  },
+  phoneCodeContainer: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginHorizontal: 4,
+    alignItems: "center",
+    gap: 4,
+  },
+  phoneCodeText: {
+    fontSize: 15,
+    color: "#1D1D1D",
   },
   eyeIconContainer: {
     padding: 4,

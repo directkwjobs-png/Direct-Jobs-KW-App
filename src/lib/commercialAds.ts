@@ -44,6 +44,7 @@ export type CommercialListFilters = {
   status?: "all" | "active" | "pending" | "expired";
   myOnly?: boolean;
   userId?: string;
+  countryCode?: string;
 };
 
 export const commercialKeys = {
@@ -104,6 +105,10 @@ async function fetchCommercialAds(filters: CommercialListFilters) {
   } else if (!filters.myOnly) {
     q = q.eq("status", "active");
     q = q.gt("expires_at", nowIso);
+  }
+
+  if (filters.countryCode) {
+    q = q.eq("market_code", filters.countryCode);
   }
 
   if (filters.q?.trim()) q = q.ilike("description", `%${filters.q.trim()}%`);
@@ -187,6 +192,7 @@ export type CreateCommercialAdInput = {
     mime_type?: string | null;
     size_bytes?: number | null;
   };
+  country_code: string;
 };
 
 export function useCreateCommercialAdMutation() {

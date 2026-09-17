@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useI18n } from "@/i18n/I18nProvider";
+import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
 
 const { width } = Dimensions.get("window");
 
@@ -64,33 +65,35 @@ export default function CreateGatewayScreen() {
           </TouchableOpacity>
 
           {/* Card B: Services Marketplace */}
-          <TouchableOpacity 
-            activeOpacity={0.9} 
-            style={styles.card}
-            onPress={() => router.push("/services/create" as any)}
-          >
-            <LinearGradient
-              colors={["#f7fafc", "#eff6ff"]}
-              style={styles.cardGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+          {ENABLE_SERVICES_MARKETPLACE && (
+            <TouchableOpacity 
+              activeOpacity={0.9} 
+              style={styles.card}
+              onPress={() => router.push("/services/create" as any)}
             >
-              <View style={[styles.cardInner, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-                <View style={[styles.iconWrapper, { backgroundColor: "#3b82f6" }]}>
-                  <Feather name="tool" size={30} color="#fff" />
+              <LinearGradient
+                colors={["#f7fafc", "#eff6ff"]}
+                style={styles.cardGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <View style={[styles.cardInner, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+                  <View style={[styles.iconWrapper, { backgroundColor: "#3b82f6" }]}>
+                    <Feather name="tool" size={30} color="#fff" />
+                  </View>
+                  <View style={[styles.textWrapper, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
+                    <Text style={styles.cardTitle}>
+                      {isRTL ? "سوق الخدمات" : "Services Marketplace"}
+                    </Text>
+                    <Text style={[styles.cardDesc, { textAlign: isRTL ? "right" : "left" }]}>
+                      {isRTL ? "قدم مهاراتك وخدماتك للعملاء مباشرة" : "Offer your skills and services directly to clients"}
+                    </Text>
+                  </View>
+                  <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={24} color="#9ca3af" />
                 </View>
-                <View style={[styles.textWrapper, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-                  <Text style={styles.cardTitle}>
-                    {isRTL ? "سوق الخدمات" : "Services Marketplace"}
-                  </Text>
-                  <Text style={[styles.cardDesc, { textAlign: isRTL ? "right" : "left" }]}>
-                    {isRTL ? "قدم مهاراتك وخدماتك للعملاء مباشرة" : "Offer your skills and services directly to clients"}
-                  </Text>
-                </View>
-                <Feather name={isRTL ? "chevron-left" : "chevron-right"} size={24} color="#9ca3af" />
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>

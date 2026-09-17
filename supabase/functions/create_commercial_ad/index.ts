@@ -11,7 +11,7 @@ import {
   DEFAULT_MAX_BODY,
 } from "../_shared/validate.ts";
 
-const PRICE_PER_WEEK = 5;
+// PRICE_PER_WEEK dynamically loaded from app_plans
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,9 +55,11 @@ serve(async (req) => {
     let weeks: number, whatsappCountryCode: string | null, whatsappNumber: string | null;
     let callCountryCode: string | null, callNumber: string | null;
     let image: Record<string, unknown>;
+    let market_code: string;
 
     try {
       categoryId = vUuid(body!, "category_id")!;
+      market_code = (vStr(body!, "market_code", { required: false, maxLen: 2 }) || vStr(body!, "country_code", { required: false, maxLen: 2 }) || "KW").toUpperCase();
       description = body!.description != null
         ? (vStr(body!, "description", { maxLen: 2000 }) ?? null)
         : null;
@@ -89,13 +91,31 @@ serve(async (req) => {
       throw e;
     }
 
-    const paymentAmount = weeks * PRICE_PER_WEEK;
-
     const admin = createClient(SUPABASE_URL, env("SUPABASE_SERVICE_ROLE_KEY"));
+
+    const { data: plan, error: planErr } = await admin
+      .from("app_plans")
+      .select("price, base_price")
+      .eq("name_en", "Commercial Ads")
+      .single();
+      
+    if (planErr || !plan) return json(500, { ok: false, error: "Plan not found" });
+
+    const { data: marketData, error: marketErr } = await admin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", market_code)
+      .maybeSingle();
+
+    if (marketErr || !marketData) return json(400, { ok: false, error: "Invalid market_code" });
+
+    const basePrice = Number(plan.base_price ?? plan.price ?? 0);
+    const paymentAmount = Math.round(weeks * basePrice * Number(marketData.exchange_rate) * 1000) / 1000;
 
     const { data: inserted, error: insErr } = await admin
       .from("app_commercial_ads")
       .insert({
+        market_code,
         advertiser_user_id: uid,
         category_id: categoryId,
         description,
@@ -126,7 +146,7 @@ serve(async (req) => {
       ok: true,
       adId: inserted.id,
       paymentAmount,
-      currency: "KWD",
+      currency: countryData.currency_code,
     });
   } catch (e: any) {
     console.log("[create_commercial_ad] error:", e);

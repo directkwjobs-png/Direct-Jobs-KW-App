@@ -5,7 +5,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Platform,
   Dimensions,
   TextInput,
   TouchableOpacity,
@@ -13,6 +12,7 @@ import {
   ScrollView,
   ActivityIndicator,
   I18nManager,
+  Pressable,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -26,20 +26,17 @@ import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
 import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
-import SectionNavStrip from "@/src/components/SectionNavStrip";
-import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
+import { useAuth } from "@/contexts/AuthContext";
 
-/* ========================= CONFIG ========================= */
+/* ========================= CONFIG & DIMENSIONS ========================= */
 
 const { width } = Dimensions.get("window");
-const GAP = STANDARD_GAP;
-const H_PADDING = STANDARD_H_PADDING;
-const CARD_W = STANDARD_CARD_W;
+const H_PADDING = 16;
+const CARD_GAP = 10;
+const CARD_WIDTH = width - H_PADDING * 2;
 
-const ORANGE = "#f57c00";
-
-// ✅ بدون blurhash — لون ثابت أسرع بكثير من فك تشفير blurhash
-const PLACEHOLDER_COLOR = "#FFF7ED";
+const ORANGE = "#FF5B00";
+const ORANGE_LIGHT = "#FFF5EE";
 
 /* ========================= TYPES ========================= */
 
@@ -51,6 +48,7 @@ type Profession = {
   name_en?: string | null;
   name_key?: string | null;
   imageUri?: string | null;
+  childrenCount?: number;
 };
 
 type SectionBlock = {
@@ -61,11 +59,51 @@ type SectionBlock = {
 };
 
 type RowItem = { left: Profession; right?: Profession };
-type RowSection = { navKey: string; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
+type RowSection = { navKey: string; group_id?: number | null; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
 
-const isRTL_Static = I18nManager.isRTL;
+type DbSectorRow = {
+  code: string;
+  name_ar?: string | null;
+  name_en?: string | null;
+  is_active: boolean;
+  image_url?: string | null;
+  image_bucket?: string | null;
+  image_path?: string | null;
+  image_url_ar?: string | null;
+  image_bucket_ar?: string | null;
+  image_path_ar?: string | null;
+  image_url_en?: string | null;
+  image_bucket_en?: string | null;
+  image_path_en?: string | null;
+};
 
-/* ========================= single-press ========================= */
+type DbProfession = {
+  id: number;
+  profession_code: string;
+  name_key: string;
+  name_ar?: string | null;
+  name_en?: string | null;
+  sort_order: number;
+  is_active: boolean;
+  sector_code: string;
+  parent_profession_id?: number | null;
+  image_url?: string | null;
+  image_bucket?: string | null;
+  image_path?: string | null;
+};
+
+type DbGroupRow = {
+  id: number;
+  name_ar?: string | null;
+  name_en?: string | null;
+  sort_order: number;
+  app_group_professions?: {
+    sort_order: number;
+    profession: DbProfession | DbProfession[] | null;
+  }[];
+};
+
+/* ========================= HELPERS ========================= */
 
 function useSinglePress(delay = 420) {
   const lock = useRef(false);
@@ -82,8 +120,6 @@ function useSinglePress(delay = 420) {
     [delay]
   );
 }
-
-/* ========================= HELPERS ========================= */
 
 function buildPublicUrl(image_url?: string | null, image_bucket?: string | null, image_path?: string | null): string {
   const direct = (typeof image_url === "string" ? image_url : "")?.trim();
@@ -114,71 +150,56 @@ function slugifyNavPiece(v?: string | null) {
     .slice(0, 80);
 }
 
-// ✅ استخراج كل URLs الصور من sections
-function extractAllImageUrls(sections: SectionBlock[]): string[] {
-  const urls: string[] = [];
-  for (const s of sections) {
-    for (const p of s.data) {
-      const u = (p.imageUri || "").trim();
-      if (u) urls.push(u);
-    }
-  }
-  return urls;
+/* ========================= PROFESSION NAV CARD COMPONENT ========================= */
+
+interface ProfessionNavCardProps {
+  item: Profession;
+  onPress: (p: Profession) => void;
+  isRTL: boolean;
+  title: string;
 }
 
-/* ========================= DB TYPES ========================= */
+const ProfessionNavCard: React.FC<ProfessionNavCardProps> = React.memo(({ item, onPress, isRTL, title }) => {
+  return (
+    <Pressable
+      onPress={() => onPress(item)}
+      style={({ pressed }) => [
+        styles.cardContainer,
+        isRTL ? styles.cardContainerRTL : styles.cardContainerLTR,
+        pressed && styles.cardPressed,
+      ]}
+    >
+      {({ pressed }) => (
+        <View style={styles.cardInner}>
+          {pressed && (
+            <LinearGradient
+              colors={["#FF7A00", "#FF4500"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+          )}
 
-type DbSectorRow = {
-  code: string;
-  name_ar?: string | null;
-  name_en?: string | null;
-  is_active: boolean;
-  image_url?: string | null;
-  image_bucket?: string | null;
-  image_path?: string | null;
-};
+          <View style={[styles.cardContentRow, { flexDirection: isRTL ? "row" : "row-reverse" }]}>
+            <Feather
+              name={isRTL ? "chevron-left" : "chevron-right"}
+              size={18}
+              color={pressed ? "#FFFFFF" : "#9CA3AF"}
+            />
+            <Text
+              style={[styles.cardTitleText, { textAlign: isRTL ? "right" : "left" }, pressed && styles.cardTitlePressed]}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
+  );
+});
 
-type DbProfession = {
-  id: number;
-  profession_code: string;
-  name_key: string;
-  name_ar?: string | null;
-  name_en?: string | null;
-  sort_order: number;
-  is_active: boolean;
-  sector_code: string;
-  parent_profession_id?: number | null;
-
-  image_url?: string | null;
-  image_bucket?: string | null;
-  image_path?: string | null;
-};
-
-type DbGroupRow = {
-  id: number;
-  name_ar?: string | null;
-  name_en?: string | null;
-  sort_order: number;
-  app_group_professions?: {
-    sort_order: number;
-    profession: DbProfession | DbProfession[] | null;
-  }[];
-};
-
-/* ========================= PREFETCH GLOBAL ========================= */
-
-// ✅ تتبع الصور اللي تم تحميلها مسبقاً — ما نكرر prefetch
-const prefetchedUrls = new Set<string>();
-
-function prefetchImages(urls: string[]) {
-  const newUrls = urls.filter((u) => !prefetchedUrls.has(u));
-  if (!newUrls.length) return;
-  newUrls.forEach((u) => prefetchedUrls.add(u));
-  // ✅ prefetch فوري بدون انتظار — memory-disk cache
-  ExpoImage.prefetch(newUrls, "memory-disk").catch(() => {});
-}
-
-/* ========================= MAIN ========================= */
+/* ========================= MAIN SCREEN ========================= */
 
 export default function SectorProfessionsScreen() {
   const router = useRouter();
@@ -186,37 +207,47 @@ export default function SectorProfessionsScreen() {
   const t = useT();
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { user } = useAuth();
 
-  const { id, mode, parentDbId, parentTitle } = useLocalSearchParams<{
+  const params = useLocalSearchParams<{
     id?: string;
     mode?: string;
     parentDbId?: string;
     parentTitle?: string;
+    caseType?: string;
+    companyId?: string;
   }>();
 
-  const sectorId = id || null;
-
-  const parentIdNum = parentDbId ? Number(parentDbId) : null;
+  const sectorId = params.id || null;
+  const parentIdNum = params.parentDbId ? Number(params.parentDbId) : null;
   const isChildMode = !!(parentIdNum && Number.isFinite(parentIdNum));
 
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
   const [sectionsRaw, setSectionsRaw] = useState<SectionBlock[]>([]);
   const [sectorName, setSectorName] = useState<string>("");
+  const [sectorBannerUrl, setSectorBannerUrl] = useState<string | null>(null);
   const [sectorExists, setSectorExists] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
 
   const [childSections, setChildSections] = useState<SectionBlock[] | null>(null);
 
-  // ——— section nav strip ———
-  // scrollRef: the ScrollView that holds section content.
-  // In a plain ScrollView (unlike SectionList CellRenderer), onLayout gives true
-  // y within the scroll content — the ONLY reliable anchor-based approach.
   const scrollRef = useRef<ScrollView>(null);
   const [activeNavKey, setActiveNavKey] = useState<string | null>(null);
-  // Real y positions captured by onLayout anchors in the ScrollView.
   const sectionYRef = useRef<Record<string, number>>({});
   const isManualScroll = useRef(false);
+
+  const pillsScrollRef = useRef<ScrollView>(null);
+  const pillLayouts = useRef<Record<string, { x: number; width: number }>>({});
+
+  const scrollToPill = useCallback((navKey: string, animated = true) => {
+    const layout = pillLayouts.current[navKey];
+    if (layout && pillsScrollRef.current) {
+      const screenWidth = Dimensions.get("window").width;
+      const scrollX = layout.x - screenWidth / 2 + layout.width / 2;
+      pillsScrollRef.current.scrollTo({ x: Math.max(0, scrollX), animated });
+    }
+  }, []);
 
   const {
     selectedSectorCode,
@@ -243,7 +274,7 @@ export default function SectorProfessionsScreen() {
   const goBack = useCallback(() => {
     single(() => {
       if (sectorId && isChildMode) {
-        router.replace({ pathname: "/sectors/[id]", params: { id: sectorId, mode: mode || "" } } as any);
+        router.replace({ pathname: "/sectors/[id]", params: { id: sectorId, mode: params.mode || "" } } as any);
         return;
       }
       try {
@@ -255,20 +286,20 @@ export default function SectorProfessionsScreen() {
       } catch {}
       router.replace("/sectors/select" as any);
     });
-  }, [router, single, sectorId, isChildMode, mode]);
+  }, [router, single, sectorId, isChildMode, params.mode]);
 
   const applySmartFilter = useCallback(() => {
     if (!selectedSectorCode || selectedSectorCode === sectorId) {
       if (selectedProfessionCode) {
         router.push({
           pathname: "/jobs/[id]",
-          params: { id: selectedProfessionCode, sector: sectorId ?? "", mode: mode || "" },
+          params: { id: selectedProfessionCode, sector: sectorId ?? "", mode: params.mode || "" },
         } as any);
       }
       return;
     }
-    router.push(`/sectors/${selectedSectorCode}?mode=${mode || ""}` as any);
-  }, [mode, router, sectorId, selectedProfessionCode, selectedSectorCode]);
+    router.push(`/sectors/${selectedSectorCode}?mode=${params.mode || ""}` as any);
+  }, [params.mode, router, sectorId, selectedProfessionCode, selectedSectorCode]);
 
   const applySmartFilterRef = useRef(applySmartFilter);
   useEffect(() => { applySmartFilterRef.current = applySmartFilter; }, [applySmartFilter]);
@@ -280,22 +311,18 @@ export default function SectorProfessionsScreen() {
     }, [setApplyHandler])
   );
 
-  /* ========================= CHILD MODE ========================= */
+  /* ========================= FETCH DATA ========================= */
 
+  // Child mode fetch
   useEffect(() => {
-    if (!sectorId) return;
-
-    if (!isChildMode) {
-      setChildSections(null);
-      return;
-    }
+    if (!sectorId || !isChildMode) return;
 
     let cancelled = false;
     setLoading(true);
 
     (async () => {
       try {
-        if (!parentTitle?.trim()) {
+        if (!params.parentTitle?.trim()) {
           const { data: parentRow } = await supabase
             .from("app_professions")
             .select("name_ar,name_en")
@@ -303,7 +330,7 @@ export default function SectorProfessionsScreen() {
             .maybeSingle();
           if (!cancelled && parentRow) setSectorName(pickName(parentRow));
         } else {
-          setSectorName(String(parentTitle));
+          setSectorName(String(params.parentTitle));
         }
 
         const { data, error } = await supabase
@@ -331,9 +358,6 @@ export default function SectorProfessionsScreen() {
         const sections = [{ group_id: null, title_ar: null, title_en: null, data: mapped }];
         setChildSections(sections);
         setLoading(false);
-
-        // ✅ prefetch فوري لكل الصور
-        prefetchImages(extractAllImageUrls(sections));
       } catch (e) {
         console.log("[child professions] error:", e);
         if (!cancelled) {
@@ -346,40 +370,11 @@ export default function SectorProfessionsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [sectorId, isChildMode, parentIdNum, parentTitle, pickName]);
+  }, [sectorId, isChildMode, parentIdNum, params.parentTitle, pickName]);
 
-  /* ========================= CACHE LOAD (NORMAL MODE) ========================= */
-
+  // Main Sector fetch (with language-toggled Banner Image)
   useEffect(() => {
-    if (!sectorId) return;
-    if (isChildMode) return;
-
-    let cancelled = false;
-    (async () => {
-      const cached = await readJobSeekerProfessionsCache(sectorId);
-      if (cancelled || !cached) return;
-
-      if (Array.isArray(cached.sections) && cached.sections.length) {
-        setSectionsRaw(cached.sections as SectionBlock[]);
-        setLoading(false);
-        prefetchImages(extractAllImageUrls(cached.sections as SectionBlock[]));
-      }
-
-      const cachedName = isRTL ? cached.sector_ar : cached.sector_en;
-      const cachedTrim = typeof cachedName === "string" ? cachedName.trim() : "";
-      if (cachedTrim) setSectorName(cachedTrim);
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [sectorId, isRTL, isChildMode]);
-
-  /* ========================= DB FETCH (NORMAL MODE) ========================= */
-
-  useEffect(() => {
-    if (!sectorId) return;
-    if (isChildMode) return;
+    if (!sectorId || isChildMode) return;
 
     let cancelled = false;
 
@@ -390,7 +385,7 @@ export default function SectorProfessionsScreen() {
         const [sectorRes, groupsRes] = await Promise.all([
           supabase
             .from("app_sectors")
-            .select("code,name_ar,name_en,is_active")
+            .select("code,name_ar,name_en,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
             .eq("code", sectorId)
             .eq("is_active", true)
             .maybeSingle(),
@@ -439,8 +434,19 @@ export default function SectorProfessionsScreen() {
         }
 
         if (!cancelled) {
-          setSectorName(pickName(sRow || {}));
+          setSectorName(pickName(sRow));
           setSectorExists(true);
+
+          // Language-toggled Banner Image Resolution
+          const bannerUrlAr = buildPublicUrl(sRow.image_url_ar, sRow.image_bucket_ar, sRow.image_path_ar);
+          const bannerUrlEn = buildPublicUrl(sRow.image_url_en, sRow.image_bucket_en, sRow.image_path_en);
+          const bannerUrlDefault = buildPublicUrl(sRow.image_url, sRow.image_bucket, sRow.image_path);
+
+          const resolvedBanner = isRTL
+            ? (bannerUrlAr || bannerUrlDefault || bannerUrlEn)
+            : (bannerUrlEn || bannerUrlDefault || bannerUrlAr);
+
+          setSectorBannerUrl(resolvedBanner || null);
         }
 
         const rows = (groupsRes.data || []) as unknown as DbGroupRow[];
@@ -453,9 +459,7 @@ export default function SectorProfessionsScreen() {
             for (const link of links) {
               const pRaw = link.profession;
               const p = Array.isArray(pRaw) ? pRaw[0] : pRaw;
-              if (!p) continue;
-              if (!p.is_active) continue;
-              if (p.parent_profession_id != null) continue;
+              if (!p || !p.is_active || p.parent_profession_id != null) continue;
               profs.push({ linkSort: link.sort_order ?? 0, p });
             }
 
@@ -482,10 +486,6 @@ export default function SectorProfessionsScreen() {
 
         setSectionsRaw(built);
         setLoading(false);
-
-        // ✅ prefetch فوري لكل الصور بعد جلب البيانات
-        prefetchImages(extractAllImageUrls(built));
-
       } catch (e) {
         console.log("[sectors/[id]] fetch error:", e);
         if (!cancelled) setLoading(false);
@@ -495,8 +495,7 @@ export default function SectorProfessionsScreen() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectorId, pickName, isChildMode]);
+  }, [sectorId, pickName, isChildMode, isRTL]);
 
   const baseSections = childSections ?? sectionsRaw;
 
@@ -524,8 +523,8 @@ export default function SectorProfessionsScreen() {
   const rowSections: RowSection[] = useMemo(
     () =>
       filteredSections.map((s, idx) => ({
-        navKey:
-          `${sectorId || "sector"}:${s.group_id ?? slugifyNavPiece(s.title_en || s.title_ar || `group-${idx}`)}`,
+        navKey: `${sectorId || "sector"}:${s.group_id ?? slugifyNavPiece(s.title_en || s.title_ar || `group-${idx}`)}`,
+        group_id: s.group_id,
         title_ar: s.title_ar ?? null,
         title_en: s.title_en ?? null,
         data: toRows(s.data),
@@ -533,123 +532,72 @@ export default function SectorProfessionsScreen() {
     [filteredSections, sectorId]
   );
 
-  // Stable fingerprint so the reset only fires when the actual section keys change,
-  // not on every new array reference (e.g. cache-load followed by identical DB data).
-  const navKeysFingerprint = useMemo(
-    () => rowSections.map((s) => s.navKey).join("|"),
-    [rowSections]
-  );
+  const currentActiveKey = useMemo(() => {
+    if (!rowSections.length) return null;
+    if (activeNavKey && rowSections.some((s) => s.navKey === activeNavKey)) {
+      return activeNavKey;
+    }
+    return rowSections[0].navKey;
+  }, [rowSections, activeNavKey]);
 
   useEffect(() => {
-    sectionYRef.current = {};
-    setActiveNavKey(rowSections[0]?.navKey ?? null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navKeysFingerprint]);
-
-  // Sticky header indices: structure per section is [anchor, header, rows] = 3 children.
-  // Headers sit at positions 1, 4, 7, ... in the flat ScrollView children array.
-  const stickyHeaderIndices = useMemo(
-    () => (isChildMode ? [] : rowSections.map((_, i) => i * 3 + 1)),
-    [isChildMode, rowSections]
-  );
-
-  // Scroll to a section using the y position captured by its anchor onLayout.
-  // This is the ONLY reliable mechanism: onLayout in a plain ScrollView gives the
-  // true y within the scroll content (not cell-relative like SectionList CellRenderer).
-  const scrollToSectionByKey = useCallback((navKey: string) => {
-    const y = sectionYRef.current[navKey];
-    if (typeof y === "number" && scrollRef.current) {
-      isManualScroll.current = true;
-      scrollRef.current.scrollTo({ y: Math.max(0, y), animated: true });
-      setTimeout(() => {
-        isManualScroll.current = false;
-      }, 500);
+    if (rowSections.length && !activeNavKey) {
+      setActiveNavKey(rowSections[0].navKey);
     }
+  }, [rowSections, activeNavKey]);
+
+  const displayedSections = useMemo(() => {
+    if (!rowSections.length) return [];
+    const targetKey = currentActiveKey || rowSections[0]?.navKey;
+    const found = rowSections.find((s) => s.navKey === targetKey);
+    return found ? [found] : [rowSections[0]];
+  }, [rowSections, currentActiveKey]);
+
+  const displayedProfessionsCount = useMemo(() => {
+    return displayedSections.reduce((acc, s) => {
+      return acc + s.data.reduce((rAcc, r) => rAcc + 1 + (r.right ? 1 : 0), 0);
+    }, 0);
+  }, [displayedSections]);
+
+  const onSelectPill = useCallback((navKey: string) => {
+    setActiveNavKey(navKey);
   }, []);
 
-  const handleScroll = useCallback((event: any) => {
-    if (isChildMode || isManualScroll.current) return;
-    
-    const yOffsets = Object.entries(sectionYRef.current).map(([key, y]) => ({ key, y }));
-    if (!yOffsets.length) return;
-    
-    yOffsets.sort((a, b) => a.y - b.y);
-    
-    const currentY = event.nativeEvent.contentOffset.y;
-    const threshold = 60; // Offset for headers
-    
-    let foundKey = yOffsets[0]?.key || null;
-    for (let i = 0; i < yOffsets.length; i++) {
-        if (currentY >= yOffsets[i].y - threshold) {
-            foundKey = yOffsets[i].key;
-        } else {
-            break;
-        }
-    }
-    
-    if (foundKey) {
-      setActiveNavKey((prev) => (prev !== foundKey ? foundKey : prev));
-    }
-  }, [isChildMode]);
-
-  const headerTitle = sectorName?.trim() ? sectorName.trim() : pickName(undefined);
+  /* ========================= ROUTING & ACTIONS ========================= */
 
   const onOpen = useCallback(
     (p: Profession) =>
       single(() => {
         const label = pickName(p);
-        router.push({
-          pathname: "/jobs/[id]",
-          params: { id: p.id, sector: sectorId ?? "", jobName: label, jobKey: p.name_key ?? "", mode: mode || "" },
-        } as any);
+        const isCompanyFlow = !!(params.caseType || params.companyId || params.mode === "company" || user?.role === "company");
+
+        if (isCompanyFlow) {
+          router.push({
+            pathname: "/companies/sectors/[sector]/applicants",
+            params: {
+              sector: sectorId ?? "",
+              professionId: p.id,
+              professionName: label,
+              ...(params.caseType ? { caseType: params.caseType } : {}),
+            },
+          } as any);
+        } else {
+          router.push({
+            pathname: "/jobs/[id]",
+            params: {
+              id: p.id,
+              sector: sectorId ?? "",
+              jobName: label,
+              jobKey: p.name_key ?? "",
+              mode: params.mode || "",
+            },
+          } as any);
+        }
       }),
-    [single, router, sectorId, mode, pickName]
+    [single, router, sectorId, params, user, pickName]
   );
 
-  // ✅ كارت محسّن — بدون recyclingKey, بدون blurhash, بدون transition
-  const renderCard = useCallback(
-    (item: Profession) => {
-      const uri = (item.imageUri || "").trim();
-
-      return (
-        <UnifiedCard
-          imageUri={uri}
-          title={pickName(item)}
-          onPress={() => onOpen(item)}
-          isRTL={isRTL}
-          cardWidth={CARD_W}
-          cachePolicy="memory-disk"
-        />
-      );
-    },
-    [onOpen, pickName, isRTL]
-  );
-
-  const renderRow = useCallback(
-    ({ item }: { item: RowItem }) => (
-      <View style={[styles.rowWrap, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-        {renderCard(item.left)}
-        {item.right ? renderCard(item.right) : <View style={{ width: CARD_W }} />}
-      </View>
-    ),
-    [isRTL, renderCard]
-  );
-
-  const renderSectionHeader = useCallback(
-    ({ section }: { section: RowSection }) => {
-      if (isChildMode) return null;
-      return (
-        <View style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
-          <View style={styles.h3Box}>
-            <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>
-              {pickName({ name_ar: section.title_ar, name_en: section.title_en })}
-            </Text>
-          </View>
-        </View>
-      );
-    },
-    [isRTL, pickName, isChildMode]
-  );
+  const headerTitle = sectorName?.trim() ? sectorName.trim() : pickName(undefined);
 
   if (!sectorId || !sectorExists) {
     return (
@@ -667,126 +615,143 @@ export default function SectorProfessionsScreen() {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" animated translucent backgroundColor="transparent" />
 
+      {/* Header Top Bar */}
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.85} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#1F2937" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
-          <View
-            style={{
-              flex: 1,
-              marginLeft: isRTL ? 0 : 10,
-              marginRight: isRTL ? 10 : 0,
-              alignItems: isRTL ? "flex-end" : "flex-start",
-            }}
-          >
-            <Text style={[styles.headerTitle, { textAlign: isRTL ? "right" : "left" }]}>{headerTitle}</Text>
-            <Text style={[styles.headerSubtitle, { textAlign: isRTL ? "right" : "left" }]}>
-              {t("sectorBrowse.header.subtitle")}
-            </Text>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.headerTitle}>{headerTitle}</Text>
+            <Text style={styles.headerSubtitle}>{t("sectorBrowse.header.subtitle") || (isRTL ? "اختر تخصصك المهني" : "Select your professional specialty")}</Text>
           </View>
+
           <SmartFilterHeaderButton />
         </View>
       </SafeAreaView>
 
-      <View style={styles.body}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Pure Image Banner */}
+        <View style={styles.bannerWrap}>
+          {sectorBannerUrl ? (
+            <ExpoImage
+              source={{ uri: sectorBannerUrl }}
+              style={styles.bannerImage}
+              contentFit="cover"
+              transition={200}
+            />
+          ) : (
+            <LinearGradient
+              colors={["#FF8C00", "#FF5B00"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.bannerFallbackGradient}
+            />
+          )}
+        </View>
+
+        {/* Overlapping Floating Search Bar */}
         <View style={styles.searchBarWrap}>
-          <View style={[styles.searchBar, { flexDirection: isRTL ? "row-reverse" : "row", paddingHorizontal: 12 }]}>
-            <Feather name="search" size={16} color="#9aa0b4" />
+          <View style={[styles.searchBar, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <Feather name="search" size={18} color="#9CA3AF" />
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder={t("sectorBrowse.search.placeholder")}
-              placeholderTextColor="#9aa0b4"
+              placeholder={t("sectorBrowse.search.placeholder") || (isRTL ? "ابحث عن المهنة..." : "Search for profession...")}
+              placeholderTextColor="#9CA3AF"
               style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
             />
           </View>
         </View>
 
-        {!isChildMode && (
-          <SectionNavStrip
-            sections={rowSections}
-            activeKey={activeNavKey}
-            onPress={(navKey) => {
-              setActiveNavKey(navKey);
-              scrollToSectionByKey(navKey);
-            }}
-            isRTL={isRTL}
-            pickName={pickName}
-          />
+        {/* Sub-Sector Horizontal Filter Pills Carousel */}
+        {!isChildMode && rowSections.length > 0 && (
+          <View style={styles.pillsSectionWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              ref={pillsScrollRef}
+              contentContainerStyle={[styles.pillsContainer, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+            >
+              {rowSections.map((sec) => {
+                const isActive = (currentActiveKey || rowSections[0]?.navKey) === sec.navKey;
+                const pillLabel = pickName({ name_ar: sec.title_ar, name_en: sec.title_en });
+
+                return (
+                  <TouchableOpacity
+                    key={sec.navKey}
+                    onLayout={(e) => {
+                      pillLayouts.current[sec.navKey] = {
+                        x: e.nativeEvent.layout.x,
+                        width: e.nativeEvent.layout.width,
+                      };
+                      if (isActive) {
+                        setTimeout(() => scrollToPill(sec.navKey, false), 50);
+                      }
+                    }}
+                    onPress={() => {
+                      onSelectPill(sec.navKey);
+                      scrollToPill(sec.navKey, true);
+                    }}
+                    activeOpacity={0.8}
+                    style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
+                  >
+                    <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
+                      {pillLabel}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
         )}
 
-        <ScrollView
-          ref={scrollRef}
-          stickyHeaderIndices={stickyHeaderIndices}
-          contentContainerStyle={{ paddingBottom: 0, paddingHorizontal: H_PADDING }}
-          showsVerticalScrollIndicator={false}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-        >
-          {rowSections.length === 0 ? (
-            loading ? (
-              <View style={{ padding: 40, alignItems: "center" }}>
-                <ActivityIndicator size="large" color={ORANGE} />
-              </View>
-            ) : (
-              <View style={{ padding: 24, alignItems: "center" }}>
-                <Feather name="inbox" size={48} color="#ccc" />
-                <Text style={{ fontSize: 13, color: "#6b7280", marginTop: 12 }}>{t("sectorBrowse.empty")}</Text>
-              </View>
-            )
-          ) : (
-            rowSections.flatMap((section): React.ReactNode[] => {
-              const nodes: React.ReactNode[] = [];
+        {/* Available Professions Section Header */}
+        <View style={[styles.sectionHeaderRow, { flexDirection: isRTL ? "row" : "row-reverse" }]}>
+          <Text style={styles.countText}>{displayedProfessionsCount} {isRTL ? "مهنة" : "professions"}</Text>
+          <Text style={styles.sectionTitle}>{isRTL ? "المهن المتاحة" : "Available Professions"}</Text>
+        </View>
 
-              // [0] Zero-height anchor — its onLayout fires in the ScrollView's
-              // coordinate space, giving the true y within the scroll content.
-              nodes.push(
-                <View
-                  key={`anc:${section.navKey}`}
-                  onLayout={(e) => {
-                    sectionYRef.current[section.navKey] = e.nativeEvent.layout.y;
-                  }}
-                />
-              );
-
-              // [1] Section header (only in normal mode, sticky via stickyHeaderIndices)
-              if (!isChildMode) {
-                nodes.push(
-                  <View
-                    key={`hdr:${section.navKey}`}
-                    style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}
-                  >
-                    <View style={styles.h3Box}>
-                      <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>
-                        {pickName({ name_ar: section.title_ar, name_en: section.title_en })}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              }
-
-              // [2] Rows
-              nodes.push(
-                <View key={`rows:${section.navKey}`}>
-                  {section.data.map((row, j) => (
-                    <View
-                      key={`${row.left.id}-${j}`}
-                      style={[styles.rowWrap, { flexDirection: isRTL ? "row-reverse" : "row" }]}
-                    >
-                      {renderCard(row.left)}
-                      {row.right ? renderCard(row.right) : <View style={{ width: CARD_W }} />}
-                    </View>
-                  ))}
-                </View>
-              );
-
-              return nodes;
-            })
-          )}
-        </ScrollView>
-      </View>
+        {/* Professions - One per Row */}
+        {loading ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color={ORANGE} />
+          </View>
+        ) : displayedSections.length === 0 ? (
+          <View style={styles.emptyBox}>
+            <Feather name="inbox" size={44} color="#D1D5DB" />
+            <Text style={styles.emptyText}>{t("sectorBrowse.empty") || (isRTL ? "لا توجد مهن متاحة حالياً" : "No professions available")}</Text>
+          </View>
+        ) : (
+          displayedSections.map((sec) => (
+            <View key={sec.navKey} style={styles.groupSection}>
+              {sec.data.map((row, idx) => (
+                <React.Fragment key={`${sec.navKey}-item-${idx}`}>
+                  <ProfessionNavCard
+                    item={row.left}
+                    onPress={onOpen}
+                    isRTL={isRTL}
+                    title={pickName(row.left)}
+                  />
+                  {row.right && (
+                    <ProfessionNavCard
+                      item={row.right}
+                      onPress={onOpen}
+                      isRTL={isRTL}
+                      title={pickName(row.right)}
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+            </View>
+          ))
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -794,79 +759,258 @@ export default function SectorProfessionsScreen() {
 /* ========================= STYLES ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F7F7F7" },
-  body: { flex: 1, backgroundColor: "#F7F7F7" },
-
-  center: { alignItems: "center", justifyContent: "center", backgroundColor: "#F7F7F7" },
-  invalidText: { color: ORANGE, fontSize: 16, fontFamily: "Cairo-Bold", marginTop: 12 },
-  goBackBtn: { marginTop: 20, paddingHorizontal: 24, paddingVertical: 12, backgroundColor: ORANGE, borderRadius: 8 },
-  goBackText: { color: "#fff", fontSize: 14, fontFamily: "Cairo-Bold" },
-
-  headerContainer: {
-    backgroundColor: "#FFFFFF",
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
-    paddingBottom: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 2,
+  container: {
+    flex: 1,
+    backgroundColor: "#F8F9FA",
   },
-  headerRow: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    alignItems: "center",
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F5F5F5",
+  center: {
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: {
-    fontSize: 20,
-    color: "#111111",
+  invalidText: {
+    color: ORANGE,
+    fontSize: 16,
+    fontFamily: "Cairo-Bold",
+    marginTop: 12,
+  },
+  goBackBtn: {
+    marginTop: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    backgroundColor: ORANGE,
+    borderRadius: 8,
+  },
+  goBackText: {
+    color: "#FFFFFF",
+    fontSize: 14,
     fontFamily: "Cairo-Bold",
   },
-  headerSubtitle: {
-    fontSize: 13,
-    color: "#6F747A",
-    marginTop: 2,
-    fontFamily: "Cairo-Regular",
-  },
 
-  searchBarWrap: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+  /* Header */
+  headerContainer: {
     backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: "#F3F4F6",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+  },
+  headerRow: {
+    paddingHorizontal: H_PADDING,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  backBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  headerTitleWrap: {
+    position: "absolute",
+    left: 60,
+    right: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+  },
+  headerTitle: {
+    fontSize: 18,
+    color: "#111827",
+    fontFamily: "Cairo-Bold",
+    textAlign: "center",
+  },
+  headerSubtitle: {
+    fontSize: 12,
+    color: "#6B7280",
+    marginTop: 1,
+    fontFamily: "Cairo-Regular",
+    textAlign: "center",
+  },
+
+  /* Scroll Body */
+  scrollContent: {
+    paddingBottom: 40,
+  },
+
+  /* Hero Banner */
+  bannerWrap: {
+    marginHorizontal: H_PADDING,
+    marginTop: 30,
+    height: 140,
+    borderRadius: 18,
+    overflow: "hidden",
+    backgroundColor: "#E5E7EB",
+  },
+  bannerImage: {
+    width: "100%",
+    height: "100%",
+  },
+  bannerFallbackGradient: {
+    flex: 1,
+  },
+
+  /* Overlapping Search Bar */
+  searchBarWrap: {
+    marginHorizontal: H_PADDING + 8,
+    marginTop: 16,
+    marginBottom: 16,
+    zIndex: 10,
   },
   searchBar: {
-    backgroundColor: "#F5F5F5",
-    borderRadius: 26,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     alignItems: "center",
-    paddingVertical: 2,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#F3F4F6",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
   searchInput: {
     flex: 1,
-    height: 38,
     fontSize: 14,
-    color: "#111111",
+    color: "#111827",
     fontFamily: "Cairo-Regular",
+    padding: 0,
   },
 
-  h3Wrap: { backgroundColor: "#F7F7F7", paddingHorizontal: 18, paddingTop: 10, paddingBottom: 6 },
-  h3Box: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: ORANGE },
-  h3: { 
-    fontSize: 13, 
-    color: "#ffffff",
+  /* Sub-Sector Pills Carousel */
+  pillsSectionWrap: {
+    marginBottom: 16,
+  },
+  pillsContainer: {
+    paddingHorizontal: H_PADDING,
+    gap: 8,
+  },
+  pillItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pillActive: {
+    backgroundColor: ORANGE,
+  },
+  pillInactive: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pillText: {
+    fontSize: 13,
+    fontFamily: "Cairo-SemiBold",
+  },
+  pillTextActive: {
+    color: "#FFFFFF",
+  },
+  pillTextInactive: {
+    color: "#4B5563",
+  },
+
+  /* Section Header */
+  sectionHeaderRow: {
+    paddingHorizontal: H_PADDING,
+    marginBottom: 12,
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    fontSize: 16,
     fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  countText: {
+    fontSize: 13,
+    fontFamily: "Cairo-Regular",
+    color: "#6B7280",
   },
 
-  rowWrap: { justifyContent: "space-between", gap: GAP, marginBottom: GAP },
+  /* Grid & Cards */
+  groupSection: {
+    paddingHorizontal: H_PADDING,
+    marginBottom: CARD_GAP,
+  },
+  gridRow: {
+    justifyContent: "space-between",
+    marginBottom: CARD_GAP,
+  },
+  cardContainer: {
+    width: CARD_WIDTH,
+    height: 52,
+    marginBottom: 4,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#F0F0F4",
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  cardContainerRTL: {
+    borderRightWidth: 4,
+    borderRightColor: ORANGE,
+  },
+  cardContainerLTR: {
+    borderLeftWidth: 4,
+    borderLeftColor: ORANGE,
+  },
+  cardPressed: {
+    borderColor: ORANGE,
+    transform: [{ scale: 0.98 }],
+  },
+  cardInner: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
+  cardContentRow: {
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  cardTitleText: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Cairo-SemiBold",
+    color: "#1F2937",
+    marginHorizontal: 4,
+  },
+  cardTitlePressed: {
+    color: "#FFFFFF",
+  },
+  cardPlaceholder: {
+    width: CARD_WIDTH,
+    height: 0,
+  },
 
+  /* States */
+  loadingBox: {
+    paddingVertical: 50,
+    alignItems: "center",
+  },
+  emptyBox: {
+    paddingVertical: 50,
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 13,
+    color: "#9CA3AF",
+    fontFamily: "Cairo-Regular",
+    marginTop: 10,
+  },
 });

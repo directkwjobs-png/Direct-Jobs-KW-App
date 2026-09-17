@@ -82,6 +82,7 @@ export type ServiceListFilters = {
   status?: "all" | "active" | "pending" | "expired";
   myOnly?: boolean;
   userId?: string;
+  countryCode?: string;
 };
 
 export const servicesKeys = {
@@ -179,6 +180,9 @@ async function fetchServiceAds(filters: ServiceListFilters) {
   } else if (!filters.myOnly) {
     q = q.eq("status", "active");
     q = q.gt("expires_at", nowIso);
+  }
+  if (filters.countryCode) {
+    q = q.eq("market_code", filters.countryCode);
   }
   if (filters.q?.trim()) q = q.ilike("title", `%${filters.q.trim()}%`);
 
@@ -285,6 +289,7 @@ export type CreateServiceAdInput = {
     sort_order?: number | null;
     is_cover?: boolean | null;
   }>;
+  country_code: string;
 };
 
 export function useCreateServiceAdMutation() {

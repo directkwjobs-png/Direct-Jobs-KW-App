@@ -167,7 +167,7 @@ export default function GlassCard({
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[
-            StyleSheet.absoluteFillObject,
+            StyleSheet.absoluteFill,
             { borderRadius: radius + 1.5 },
           ]}
         />
@@ -191,7 +191,7 @@ export default function GlassCard({
         <BlurView
           intensity={config.blurIntensity}
           tint={config.blurTint}
-          style={[StyleSheet.absoluteFillObject, { borderRadius: radius }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
           experimentalBlurMethod="dimezisBlurView"
         />
 
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sheenLayer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     // Only covers the top ~60% via gradient — no explicit height needed
   },
   content: {

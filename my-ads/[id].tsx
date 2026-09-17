@@ -499,6 +499,19 @@ export default function MyAdDetailsScreen() {
     renewNow(renewPlan);
   }, [renewNow, renewPlan, t, activePlan]);
 
+  const renderValue = (val: any, fallbackKey = "adDetails.defaultNationality", isBio = false) => {
+    const isEmp = !val || String(val).trim() === "" || String(val).trim() === "-";
+    const textStyle = isBio ? styles.value : styles.lineValue;
+    if (isEmp) {
+      return (
+        <Text style={[textStyle, styles.emptyValue, dirText]}>
+          {t(fallbackKey)}
+        </Text>
+      );
+    }
+    return <Text style={[textStyle, dirText]}>{String(val)}</Text>;
+  };
+
   // إذا ما في id
   if (!adId) {
     return (
@@ -647,49 +660,39 @@ export default function MyAdDetailsScreen() {
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.fullName")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.full_name || "-"}</Text>
+            {renderValue(app.full_name, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.phone")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.phone || "-"}</Text>
+            {renderValue(app.phone, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.email")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.email || "-"}</Text>
+            {renderValue(app.email, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.age")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {app.age !== null && app.age !== undefined && String(app.age).trim() !== "" ? String(app.age) : "-"}
-            </Text>
+            {renderValue(app.age, "adDetails.defaultAge")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.nationality")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {natLabel || app.nationality_code || "-"}
-            </Text>
+            {renderValue(natLabel || app.nationality_code, "adDetails.defaultNationality")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.yearsExp")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {app.experience_years !== null &&
-              app.experience_years !== undefined &&
-              String(app.experience_years).trim() !== ""
-                ? String(app.experience_years)
-                : "-"}
-            </Text>
+            {renderValue(app.experience_years, "adDetails.defaultYearsExp")}
           </View>
         </View>
 
         {/* Bio */}
         <View style={styles.card}>
           <Text style={[styles.sectionTitle, dirText]}>{t("jobs.application.sections.experience")}</Text>
-          <Text style={[styles.value, dirText]}>{app.bio || "-"}</Text>
+          {renderValue(app.bio, "adDetails.defaultShortCv", true)}
         </View>
 
         {/* Actions */}
@@ -987,6 +990,12 @@ const styles = StyleSheet.create({
   paySummaryValue: { fontSize: 13, fontFamily: "Cairo-Bold", color: "#111827" },
 
   modalHint: { marginTop: 10, fontSize: 11, color: "#9CA3AF", fontFamily: "Cairo-Regular", textAlign: "center" },
+
+  emptyValue: {
+    color: "#9CA3AF",
+    fontWeight: "400",
+    fontStyle: "italic",
+  },
 });
 
 export {};

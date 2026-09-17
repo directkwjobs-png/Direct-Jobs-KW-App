@@ -220,6 +220,17 @@ export default function EditMyAdScreen() {
     if (!c) return code;
     return isRTL ? c.name_ar : c.name_en;
   }, [dbCountries, isRTL]);
+
+  // ✅ Re-update nationalityText when dbCountries loads after form hydration (race-condition fix)
+  useEffect(() => {
+    if (!nationalityCode) return;
+    const resolved = countryName(nationalityCode);
+    // Only update if the current text is still the raw code (not yet localized)
+    if (resolved !== nationalityCode) {
+      setNationalityText(resolved);
+    }
+  }, [dbCountries, nationalityCode, countryName]);
+
   const [yearsExp, setYearsExp] = useState("");
   const [bio, setBio] = useState("");
 
@@ -679,7 +690,7 @@ export default function EditMyAdScreen() {
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={{ flex: 1 }}>
@@ -720,8 +731,11 @@ export default function EditMyAdScreen() {
           </View>
         </View>
       ) : (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}>
+        <View style={{ flex: 1 }}>
+          <ScrollView
+            contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
+            keyboardShouldPersistTaps="handled"
+          >
 
             {/* ── Basic info ── */}
             <View style={styles.card}>
@@ -950,7 +964,7 @@ export default function EditMyAdScreen() {
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       )}
 
       {/* ✅ Nationality picker modal */}
@@ -982,6 +996,14 @@ export default function EditMyAdScreen() {
                 </TouchableOpacity>
               )}
               ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: "#E5E7EB", opacity: 0.4 }} />}
+              ListEmptyComponent={
+                <View style={{ padding: 24, alignItems: "center" }}>
+                  <Feather name="search" size={24} color="#9CA3AF" style={{ marginBottom: 8 }} />
+                  <Text style={[styles.natRowText, dirText, { textAlign: "center", color: "#6B7280" }]}>
+                    {isRTL ? "لا توجد نتائج" : "No data found"}
+                  </Text>
+                </View>
+              }
             />
 
             <TouchableOpacity style={styles.natCloseBtn} onPress={() => setNationalityModalVisible(false)}>
@@ -1028,7 +1050,7 @@ const styles = StyleSheet.create({
   },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
   backBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 28, height: 28, borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center", justifyContent: "center",
   },

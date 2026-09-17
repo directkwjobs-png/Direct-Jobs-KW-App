@@ -18,7 +18,6 @@ import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useWalkthrough } from "@/contexts/WalkthroughContext";
 import { UserRole } from "@/constants/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
@@ -55,7 +54,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { t, lang, dir, setLanguage } = useI18n();
-  const { clearWalkthroughCompletion, startWalkthrough } = useWalkthrough();
 
   const isRTL = dir === "rtl";
   const singlePress = useSinglePress();
@@ -367,48 +365,12 @@ export default function SettingsScreen() {
               ios_backgroundColor="#E5E7EB"
             />
           </View>
-
-          <View style={styles.divider} />
-
-          {/* Application Updates */}
-          <View style={[styles.rowContainer, dirRow]}>
-            <View style={styles.iconCircle}>
-              <Feather name="file-text" size={18} color={ORANGE} />
-            </View>
-            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
-              <Text style={styles.rowTitle}>{t("settings.order_updates")}</Text>
-            </View>
-            <Switch
-              value={generalSettings.order_updates ?? false}
-              onValueChange={() => toggleSetting("order_updates", false)}
-              trackColor={{ false: "#E5E7EB", true: ORANGE }}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#E5E7EB"
-            />
-          </View>
         </View>
 
         {/* Application Section */}
         <Text style={[styles.sectionHeaderTitle, dirText]}>{t("settings.app_section")}</Text>
         <View style={styles.sectionCard}>
-          {/* Night Mode */}
-          <View style={[styles.rowContainer, dirRow]}>
-            <View style={styles.iconCircle}>
-              <Feather name="moon" size={18} color={ORANGE} />
-            </View>
-            <View style={[styles.rowContent, dirAlign, { justifyContent: "center" }]}>
-              <Text style={styles.rowTitle}>{t("settings.dark_mode")}</Text>
-            </View>
-            <Switch
-              value={generalSettings.dark_mode ?? false}
-              onValueChange={() => toggleSetting("dark_mode", false)}
-              trackColor={{ false: "#E5E7EB", true: ORANGE }}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#E5E7EB"
-            />
-          </View>
-
-          <View style={styles.divider} />
+          {/* Language */}
 
           {/* Language */}
           <TouchableOpacity
@@ -456,45 +418,7 @@ export default function SettingsScreen() {
             />
           </TouchableOpacity>
 
-          <View style={styles.divider} />
 
-          {/* App Tour */}
-          <TouchableOpacity
-            style={[styles.rowContainer, dirRow]}
-            activeOpacity={0.7}
-            onPress={() =>
-              Alert.alert(
-                t("settings.replay_walkthrough_confirm_title"),
-                t("settings.replay_walkthrough_confirm_msg"),
-                [
-                  { text: t("settings.cancel"), style: "cancel" },
-                  {
-                    text: t("settings.replay_walkthrough_confirm"),
-                    onPress: () =>
-                      void singlePress(async () => {
-                        await clearWalkthroughCompletion();
-                        router.replace("/" as any);
-                        setTimeout(() => startWalkthrough({ force: true }), 2500);
-                      }),
-                  },
-                ]
-              )
-            }
-          >
-            <View style={styles.iconCircle}>
-              <Feather name="compass" size={18} color={ORANGE} />
-            </View>
-            <View style={[styles.rowContent, dirAlign]}>
-              <Text style={styles.rowTitle}>{t("settings.replay_walkthrough")}</Text>
-              <Text style={styles.rowSubtitle}>{t("settings.replay_walkthrough_desc")}</Text>
-            </View>
-            <Feather
-              name={isRTL ? "chevron-left" : "chevron-right"}
-              size={18}
-              color="#9CA3AF"
-              style={styles.chevronIcon}
-            />
-          </TouchableOpacity>
         </View>
 
         {/* Logout Button */}

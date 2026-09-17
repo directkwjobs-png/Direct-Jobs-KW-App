@@ -25,6 +25,7 @@ type Mode = "inside_kw" | "outside_kw" | "part_time_kw";
 
 type ReqBody = {
   mode: string;
+  country_code?: string;
   apply_case?: string;
   sector_code: string;
   group_id?: number | null;
@@ -42,6 +43,7 @@ type ReqBody = {
   part_time_type?: string | null;
   payment_amount?: number | null;
   currency?: string | null;
+  governorate_id?: number | null;
   attachments?: Array<{
     kind: "photo" | "cv" | "certificate";
     original_name: string;
@@ -85,6 +87,7 @@ serve(async (req) => {
     if (parseErr) return parseErr;
 
     let mode: string,
+      country_code: string,
       apply_case: string | undefined,
       sector_code: string,
       group_id: number | undefined,
@@ -99,12 +102,21 @@ serve(async (req) => {
       nationality_code: string | undefined,
       experience_years: number | undefined,
       bio: string | undefined,
-      part_time_type: string | undefined;
+      part_time_type: string | undefined,
+      governorate_id: number | undefined;
+
+    let market_code = "KW";
+    try {
+      market_code = vStr(body!, "market_code", { required: false, maxLen: 2 }) || vStr(body!, "country_code", { required: false, maxLen: 2 }) || "KW";
+    } catch (_) {
+      market_code = "KW";
+    }
 
     try {
-      mode = vEnum(body!, "mode", ["inside_kw", "outside_kw", "part_time_kw"] as const) ?? "inside_kw";
+      mode = vEnum(body!, "mode", ["inside_kw", "outside_kw", "part_time_kw", "gcc", "no_nationality", "saudi", "direct_ad"] as const) ?? "inside_kw";
+      market_code = market_code.toUpperCase();
       apply_case = vStr(body!, "apply_case", { maxLen: 32 });
-      sector_code = vStr(body!, "sector_code", { required: true, maxLen: 32 })!;
+      sector_code = vStr(body!, "sector_code", { required: false, maxLen: 32 }) || "general";
       group_id = vNum(body!, "group_id", { integer: true, min: 0 });
       profession_id = vNum(body!, "profession_id", { integer: true, min: 0 });
       profession_other_title = vStr(body!, "profession_other_title", { maxLen: 200 });
@@ -125,6 +137,7 @@ serve(async (req) => {
       bio = vStr(body!, "bio", { maxLen: 1000 });
       if (bio) bio = sanitizeText(bio);
       part_time_type = vStr(body!, "part_time_type", { maxLen: 32 });
+      governorate_id = vNum(body!, "governorate_id", { integer: true, min: 1 });
 
       // Validate attachments array
       const rawAtts = vArray(body!, "attachments", { maxItems: 10 });
@@ -145,55 +158,179 @@ serve(async (req) => {
       throw e;
     }
 
-    // Determine apply_case
-    const finalApplyCase = apply_case || (mode === "inside_kw" ? "inside" : mode === "part_time_kw" ? "extra" : "outside");
+    // Determine apply_case & applicant_category
+    const finalApplyCase = (apply_case === "gcc" || apply_case === "no_nationality" || apply_case === "saudi")
+      ? "inside"
+      : (apply_case || (mode === "inside_kw" || mode === "gcc" || mode === "no_nationality" || mode === "saudi" ? "inside" : mode === "part_time_kw" ? "extra" : "outside"));
+      
+    const applicantCategory = (mode === "gcc" || apply_case === "gcc") ? "gcc_citizen" :
+                              (mode === "no_nationality" || apply_case === "no_nationality") ? "no_nationality" :
+                              (mode === "saudi" || apply_case === "saudi") ? "saudi_citizen" :
+                              "standard";
 
-    // Read active plan (price/duration)
-    const { data: plan, error: planErr } = await admin
-      .from("app_plans")
-      .select("id, duration_days, price")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .limit(1)
-      .single();
+    // Check if user has any previous ads in app_applications (Count all user ads)
+    const { count: userAdCount, error: countErr } = await admin
+      .from("app_applications")
+      .select("id", { count: "exact", head: true })
+      .eq("applicant_user_id", uid);
 
-    if (planErr || !plan) return json(500, { ok: false, error: "No active plan" });
+    if (countErr) {
+      console.log("[create_direct_ad] user ad count error:", countErr);
+    }
 
-    const price = Number(plan.price || 0);
-    const currency = "KWD";
+    const isFirstAd = (userAdCount ?? 0) === 0 && mode === "inside_kw";
 
-    // Create application as PENDING until payment success
+    // Read active plan dynamically from app_plans ("First Ad" if isFirstAd, else "Publish")
+    let plan: { id: string; name_ar: string; name_en: string | null; duration_days: number; price: number; base_price?: number } | null = null;
+
+    if (isFirstAd) {
+      // Fetch the "First Ad" free plan
+      const { data: firstAdPlan } = await admin
+        .from("app_plans")
+        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .eq("is_active", true)
+        .eq("name_en", "First Ad")
+        .limit(1)
+        .maybeSingle();
+      plan = firstAdPlan;
+
+      // Fallback: find any plan with price = 0
+      if (!plan) {
+        const { data: zeroPlan } = await admin
+          .from("app_plans")
+          .select("id, name_ar, name_en, duration_days, price, base_price")
+          .eq("is_active", true)
+          .eq("price", 0)
+          .limit(1)
+          .maybeSingle();
+        plan = zeroPlan;
+      }
+    } else if (finalApplyCase === "outside") {
+      // Fetch the "outside_application" plan
+      const { data: outsidePlan } = await admin
+        .from("app_plans")
+        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .eq("is_active", true)
+        .eq("plan_key", "outside_application")
+        .limit(1)
+        .maybeSingle();
+      plan = outsidePlan;
+      
+      // Fallback to "Publish" if missing (handled below if !plan)
+    } 
+    
+    if (!plan && !isFirstAd) {
+      // Fetch the standard "Publish" plan
+      const { data: publishPlan } = await admin
+        .from("app_plans")
+        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .eq("is_active", true)
+        .eq("name_en", "Publish")
+        .limit(1)
+        .maybeSingle();
+      plan = publishPlan;
+
+      // Fallback: first active plan by sort_order
+      if (!plan) {
+        const { data: fallbackPlan } = await admin
+          .from("app_plans")
+          .select("id, name_ar, name_en, duration_days, price, base_price")
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        plan = fallbackPlan;
+      }
+    }
+
+    if (!plan) return json(500, { ok: false, error: "No active plan found in app_plans" });
+
+    // Fetch market to get currency and exchange rate (with robust defaults)
+    let currency = "KWD";
+    let exchangeRate = 1.0;
+
+    const { data: marketData } = await admin
+      .from("app_markets")
+      .select("currency_code, exchange_rate")
+      .eq("market_code", market_code)
+      .maybeSingle();
+      
+    if (marketData?.currency_code) {
+      currency = marketData.currency_code;
+      exchangeRate = Number(marketData.exchange_rate || 1);
+    } else if (market_code === "SA") {
+      currency = "SAR";
+      exchangeRate = 12.5;
+    } else if (market_code === "AE") {
+      currency = "AED";
+      exchangeRate = 12.0;
+    }
+
+    const priceVal = plan?.price !== undefined ? plan.price : (plan?.base_price ?? 0);
+    const basePrice = isFirstAd ? 0 : Number(priceVal);
+    const price = isFirstAd ? 0 : Math.round(basePrice * exchangeRate * 1000) / 1000;
+    const durationDays = Number(plan.duration_days || 30);
+    const status = isFirstAd ? "active" : "pending";
+    const paymentStatus = isFirstAd ? "paid" : "pending";
+    const expiresAt = isFirstAd
+      ? new Date(Date.now() + durationDays * 86400 * 1000).toISOString()
+      : null;
+
+    console.log(`[create_direct_ad] user=${uid} finalApplyCase=${finalApplyCase} plan=${plan?.name_en} planPrice=${plan?.price} basePrice=${basePrice} price=${price}`);
+
+    // Create application
     const { data: inserted, error: insErr } = await admin
       .from("app_applications")
       .insert({
+        market_code,
         mode: "direct_ad",
-        status: "pending",
+        status,
         applicant_user_id: uid,
         sector_code,
         group_id: group_id ?? null,
         profession_id: profession_id ?? null,
         apply_case: finalApplyCase,
+        applicant_category: applicantCategory,
         part_time_type: part_time_type ?? null,
         ad_title: ad_title || (profession_other_title?.trim() ? profession_other_title.trim() : null),
-        ad_duration: ad_duration || "1m",
-        expires_at: null,
+        ad_duration: (function(dur?: string | null) {
+          if (!dur) return "1m";
+          const d = dur.trim().toLowerCase();
+          // Postgres enum only contains: '2w', '1m', '3m', '6m', '1y'
+          if (d === "7d" || d === "1w" || d === "7") return "2w"; // fallback to 2w since 1w is missing
+          if (d === "14d" || d === "2w" || d === "14") return "2w";
+          if (d === "30d" || d === "31d" || d === "1m" || d === "30") return "1m";
+          if (d === "60d" || d === "2m" || d === "60") return "3m"; // fallback to 3m since 2m is missing
+          if (d === "90d" || d === "3m" || d === "90") return "3m";
+          return "1m";
+        })(ad_duration),
+        expires_at: expiresAt,
         full_name,
         phone,
         email: email ?? null,
         age: age ?? null,
         nationality_code: nationality_code ?? null,
-        experience_years: experience_years ?? null,
+        experience_years: experience_years != null ? String(experience_years) : null,
         bio: bio ?? null,
-        payment_status: "pending",
+        payment_status: paymentStatus,
         payment_id: null,
         payment_amount: price,
         currency,
+        market_code,
+        governorate_id,
         profession_other_title: profession_other_title?.trim() ? profession_other_title.trim() : null,
       })
       .select("id")
       .single();
 
-    if (insErr || !inserted?.id) return json(500, { ok: false, error: "Insert failed" });
+    if (insErr || !inserted?.id) {
+      console.log("[create_direct_ad] insert error:", insErr);
+      return json(500, {
+        ok: false,
+        error: insErr?.message ? `Insert failed: ${insErr.message}` : "Insert failed",
+        details: insErr?.details || insErr?.hint || null,
+      });
+    }
 
     const applicationId = inserted.id;
 
@@ -249,6 +386,8 @@ serve(async (req) => {
       application_id: applicationId,
       applicationId: applicationId,
       amount: price,
+      is_free: isFirstAd,
+      status,
       currency,
       uploads,
     });

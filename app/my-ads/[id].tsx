@@ -20,6 +20,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useT, useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMarket } from "@/contexts/MarketContext";
 import { supabase } from "@/src/lib/supabase";
 import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus, isPendingPaymentStatus } from "@/src/lib/adLifecycle";
@@ -116,6 +117,7 @@ export default function MyAdDetailsScreen() {
   const isRTL = dir === "rtl";
 
   const { user, isAuthenticated } = useAuth();
+  const { activeCountry } = useMarket();
 
   const adId = useMemo(() => (params?.id ? String(params.id) : ""), [params?.id]);
   const userId = useMemo(() => (user?.id ? String(user.id) : ""), [user?.id]);
@@ -300,10 +302,29 @@ export default function MyAdDetailsScreen() {
     return { status, title, professionLabel, planLabel, paymentPending: Boolean(paymentPending) };
   }, [app, t, isRTL, activePlan]);
 
-  const onContinuePayment = useCallback(() => {
+  const onContinuePayment = useCallback(async () => {
     if (!app?.id) return;
+
+    // Guard: free ads (payment_amount = 0) must never reach the payment gateway
+    const amount = Number(app.payment_amount ?? 0);
+    if (amount <= 0) {
+      // Auto-heal: mark as paid directly since it is a free ad
+      try {
+        await supabase
+          .from("app_applications")
+          .update({ payment_status: "paid", status: "active" })
+          .eq("id", app.id);
+        setApp((prev) => prev ? { ...prev, payment_status: "paid", status: "active" } : prev);
+      } catch {}
+      Alert.alert(
+        t("common.success") || (isRTL ? "تم بنجاح" : "Success"),
+        isRTL ? "تم نشر الاعلان بنجاح" : "Ad published successfully"
+      );
+      return;
+    }
+
     router.push({ pathname: "/jobs/payment" as any, params: { applicationId: app.id } } as any);
-  }, [app?.id, router]);
+  }, [app?.id, app?.payment_amount, router, isRTL]);
 
   const isPinActive = useMemo(() => {
     if (!app?.pin_expires_at) return false;
@@ -399,12 +420,16 @@ export default function MyAdDetailsScreen() {
   /* ========================= Renew (via Edge Function) ========================= */
 
   const currencyLabel = useMemo(() => {
-    const kd = t("common.currency.kd", { defaultValue: "د.ك" } as any);
-    return kd || "د.ك";
-  }, [t]);
+    return isRTL
+      ? (activeCountry?.currency_symbol || "د.ك")
+      : (activeCountry?.currency_code || "KWD");
+  }, [activeCountry, isRTL]);
 
-  // ✅ UPDATED: السعر والمدة من الخطة
-  const renewAmount = useMemo(() => activePlan?.price ?? 0, [activePlan]);
+  // ✅ UPDATED: السعر المحول والمدة من الخطة حسب السوق
+  const renewAmount = useMemo(() => {
+    const base = activePlan?.price ?? 0;
+    return Math.round(base * (activeCountry?.exchange_rate ?? 1) * 1000) / 1000;
+  }, [activePlan, activeCountry?.exchange_rate]);
   const renewDays = useMemo(() => activePlan?.duration_days ?? 0, [activePlan]);
 
   const submitBtnText = useMemo(() => {
@@ -498,6 +523,19 @@ export default function MyAdDetailsScreen() {
     renewNow(renewPlan);
   }, [renewNow, renewPlan, t, activePlan]);
 
+  const renderValue = (val: any, fallbackKey = "adDetails.defaultNationality", isBio = false) => {
+    const isEmp = !val || String(val).trim() === "" || String(val).trim() === "-";
+    const textStyle = isBio ? styles.value : styles.lineValue;
+    if (isEmp) {
+      return (
+        <Text style={[textStyle, styles.emptyValue, dirText]}>
+          {t(fallbackKey)}
+        </Text>
+      );
+    }
+    return <Text style={[textStyle, dirText]}>{String(val)}</Text>;
+  };
+
   // إذا ما في id
   if (!adId) {
     return (
@@ -520,7 +558,7 @@ export default function MyAdDetailsScreen() {
         <SafeAreaView edges={["top"]} style={styles.headerContainer}>
           <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
             <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+              <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
             </TouchableOpacity>
 
             <View style={{ flex: 1 }}>
@@ -559,7 +597,7 @@ export default function MyAdDetailsScreen() {
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={{ flex: 1 }}>
@@ -646,49 +684,39 @@ export default function MyAdDetailsScreen() {
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.fullName")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.full_name || "-"}</Text>
+            {renderValue(app.full_name, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.phone")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.phone || "-"}</Text>
+            {renderValue(app.phone, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.email")}</Text>
-            <Text style={[styles.lineValue, dirText]}>{app.email || "-"}</Text>
+            {renderValue(app.email, "adDetails.defaultJobRole")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.age")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {app.age !== null && app.age !== undefined && String(app.age).trim() !== "" ? String(app.age) : "-"}
-            </Text>
+            {renderValue(app.age, "adDetails.defaultAge")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.nationality")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {natLabel || app.nationality_code || "-"}
-            </Text>
+            {renderValue(natLabel || app.nationality_code, "adDetails.defaultNationality")}
           </View>
 
           <View style={styles.rowLine}>
             <Text style={[styles.lineLabel, dirText]}>{t("jobs.application.fields.yearsExp")}</Text>
-            <Text style={[styles.lineValue, dirText]}>
-              {app.experience_years !== null &&
-              app.experience_years !== undefined &&
-              String(app.experience_years).trim() !== ""
-                ? String(app.experience_years)
-                : "-"}
-            </Text>
+            {renderValue(app.experience_years, "adDetails.defaultYearsExp")}
           </View>
         </View>
 
         {/* Bio */}
         <View style={styles.card}>
           <Text style={[styles.sectionTitle, dirText]}>{t("jobs.application.sections.experience")}</Text>
-          <Text style={[styles.value, dirText]}>{app.bio || "-"}</Text>
+          {renderValue(app.bio, "adDetails.defaultShortCv", true)}
         </View>
 
         {/* Actions */}
@@ -723,24 +751,26 @@ export default function MyAdDetailsScreen() {
             <View style={styles.pinRow}>
               <Feather name="bookmark" size={15} color={ORANGE} />
               <Text style={styles.secondaryBtnText}>
-                {(t as any)("pin.upgradeCta")}
+                {t("pin.upgradeButton", { defaultValue: isRTL ? "ترقية تثبيت الإعلان" : "Pin Upgrade" } as any)}
               </Text>
             </View>
           </TouchableOpacity>
 
-          {/* Renew */}
-          <TouchableOpacity
-            style={[styles.primaryBtn, (isRenewing || isDeleting) && { opacity: 0.75 }]}
-            activeOpacity={0.9}
-            onPress={onRenew}
-            disabled={isRenewing || isDeleting}
-          >
-            {isRenewing ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.primaryBtnText}>{t("myAds.details.actions.renew")}</Text>
-            )}
-          </TouchableOpacity>
+          {/* Renew - Only show if expired */}
+          {derived?.status === "expired" && (
+            <TouchableOpacity
+              style={[styles.primaryBtn, (isRenewing || isDeleting) && { opacity: 0.75 }]}
+              activeOpacity={0.9}
+              onPress={onRenew}
+              disabled={isRenewing || isDeleting}
+            >
+              {isRenewing ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.primaryBtnText}>{t("myAds.details.actions.renew")}</Text>
+              )}
+            </TouchableOpacity>
+          )}
 
           {/* Delete */}
           <TouchableOpacity
@@ -787,8 +817,12 @@ export default function MyAdDetailsScreen() {
                   </Text>
                 </View>
                 <View style={styles.planPriceBox}>
-                  <Text style={styles.planPriceText}>{activePlan.price}</Text>
-                  <Text style={styles.planCurrencyText}>{currencyLabel}</Text>
+                  <Text style={styles.planPriceText}>
+                    {renewAmount === 0 ? (isRTL ? "مجاني" : "Free") : renewAmount}
+                  </Text>
+                  {renewAmount !== 0 && (
+                    <Text style={styles.planCurrencyText}>{currencyLabel}</Text>
+                  )}
                 </View>
               </View>
             ) : (
@@ -858,9 +892,9 @@ const styles = StyleSheet.create({
   },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center" },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -986,6 +1020,12 @@ const styles = StyleSheet.create({
   paySummaryValue: { fontSize: 13, fontFamily: "Cairo-Bold", color: "#111827" },
 
   modalHint: { marginTop: 10, fontSize: 11, color: "#9CA3AF", fontFamily: "Cairo-Regular", textAlign: "center" },
+
+  emptyValue: {
+    color: "#9CA3AF",
+    fontWeight: "400",
+    fontStyle: "italic",
+  },
 });
 
 export {};

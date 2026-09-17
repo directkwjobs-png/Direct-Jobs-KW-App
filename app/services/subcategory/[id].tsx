@@ -11,6 +11,7 @@ import {
   useServiceChildCategoriesQuery,
   useServiceSubcategoriesQuery,
 } from "@/src/lib/servicesMarketplace";
+import { useMarket } from "@/contexts/MarketContext";
 import CommercialContactPills from "@/src/components/CommercialContactPills";
 import PinBadge from "@/src/components/PinBadge";
 
@@ -58,6 +59,7 @@ export default function ServiceSubcategoryScreen() {
   const subcategoryId = String(id || "");
   const { dir } = useI18n();
   const isRTL = dir === "rtl";
+  const { activeCountry } = useMarket();
   const [q, setQ] = useState("");
   const [selectedChildId, setSelectedChildId] = useState<string>("all");
 
@@ -68,6 +70,7 @@ export default function ServiceSubcategoryScreen() {
     childCategoryId: selectedChildId === "all" ? undefined : selectedChildId,
     q,
     status: "active",
+    countryCode: activeCountry?.market_code || undefined,
   });
   const subcategory = useMemo(() => allSub.find((s) => s.id === subcategoryId), [allSub, subcategoryId]);
 
@@ -140,7 +143,7 @@ export default function ServiceSubcategoryScreen() {
                     ) : (
                       <MaterialCommunityIcons
                         name={iconName as any}
-                        size={24}
+                        size={29}
                         color={isActive ? ORANGE : "#6B7280"}
                       />
                     )}
@@ -304,7 +307,7 @@ const styles = StyleSheet.create({
     color: ORANGE,
     fontWeight: "900",
   },
-  filterIconImg: { width: 32, height: 32 },
+  filterIconImg: { width: 38, height: 38 },
 
   /* ── Ad grid cards ── */
   adCard: {

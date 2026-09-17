@@ -84,6 +84,14 @@ export default function DialCodePicker({ value, onChange, isRTL }: Props) {
                 </TouchableOpacity>
               )}
               keyboardShouldPersistTaps="handled"
+              ListEmptyComponent={
+                <View style={{ padding: 24, alignItems: "center" }}>
+                  <Feather name="search" size={24} color="#9CA3AF" style={{ marginBottom: 8 }} />
+                  <Text style={{ color: "#6B7280", fontSize: 14, fontWeight: "600", textAlign: "center" }}>
+                    {isRTL ? "لا توجد نتائج" : "No data found"}
+                  </Text>
+                </View>
+              }
             />
           </View>
         </View>

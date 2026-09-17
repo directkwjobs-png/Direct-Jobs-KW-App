@@ -152,7 +152,7 @@ export default function ServicesHomeScreen() {
               style={styles.secondary}
               onPress={() => {
                 setAuthModal(false);
-                router.push("/auth/register?next=%2Fservices%2Fcreate" as any);
+                router.push("/auth/account-selection?next=%2Fservices%2Fcreate" as any);
               }}
             >
               <Text style={styles.secondaryText}>{isRTL ? "إنشاء حساب" : "Register"}</Text>
@@ -234,11 +234,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   cardIcon: {
-    fontSize: 44,
+    fontSize: 76,
   },
   cardIconImg: {
-    width: 75,
-    height: 75,
+    width: "85%",
+    height: "85%",
   },
   cardTitle: { color: "#1F2937", fontWeight: "600", fontSize: 12 },
   loading: { textAlign: "center", color: "#6B7280", marginTop: 20, fontWeight: "700" },

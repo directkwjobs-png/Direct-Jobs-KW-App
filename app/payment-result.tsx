@@ -60,6 +60,15 @@ export default function PaymentResult() {
     return () => { cancelled = true; };
   }, [paymentId]);
 
+  useEffect(() => {
+    if (!loading && statusKey === 'paid') {
+      const timer = setTimeout(() => {
+        router.replace('/' as any);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, statusKey, router]);
+
   const title =
     statusKey === 'paid'
       ? t('payment.result.titleSuccess')
@@ -110,7 +119,7 @@ export default function PaymentResult() {
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={[styles.btn, { backgroundColor: '#1f2937' }]} onPress={() => router.replace('/profile' as any)}>
+        <TouchableOpacity style={[styles.btn, { backgroundColor: '#1f2937' }]} onPress={() => router.replace('/' as any)}>
           <Text style={styles.btnText}>{t('payment.result.backHome')}</Text>
         </TouchableOpacity>
       </View>

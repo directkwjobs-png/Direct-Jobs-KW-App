@@ -220,6 +220,17 @@ export default function EditMyAdScreen() {
     if (!c) return code;
     return isRTL ? c.name_ar : c.name_en;
   }, [dbCountries, isRTL]);
+
+  // ✅ Re-update nationalityText when dbCountries loads after form hydration (race-condition fix)
+  useEffect(() => {
+    if (!nationalityCode) return;
+    const resolved = countryName(nationalityCode);
+    // Only update if the current text is still the raw code (not yet localized)
+    if (resolved !== nationalityCode) {
+      setNationalityText(resolved);
+    }
+  }, [dbCountries, nationalityCode, countryName]);
+
   const [yearsExp, setYearsExp] = useState("");
   const [bio, setBio] = useState("");
 
@@ -720,7 +731,7 @@ export default function EditMyAdScreen() {
           </View>
         </View>
       ) : (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View style={{ flex: 1 }}>
           <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}>
 
             {/* ── Basic info ── */}
@@ -950,7 +961,7 @@ export default function EditMyAdScreen() {
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       )}
 
       {/* ✅ Nationality picker modal */}

@@ -16,36 +16,20 @@ interface VideoSplashProps {
   onFinish: () => void;
 }
 
-const VideoSplash: React.FC<VideoSplashProps> = ({ onFinish }) => {
-  const [videoFinished, setVideoFinished] = useState(false);
-  const fadeAnim = useRef(new Animated.Value(1)).current;
-  const isNativeModuleAvailable = !!(ExpoVideo && ExpoVideo.useVideoPlayer);
+const isNativeModuleAvailable = !!(ExpoVideo && typeof ExpoVideo.useVideoPlayer === "function");
 
-  // We use useMemo or conditional logic to avoid calling hooks if the module is missing
-  // However, hooks must be called at the top level. We'll use a dummy hook if missing.
-  const player = isNativeModuleAvailable 
-    ? ExpoVideo.useVideoPlayer(require("../../assets/videos/Direct Jobs intro animation.mp4"), (p: any) => {
-        p.loop = false;
-        p.play();
-      })
-    : null;
+function NativeVideoPlayerComponent({ onFinish, fadeAnim }: { onFinish: () => void; fadeAnim: Animated.Value }) {
+  const [videoFinished, setVideoFinished] = useState(false);
+
+  const player = ExpoVideo.useVideoPlayer(
+    require("../../assets/videos/Direct Jobs intro animation.mp4"),
+    (p: any) => {
+      p.loop = false;
+      p.play();
+    }
+  );
 
   useEffect(() => {
-    // If native module is missing, just show the splash for 3 seconds and finish
-    if (!isNativeModuleAvailable) {
-      const timer = setTimeout(() => {
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 600,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start(() => {
-          onFinish();
-        });
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-
     if (!player) return;
 
     const playToEndSubscription = player.addListener("playToEnd", () => {
@@ -73,30 +57,57 @@ const VideoSplash: React.FC<VideoSplashProps> = ({ onFinish }) => {
       if (playToEndSubscription) playToEndSubscription.remove();
       clearTimeout(safetyTimeout);
     };
-  }, [player, videoFinished, fadeAnim, onFinish, isNativeModuleAvailable]);
+  }, [player, videoFinished, fadeAnim, onFinish]);
+
+  return (
+    <ExpoVideo.VideoView
+      player={player}
+      style={styles.video}
+      contentFit="cover"
+      nativeControls={false}
+    />
+  );
+}
+
+function FallbackSplashComponent({ onFinish, fadeAnim }: { onFinish: () => void; fadeAnim: Animated.Value }) {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => {
+        onFinish();
+      });
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [fadeAnim, onFinish]);
+
+  return (
+    <LinearGradient
+      colors={["#FFEDC7", "#FD8D08"]}
+      style={styles.fallbackContainer}
+    >
+      <Image 
+        source={require("../../assets/images/splash-icon.png")} 
+        style={styles.fallbackLogo}
+        resizeMode="contain"
+      />
+      <Text style={styles.fallbackText}>Direct Jobs</Text>
+    </LinearGradient>
+  );
+}
+
+const VideoSplash: React.FC<VideoSplashProps> = ({ onFinish }) => {
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   return (
     <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
-      {isNativeModuleAvailable && player ? (
-        <ExpoVideo.VideoView
-          player={player}
-          style={styles.video}
-          contentFit="cover"
-          nativeControls={false}
-        />
+      {isNativeModuleAvailable ? (
+        <NativeVideoPlayerComponent onFinish={onFinish} fadeAnim={fadeAnim} />
       ) : (
-        <LinearGradient
-          colors={["#FFEDC7", "#FD8D08"]}
-          style={styles.fallbackContainer}
-        >
-          {/* Fallback to a logo or placeholder image */}
-          <Image 
-            source={require("../../assets/images/splash-icon.png")} 
-            style={styles.fallbackLogo}
-            resizeMode="contain"
-          />
-          <Text style={styles.fallbackText}>Direct Jobs</Text>
-        </LinearGradient>
+        <FallbackSplashComponent onFinish={onFinish} fadeAnim={fadeAnim} />
       )}
     </Animated.View>
   );
@@ -104,7 +115,7 @@ const VideoSplash: React.FC<VideoSplashProps> = ({ onFinish }) => {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#f57c00",
     zIndex: 9999,
     alignItems: "center",

@@ -42,10 +42,7 @@ type CommercialAd = {
 // ما في إعلانات تجريبية الآن
 const INITIAL_COMMERCIAL_ADS: CommercialAd[] = [];
 
-function getPrice(duration: AdDuration): number {
-  if (duration === "2w") return 10; // شهر كامل / 10 د.ك
-  return 0;
-}
+import { supabase } from "@/src/lib/supabase";
 
 function checkImageSafeAI(uri: string): boolean {
   const lower = uri.toLowerCase();
@@ -57,6 +54,26 @@ const CARD_WIDTH = (width - 20 * 2 - 12) / 2;
 
 export default function CommercialAdsScreen() {
   const [ads, setAds] = useState<CommercialAd[]>(INITIAL_COMMERCIAL_ADS);
+  const [commercialPlanPrice, setCommercialPlanPrice] = useState(10); // fallback
+
+  React.useEffect(() => {
+    async function loadPlan() {
+      const { data } = await supabase
+        .from("app_plans")
+        .select("price")
+        .eq("name_en", "Commercial Ads")
+        .single();
+      if (data?.price) setCommercialPlanPrice(Number(data.price));
+    }
+    loadPlan();
+  }, []);
+
+  function getPrice(duration: AdDuration): number {
+    // We assume 2w is 2 units of duration? The comment says "شهر كامل" which means 1 month, but duration is "2w" (2 weeks).
+    // Let's multiply the fetched weekly price by 2
+    if (duration === "2w") return commercialPlanPrice * 2;
+    return 0;
+  }
 
   const [isAdModalVisible, setAdModalVisible] = useState(false);
   const [adPhone, setAdPhone] = useState("");

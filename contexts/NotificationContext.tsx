@@ -1,24 +1,60 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Platform, Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import * as Device from "expo-device";
-import * as Notifications from "expo-notifications";
+let Notifications: any = null;
+try {
+  Notifications = require("expo-notifications");
+} catch (e) {
+  console.warn("expo-notifications not available in Expo Go.");
+}
 import { Feather } from "@expo/vector-icons";
 import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import { useI18n } from "@/i18n/I18nProvider";
 
+const SILENT_NOTIFICATION_TYPES = [
+  "password_reset",
+  "password_change",
+  "auth",
+  "auth_action",
+  "account_update",
+  "profile_update",
+  "system_action",
+  "silent",
+];
+
+const MODAL_EXCLUDED_TYPES = [
+  ...SILENT_NOTIFICATION_TYPES,
+];
+
 // Configure how notifications are handled when the app is in the foreground.
-// We disable the system alert so we can show our custom popup.
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: false, // We'll show a custom popup
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: false,
-    shouldShowList: false,
-  }),
-});
+if (Notifications) {
+  Notifications.setNotificationHandler({
+    handleNotification: async (notification: any) => {
+      const data = notification.request.content.data as any;
+      const notificationType = data?.type || "";
+
+      if (SILENT_NOTIFICATION_TYPES.includes(notificationType)) {
+        return {
+          shouldShowAlert: false,
+          shouldPlaySound: false,
+          shouldSetBadge: false,
+          shouldShowBanner: false,
+          shouldShowList: false,
+        };
+      }
+
+      return {
+        shouldShowAlert: false,
+        shouldPlaySound: true,
+        shouldSetBadge: true,
+        shouldShowBanner: false,
+        shouldShowList: false,
+      };
+    },
+  });
+}
 
 interface NotificationContextData {
   expoPushToken: string | null;
@@ -44,8 +80,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const [popupVisible, setPopupVisible] = useState(false);
   const [popupData, setPopupData] = useState<{ title: string; body: string; type?: string; room_id?: string } | null>(null);
 
-  const notificationListener = useRef<Notifications.Subscription | undefined>(undefined);
-  const responseListener = useRef<Notifications.Subscription | undefined>(undefined);
+  const notificationListener = useRef<any>(undefined);
+  const responseListener = useRef<any>(undefined);
 
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
@@ -71,22 +107,81 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   };
 
   useEffect(() => {
-    let interval: any = null;
+    let channel: any = null;
 
     if (isAuthenticated && user) {
       refreshUnreadCount();
 
-      // Refresh unread count every 120 seconds (120000 ms)
-      interval = setInterval(() => {
-        refreshUnreadCount();
-      }, 120000);
+      // Subscribe to real-time inserts on user_notifications
+      channel = supabase
+        .channel(`user_notifications_${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "user_notifications",
+            filter: `user_id=eq.${user.id}`,
+          },
+          async (payload) => {
+            refreshUnreadCount();
+
+            // Fetch the actual notification details to show in popup/local notification
+            const newNotif = payload.new as any;
+            if (newNotif && newNotif.notification_id) {
+              const { data: adminNotif } = await supabase
+                .from("app_notifications")
+                .select("title, description")
+                .eq("id", newNotif.notification_id)
+                .maybeSingle();
+
+              if (adminNotif) {
+                // If app is in foreground or background, we can trigger the custom popup
+                // or rely on Expo to handle it. For consistency with chat, we update the popup data.
+                setPopupData({
+                  title: adminNotif.title,
+                  body: adminNotif.description,
+                  type: "system_action",
+                });
+                setPopupVisible(true);
+                
+                // Trigger a local notification just like chat does, so it appears in the system tray
+                // if the app is running in the background.
+                if (Notifications) {
+                  await Notifications.scheduleNotificationAsync({
+                    content: {
+                      title: adminNotif.title,
+                      body: adminNotif.description,
+                      data: { notification_id: adminNotif.id },
+                      sound: "default",
+                    },
+                    trigger: null,
+                  });
+                }
+              }
+            }
+          }
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "user_notifications",
+            filter: `user_id=eq.${user.id}`,
+          },
+          () => {
+            refreshUnreadCount();
+          }
+        )
+        .subscribe();
     } else {
       setUnreadCount(0);
     }
 
     return () => {
-      if (interval) {
-        clearInterval(interval);
+      if (channel) {
+        supabase.removeChannel(channel);
       }
     };
   }, [isAuthenticated, user]);
@@ -98,48 +193,62 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     });
 
     // Handle notification while app is in foreground
-    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      const title = notification.request.content.title || t("chat.notificationFallback");
+    if (Notifications) {
+      notificationListener.current = Notifications.addNotificationReceivedListener((notification: any) => {
+        const title = notification.request.content.title || t("chat.notificationFallback");
       const body = notification.request.content.body || "";
       const data = notification.request.content.data as any;
-      
-      setPopupData({ 
-        title, 
-        body,
-        type: data?.type,
-        room_id: data?.room_id,
-      });
-      setPopupVisible(true);
+      const notificationType = data?.type || "";
+
+      // Always update unread badge
       refreshUnreadCount();
+
+      // Exclude password reset, auth, profile updates, and chat messages from launching modal popup
+      if (!MODAL_EXCLUDED_TYPES.includes(notificationType)) {
+        setPopupData({ 
+          title, 
+          body,
+          type: notificationType,
+          room_id: data?.room_id,
+        });
+        setPopupVisible(true);
+      }
     });
+    }
 
     // Handle notification tap (background -> foreground or fully closed)
-    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
+    if (Notifications) {
+      responseListener.current = Notifications.addNotificationResponseReceivedListener((response: any) => {
       // User tapped the system notification.
       const data = response.notification.request.content.data as any;
-      if (data?.type === "chat_message" && data?.room_id) {
+      const notificationType = data?.type || "";
+
+      if (notificationType === "chat_message" && data?.room_id) {
         router.push(`/chats/${data.room_id}` as any);
-      } else {
+      } else if (!SILENT_NOTIFICATION_TYPES.includes(notificationType)) {
         const title = response.notification.request.content.title || t("chat.notificationFallback");
         const body = response.notification.request.content.body || "";
         
         setPopupData({ 
           title, 
           body,
-          type: data?.type,
+          type: notificationType,
           room_id: data?.room_id,
         });
         setPopupVisible(true);
-        router.push("/" as any);
+        router.push("/notifications" as any);
       }
     });
+    }
 
     return () => {
-      if (notificationListener.current) {
-        notificationListener.current.remove();
-      }
-      if (responseListener.current) {
-        responseListener.current.remove();
+      if (Notifications) {
+        if (notificationListener.current) {
+          notificationListener.current.remove();
+        }
+        if (responseListener.current) {
+          responseListener.current.remove();
+        }
       }
     };
   }, [router]);
@@ -221,6 +330,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 }
 
 async function registerForPushNotificationsAsync() {
+  if (!Notifications) return null;
   let token;
 
   if (Platform.OS === "android") {

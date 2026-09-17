@@ -248,6 +248,7 @@ export default function CreateServiceScreen() {
         whatsapp_number: waNumber.trim(),
         call_country_code: callDialCode.dialCode,
         call_number: callNumber.trim(),
+        country_code: "KW",
         images: uploaded,
       });
       if (!res?.serviceId) throw new Error("Missing service id");
@@ -342,7 +343,7 @@ export default function CreateServiceScreen() {
                   <View style={styles.wizardIconWrap}>
                     <MaterialCommunityIcons
                       name={getServiceSubcategoryIcon(s.slug) as any}
-                      size={32}
+                      size={72}
                       color="#f57c00"
                     />
                   </View>
@@ -495,17 +496,17 @@ const styles = StyleSheet.create({
     borderColor: "#f3f4f6",
   },
   wizardIconWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: "#fff7ed",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
   wizardIconImg: {
-    width: 36,
-    height: 36,
+    width: 60,
+    height: 60,
   },
   wizardIconTxt: {
     fontSize: 28,

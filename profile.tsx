@@ -21,6 +21,7 @@ import { Feather } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
+import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
 
 const ORANGE = "#fd8d08";
 const LIGHT_ORANGE = "#fff4e6";
@@ -118,6 +119,35 @@ export default function ProfileScreen() {
     loadProfileData();
   }, [loadProfileData]);
 
+  /** ===================== CALL SUPPORT ===================== */
+  const callNumber = useCallback(
+    (phone: string) => {
+      const cleaned = phone.replace(/\s+/g, "");
+      Linking.openURL(`tel:${cleaned}`).catch(() => {
+        Alert.alert(
+          t("common.alert.errorTitle") || "Error",
+          t("settings.call_error") || "Cannot open phone app"
+        );
+      });
+    },
+    [t]
+  );
+
+  const openContactUs = useCallback(() => {
+    const title = t("settings.contact_us");
+    const desc = t("settings.contact_desc");
+
+    const buttons = [
+      ...CONTACT_NUMBERS.map((n) => ({
+        text: n,
+        onPress: () => callNumber(n),
+      })),
+      { text: t("settings.cancel") || "Cancel", style: "cancel" as const },
+    ];
+
+    Alert.alert(title, desc, buttons);
+  }, [callNumber, t]);
+
   if (!user) {
     return (
       <View style={styles.loadingContainer}>
@@ -176,35 +206,6 @@ export default function ProfileScreen() {
     professionLabel ||
     (isCompany ? t("profile.badges.company") : t("profile.badges.jobseeker"));
 
-  /** ===================== CALL SUPPORT ===================== */
-  const callNumber = useCallback(
-    (phone: string) => {
-      const cleaned = phone.replace(/\s+/g, "");
-      Linking.openURL(`tel:${cleaned}`).catch(() => {
-        Alert.alert(
-          t("common.alert.errorTitle") || "Error",
-          t("settings.call_error") || "Cannot open phone app"
-        );
-      });
-    },
-    [t]
-  );
-
-  const openContactUs = useCallback(() => {
-    const title = t("settings.contact_us");
-    const desc = t("settings.contact_desc");
-
-    const buttons = [
-      ...CONTACT_NUMBERS.map((n) => ({
-        text: n,
-        onPress: () => callNumber(n),
-      })),
-      { text: t("settings.cancel") || "Cancel", style: "cancel" as const },
-    ];
-
-    Alert.alert(title, desc, buttons);
-  }, [callNumber, t]);
-
   /** ===================== LOGOUT ===================== */
   const handleLogout = () => {
     Alert.alert(
@@ -228,8 +229,6 @@ export default function ProfileScreen() {
   const handleMenuPress = (key: string, route: string | null) => {
     if (key === "support") {
       openContactUs();
-    } else if (key === "savedJobs") {
-      Alert.alert(t("profile.menu.savedJobs"), isRTL ? "قريباً... ميزة الوظائف المحفوظة ستتوفر في التحديث القادم!" : "Coming soon! Saved jobs feature will be available in the next update.");
     } else if (route) {
       router.push(route as any);
     }
@@ -237,12 +236,11 @@ export default function ProfileScreen() {
 
   const menuItems = [
     { key: "editProfile", label: t("profile.menu.editProfile"), icon: "user", route: "/edit" },
-    { key: "cvBuilder", label: t("profile.menu.cvBuilder"), icon: "file-text", route: "/my-ads" },
-    { key: "savedJobs", label: t("profile.menu.savedJobs"), icon: "heart", route: null },
-    { key: "myRequests", label: t("profile.menu.myRequests"), icon: "briefcase", route: "/my-ads" },
     { key: "support", label: t("profile.menu.support"), icon: "headphones", route: null },
     { key: "myAds", label: t("profile.menu.myAds"), icon: "briefcase", route: "/my-ads" },
-    { key: "myServices", label: t("profile.menu.myServices"), icon: "briefcase", route: "/services/my-services" },
+    ...(ENABLE_SERVICES_MARKETPLACE
+      ? [{ key: "myServices", label: t("profile.menu.myServices"), icon: "briefcase", route: "/services/my-services" }]
+      : []),
     { key: "myCommercialAds", label: t("profile.menu.myCommercialAds"), icon: "briefcase", route: "/commercial/my-ads" },
     { key: "notifications", label: t("profile.menu.notifications"), icon: "bell", route: "/notifications" },
     { key: "settings", label: t("profile.menu.settings"), icon: "settings", route: "/settings" },
@@ -341,14 +339,6 @@ export default function ProfileScreen() {
           <View style={styles.statsCard}>
             <Text style={styles.statsValue}>{appCount}</Text>
             <Text style={styles.statsLabel}>{t("profile.stats.applications")}</Text>
-          </View>
-          <View style={styles.statsCard}>
-            <Text style={styles.statsValue}>{chatCount}</Text>
-            <Text style={styles.statsLabel}>{t("profile.stats.interviews")}</Text>
-          </View>
-          <View style={styles.statsCard}>
-            <Text style={styles.statsValue}>14</Text>
-            <Text style={styles.statsLabel}>{t("profile.stats.saved")}</Text>
           </View>
         </View>
 

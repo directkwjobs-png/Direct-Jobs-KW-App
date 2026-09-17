@@ -1,4 +1,4 @@
-[functions.payzah_callback]
+[functions.myfatoorah_callback]
 verify_jwt = false
 [functions.delete_account]
 enabled = true

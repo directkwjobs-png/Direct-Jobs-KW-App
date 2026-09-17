@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Image as ExpoImage } from "expo-image";
 
 import { supabase } from "./supabase";
+import { isOtherProfession } from "@/constants/types";
 
 export const JOBSEEKER_SECTORS_CACHE_KEY = "@jobseeker_sectors_dbnames_cache_v3_fast";
 const JOBSEEKER_PROF_CACHE_VERSION = 8;
@@ -255,7 +256,6 @@ async function writeProfessionsCachesForSector(
         const p = normalizeNestedProfession(link.profession);
         if (!p || !p.is_active) continue;
         if (p.sector_code !== sectorCode) continue;
-        if (p.parent_profession_id != null) continue;
         profs.push({ linkSort: link.sort_order ?? 0, p });
       }
 

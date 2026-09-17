@@ -15,7 +15,28 @@ import {
   Easing,
   Dimensions,
   Text,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
+
+// Disable global font scaling to prevent Android "enlarged UI" overlap issues
+interface TextWithDefaultProps extends React.FC<any> {
+  defaultProps?: any;
+}
+if (Text && (Text as unknown as TextWithDefaultProps).defaultProps == null) {
+  (Text as unknown as TextWithDefaultProps).defaultProps = {};
+}
+if (Text) {
+  (Text as unknown as TextWithDefaultProps).defaultProps.allowFontScaling = false;
+}
+if (TextInput && (TextInput as unknown as TextWithDefaultProps).defaultProps == null) {
+  (TextInput as unknown as TextWithDefaultProps).defaultProps = {};
+}
+if (TextInput) {
+  (TextInput as unknown as TextWithDefaultProps).defaultProps.allowFontScaling = false;
+}
+
 import { LinearGradient } from "expo-linear-gradient";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { 
@@ -38,16 +59,16 @@ import {
   Cairo_700Bold,
   Cairo_900Black,
 } from '@expo-google-fonts/cairo';
+import { Tajawal_900Black } from '@expo-google-fonts/tajawal';
 
 import { Brand } from "@/src/theme/designTokens";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { JobsProvider } from "@/contexts/JobsContext";
+import { MarketProvider } from "@/contexts/MarketContext";
 import { GlobalCatalogFilterProvider } from "@/contexts/GlobalCatalogFilterContext";
 import { SmartFilterOverlayProvider } from "@/contexts/SmartFilterOverlayContext";
-import { WalkthroughProvider } from "@/contexts/WalkthroughContext";
 import GlobalSmartFilterHost from "@/src/components/GlobalSmartFilterHost";
 import GlobalBottomNav from "@/src/components/GlobalBottomNav";
-import SpotlightView from "@/src/components/SpotlightView";
 import { I18nProvider, useI18n, useT } from "@/i18n/I18nProvider";
 import VideoSplash from "@/src/components/VideoSplash";
 import { GlobalAlertProvider } from "@/src/contexts/GlobalAlertContext";
@@ -159,26 +180,28 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
       end={{ x: 1, y: 0 }}
       style={{ flex: 1 }}
     >
-      <StatusBar style="light" backgroundColor={Brand.primary} />
-      <View style={{ flex: 1, backgroundColor: Brand.accent }}>
-        {appIsReady ? <RootLayoutNav /> : <View style={{ flex: 1, backgroundColor: Brand.accent }} />}
-      </View>
-      
-      <GlobalSmartFilterHost />
-      {appIsReady && !omitBottomNav && <GlobalBottomNav />}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: Brand.accent }}>
+          {appIsReady ? <RootLayoutNav /> : <View style={{ flex: 1, backgroundColor: Brand.accent }} />}
+        </View>
+        
+        <GlobalSmartFilterHost />
+        {appIsReady && !omitBottomNav && <GlobalBottomNav />}
 
-      {showIntro && (
-        <AppIntroSplash
-          onFinish={() => {
-            setTimeout(() => {
-              setShowIntro(false);
-            }, 300);
-          }}
-        />
-      )}
-
-      {/* ✅ Walkthrough overlay — only active on Home or for global nav targets */}
-      {appIsReady && pathname === "/" && <SpotlightView />}
+        {showIntro && (
+          <AppIntroSplash
+            onFinish={() => {
+              setTimeout(() => {
+                setShowIntro(false);
+              }, 300);
+            }}
+          />
+        )}
+      </KeyboardAvoidingView>
     </LinearGradient>
   );
 }
@@ -201,6 +224,7 @@ export default function RootLayout() {
     'Cairo-Bold': Cairo_700Bold,
     'Cairo-Black': Cairo_900Black,
     'Cairo': Cairo_400Regular,
+    'Tajawal-Black': Tajawal_900Black,
   });
 
   useEffect(() => {
@@ -219,23 +243,23 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <DeviceCompatibilityProvider>
             <I18nProvider>
-              <AuthProvider>
-                <NotificationProvider>
-                  <ChatProvider>
-                    <GlobalCatalogFilterProvider>
-                      <SmartFilterOverlayProvider>
-                        <JobsProvider>
-                          <WalkthroughProvider>
+              <MarketProvider>
+                <AuthProvider>
+                  <NotificationProvider>
+                    <ChatProvider>
+                      <GlobalCatalogFilterProvider>
+                        <SmartFilterOverlayProvider>
+                          <JobsProvider>
                             <GlobalAlertProvider>
                               <AppShell fontsLoaded={fontsLoaded} />
                             </GlobalAlertProvider>
-                          </WalkthroughProvider>
-                        </JobsProvider>
-                      </SmartFilterOverlayProvider>
-                    </GlobalCatalogFilterProvider>
-                  </ChatProvider>
-                </NotificationProvider>
-              </AuthProvider>
+                          </JobsProvider>
+                        </SmartFilterOverlayProvider>
+                      </GlobalCatalogFilterProvider>
+                    </ChatProvider>
+                  </NotificationProvider>
+                </AuthProvider>
+              </MarketProvider>
             </I18nProvider>
           </DeviceCompatibilityProvider>
         </GestureHandlerRootView>
