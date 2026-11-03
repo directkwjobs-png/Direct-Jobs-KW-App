@@ -140,7 +140,8 @@ export default function ImageBannerCarousel({
 
   return (
     <View style={styles.container}>
-      <FlatList
+      <View style={{ position: 'relative' }}>
+        <FlatList
         ref={flatListRef}
         data={banners}
         horizontal
@@ -182,6 +183,7 @@ export default function ImageBannerCarousel({
           ))}
         </View>
       )}
+      </View>
 
       {/* Banner Upload Contact Pill */}
       <TouchableOpacity
@@ -244,7 +246,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 10,
+    position: "absolute",
+    bottom: 12,
+    left: 0,
+    right: 0,
     gap: 6,
   },
   dot: {

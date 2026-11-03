@@ -143,16 +143,28 @@ export default function GlobalBottomNav() {
 
   // ── Handlers (ORIGINAL — unchanged) ────────────────────────────────────
   const goHome = useCallback(
-    () => single(() => router.replace("/" as any)),
-    [router, single]
+    () => single(() => {
+      if (isLoading) return;
+      if (!isAuthenticated) { router.push("/auth/login" as any); return; }
+      router.replace("/" as any);
+    }),
+    [isLoading, isAuthenticated, router, single]
   );
   const goSearch = useCallback(
-    () => single(() => router.push("/search" as any)),
-    [router, single]
+    () => single(() => {
+      if (isLoading) return;
+      if (!isAuthenticated) { router.push("/auth/login" as any); return; }
+      router.push("/search" as any);
+    }),
+    [isLoading, isAuthenticated, router, single]
   );
   const goCommercialAds = useCallback(
-    () => single(() => router.push("/commercial" as any)),
-    [router, single]
+    () => single(() => {
+      if (isLoading) return;
+      if (!isAuthenticated) { router.push("/auth/login" as any); return; }
+      router.push("/commercial" as any);
+    }),
+    [isLoading, isAuthenticated, router, single]
   );
   const goProfile = useCallback(() => {
     single(() => {
@@ -164,12 +176,14 @@ export default function GlobalBottomNav() {
 
   const goCreateGateway = useCallback(
     () => single(() => {
+      if (isLoading) return;
+      if (!isAuthenticated) { router.push("/auth/login" as any); return; }
       Alert.alert(
-        isRTL ? "قريباً" : "Available Soon",
-        isRTL ? "سيتم إطلاق الإعلانات التجارية قريباً. ترقبوا!" : "Commercial Ads will be available soon. Stay tuned!"
+        t("common.commercialSoonTitle") || (isRTL ? "قريباً" : "Available Soon"),
+        t("common.commercialSoonMsg") || (isRTL ? "سيتم إطلاق الإعلانات التجارية قريباً. ترقبوا!" : "Commercial Ads will be available soon. Stay tuned!")
       );
     }),
-    [isRTL, single]
+    [isLoading, isAuthenticated, isRTL, router, single, t]
   );
 
   // ── Chat tab handler ───────────────────────────────────────────────────
@@ -183,13 +197,13 @@ export default function GlobalBottomNav() {
 
   // ── Labels (ORIGINAL + chats) ──────────────────────────────────────────
   const labels = useMemo(() => ({
-    home:       isRTL ? "الرئيسية"              : "Home",
-    profile:    isRTL ? "حسابي"                 : "Account",
-    commercial: isRTL ? "الاعلانات التجارية"    : "Commercial",
-    chats:      isRTL ? "المحادثات"             : "Chats",
-    search:     isRTL ? "بحث"                   : "Search",
-    create:     isRTL ? "إضافة"                 : "Add",
-  }), [isRTL]);
+    home:       t("bottomNav.home") || (isRTL ? "الرئيسية" : "Home"),
+    profile:    t("bottomNav.account") || (isRTL ? "حسابي" : "Account"),
+    commercial: t("bottomNav.commercial") || (isRTL ? "الاعلانات التجارية" : "Commercial"),
+    chats:      t("bottomNav.chats") || (isRTL ? "المحادثات" : "Chats"),
+    search:     t("bottomNav.search") || (isRTL ? "بحث" : "Search"),
+    create:     t("bottomNav.add") || (isRTL ? "إضافة" : "Add"),
+  }), [t, isRTL]);
 
   // ── Active path check (ORIGINAL) ───────────────────────────────────────
   const checkActive = (path: string) => {

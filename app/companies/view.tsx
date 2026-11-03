@@ -1,6 +1,6 @@
 // app/companies/view.tsx
 
-import React, { useCallback, useMemo, useRef } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -18,7 +18,8 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, SUPPORTED_LANGUAGES } from "@/i18n/I18nProvider";
+import LanguagePickerModal from "@/src/components/LanguagePickerModal";
 import { useBannersQuery } from "@/src/lib/banners";
 import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
 import { useMarket } from "@/contexts/MarketContext";
@@ -127,9 +128,11 @@ export default function CompaniesViewScreen() {
   const countryName = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
   const { data: banners = [] } = useBannersQuery("companies", activeCountry?.market_code);
 
-  const toggleLang = useCallback((newLang: "ar" | "en") => {
-    setLanguage(newLang);
-  }, [setLanguage]);
+  const [showLangModal, setShowLangModal] = useState(false);
+  const currentLangItem = useMemo(
+    () => SUPPORTED_LANGUAGES.find((item) => item.code === lang) || SUPPORTED_LANGUAGES[0],
+    [lang]
+  );
 
   const dirStyles = useMemo(() => {
     return {
@@ -199,16 +202,18 @@ export default function CompaniesViewScreen() {
   }, [router, singlePress]);
 
   // ✅ تصفح طلبات مواطني دول مجلس التعاون
+  // Flow: sector banners (select) → sector applications grid (category-applicants)
   const goBrowseGcc = useCallback(() => {
     singlePress(() => {
-      router.push({ pathname: "/companies/category-applicants", params: { category: "gcc" } } as any);
+      router.push({ pathname: "/companies/sectors/select", params: { caseType: "gcc", viewOnly: "1" } } as any);
     });
   }, [router, singlePress]);
 
   // ✅ تصفح طلبات غير محددي الجنسية
+  // Flow: sector banners (select) → sector applications grid (category-applicants)
   const goBrowseNoNationality = useCallback(() => {
     singlePress(() => {
-      router.push({ pathname: "/companies/category-applicants", params: { category: "no_nationality" } } as any);
+      router.push({ pathname: "/companies/sectors/select", params: { caseType: "no_nationality", viewOnly: "1" } } as any);
     });
   }, [router, singlePress]);
 
@@ -259,20 +264,18 @@ export default function CompaniesViewScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={styles.langPill}>
-            {(["ar", "en"] as const).map((l) => (
-              <TouchableOpacity
-                key={l}
-                style={[styles.langBtn, lang === l && styles.langBtnActive]}
-                onPress={() => toggleLang(l)}
-                activeOpacity={0.85}
-              >
-                <Text style={[styles.langBtnTxt, F.bold, lang === l && styles.langBtnTxtActive]}>
-                  {l === "ar" ? "ع" : "En"}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity
+            style={styles.langPill}
+            onPress={() => setShowLangModal(true)}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.langBtn, styles.langBtnActive, { paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Text style={{ fontSize: 13 }}>{currentLangItem?.flag || '🌐'}</Text>
+              <Text style={[styles.langBtnTxtActive, F.bold, { fontSize: 12 }]}>
+                {currentLangItem?.code.toUpperCase() || 'AR'}
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.headerTextStackWrap}>
@@ -293,9 +296,6 @@ export default function CompaniesViewScreen() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, dirStyles.textAlign, F.bold]}>
-            {t("home.chooseAccountType")}
-          </Text>
 
           {/* ════════════════════════════════════════════════════════════
               1. VIEW INSIDE KUWAIT ADS (Replicated Home Style)
@@ -327,7 +327,7 @@ export default function CompaniesViewScreen() {
                 style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_ORANGE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
               >
                 <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                  {isRTL ? "عرض الإعلانات" : "View Ads"}
+                  {t("view.viewAds") || (isRTL ? "عرض الإعلانات" : "View Ads")}
                 </Text>
               </LinearGradient>
             </View>
@@ -363,7 +363,7 @@ export default function CompaniesViewScreen() {
                 style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
               >
                 <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                  {isRTL ? "عرض من الخارج" : "View Overseas"}
+                  {t("view.viewOverseas") || (isRTL ? "عرض من الخارج" : "View Overseas")}
                 </Text>
               </LinearGradient>
             </View>
@@ -404,7 +404,7 @@ export default function CompaniesViewScreen() {
                   style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_AMBER, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                 >
                   <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                    {isRTL ? "دوام جزئي" : "Part-Time"}
+                    {t("view.partTime") || (isRTL ? "دوام جزئي" : "Part-Time")}
                   </Text>
                 </LinearGradient>
               </View>
@@ -433,11 +433,11 @@ export default function CompaniesViewScreen() {
                       <Image source={require("../../assets/images/arab-man.png")} style={{ width: 22, height: 22, tintColor: "#B45309" }} />
                     </IconBubble>
                     <View style={styles.gccPill}>
-                      <Text style={[styles.gccPillTxt, F.bold]}>{isRTL ? "توظيف" : "employment"}</Text>
+                      <Text style={[styles.gccPillTxt, F.bold]}>{t("view.employmentPill") || (isRTL ? "توظيف" : "employment")}</Text>
                     </View>
                   </View>
                   <Text style={[dirStyles.textAlign, F.bold, { color: '#7C3A00', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                    {isRTL ? "تصفح طلبات مواطني دول مجلس التعاون" : "Browse GCC citizens applications"}
+                    {t("view.browseGcc") || (isRTL ? "تصفح طلبات مواطني دول مجلس التعاون" : "Browse GCC citizens applications")}
                   </Text>
                   <LinearGradient
                     colors={['#F59E0B', '#B45309']}
@@ -446,7 +446,7 @@ export default function CompaniesViewScreen() {
                     style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#B45309", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                   >
                     <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                      {isRTL ? "تصفح الآن" : "Browse Applications"}
+                      {t("view.browseNow") || (isRTL ? "تصفح الآن" : "Browse Applications")}
                     </Text>
                   </LinearGradient>
                 </View>
@@ -470,11 +470,11 @@ export default function CompaniesViewScreen() {
                       <Image source={require("../../assets/images/arab-man.png")} style={{ width: 22, height: 22, tintColor: "#FFFFFF" }} />
                     </IconBubble>
                     <View style={[styles.gccPill, { backgroundColor: "rgba(255,255,255,0.25)" }]}>
-                      <Text style={[styles.gccPillTxt, F.bold, { color: "#FFFFFF" }]}>{isRTL ? "توطين" : "Saudization"}</Text>
+                      <Text style={[styles.gccPillTxt, F.bold, { color: "#FFFFFF" }]}>{t("view.saudizationPill") || (isRTL ? "توطين" : "Saudization")}</Text>
                     </View>
                   </View>
                   <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                    {isRTL ? "تصفح طلبات التوظيف للمواطنين السعوديين" : "Browse Saudi citizens applications"}
+                    {t("view.browseSaudi") || (isRTL ? "تصفح طلبات التوظيف للمواطنين السعوديين" : "Browse Saudi citizens applications")}
                   </Text>
                   <LinearGradient
                     colors={['#10B981', '#047857']}
@@ -483,7 +483,7 @@ export default function CompaniesViewScreen() {
                     style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#047857", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                   >
                     <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                      {isRTL ? "تصفح الآن" : "Browse Applications"}
+                      {t("view.browseNow") || (isRTL ? "تصفح الآن" : "Browse Applications")}
                     </Text>
                   </LinearGradient>
                 </LinearGradient>
@@ -507,11 +507,11 @@ export default function CompaniesViewScreen() {
                       <Feather name="file-text" size={20} color="#FFFFFF" />
                     </IconBubble>
                     <View style={styles.bedounPill}>
-                      <Text style={[styles.bedounPillTxt, F.bold]}>{isRTL ? "توظيف" : "employment"}</Text>
+                      <Text style={[styles.bedounPillTxt, F.bold]}>{t("view.employmentPill") || (isRTL ? "توظيف" : "employment")}</Text>
                     </View>
                   </View>
                   <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                    {isRTL ? "تصفح طلبات غير محددي الجنسية" : "Browse no-nationality applications"}
+                    {t("view.browseNoNationality") || (isRTL ? "تصفح طلبات غير محددي الجنسية" : "Browse no-nationality applications")}
                   </Text>
                   <LinearGradient
                     colors={['#F43F5E', '#BE185D']}
@@ -520,7 +520,7 @@ export default function CompaniesViewScreen() {
                     style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                   >
                     <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                      {isRTL ? "تصفح الآن" : "Browse Applications"}
+                      {t("view.browseNow") || (isRTL ? "تصفح الآن" : "Browse Applications")}
                     </Text>
                   </LinearGradient>
                 </LinearGradient>
@@ -530,6 +530,11 @@ export default function CompaniesViewScreen() {
 
         </View>
       </ScrollView>
+
+      <LanguagePickerModal
+        visible={showLangModal}
+        onClose={() => setShowLangModal(false)}
+      />
     </View>
   );
 }

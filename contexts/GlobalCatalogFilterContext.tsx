@@ -7,12 +7,28 @@ type SectorOption = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
 };
 
 type GroupOption = {
   id: number;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
 };
 
 type ProfessionOption = {
@@ -20,6 +36,14 @@ type ProfessionOption = {
   professionCode: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   groupIds: number[];
 };
 
@@ -60,7 +84,7 @@ export function GlobalCatalogFilterProvider({ children }: { children: React.Reac
   const fetchSectors = useCallback(async () => {
     const { data, error } = await supabase
       .from("app_sectors")
-      .select("code,name_ar,name_en")
+      .select("code,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta")
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
 
@@ -81,13 +105,13 @@ export function GlobalCatalogFilterProvider({ children }: { children: React.Reac
     const [groupsRes, profRes] = await Promise.all([
       supabase
         .from("app_sector_groups")
-        .select("id,name_ar,name_en")
+        .select("id,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta")
         .eq("sector_code", sectorCode)
         .eq("is_active", true)
         .order("sort_order", { ascending: true }),
       supabase
         .from("app_professions")
-        .select("id,profession_code,name_ar,name_en,parent_profession_id")
+        .select("id,profession_code,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta,parent_profession_id")
         .eq("sector_code", sectorCode)
         .eq("is_active", true)
         .order("sort_order", { ascending: true }),
@@ -126,6 +150,14 @@ export function GlobalCatalogFilterProvider({ children }: { children: React.Reac
       professionCode: String(p.profession_code || ""),
       name_ar: p.name_ar ?? null,
       name_en: p.name_en ?? null,
+      name_hi: p.name_hi ?? null,
+      name_ur: p.name_ur ?? null,
+      name_bn: p.name_bn ?? null,
+      name_tl: p.name_tl ?? null,
+      name_in: p.name_in ?? null,
+      name_ml: p.name_ml ?? null,
+      name_te: p.name_te ?? null,
+      name_ta: p.name_ta ?? null,
       groupIds: linkMap.get(Number(p.id)) || [],
     }));
     setProfessions(mapped);

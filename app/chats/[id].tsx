@@ -35,7 +35,7 @@ import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChatContext } from "@/contexts/ChatContext";
 import { useI18n } from "@/i18n/I18nProvider";
-import { sendChatPushNotification } from "@/src/lib/chatNotifications";
+
 
 const ORANGE = "#f57c00";
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -554,15 +554,7 @@ export default function ChatRoomScreen() {
         // Remove optimistic message (real one arrives via subscription)
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
 
-        // Dispatch device push notification to recipient with Contact NAME and message text
-        sendChatPushNotification({
-          roomId,
-          senderUserId: user.id,
-          messageText: msgText.trim() || null,
-          attachments,
-        }).catch((err) =>
-          console.warn("[ChatRoom] Failed to send chat push notification:", err)
-        );
+        // Push notification is now dispatched securely via Supabase Edge Function (chat_push_notification) and Database Webhook.
       } catch (e) {
         console.warn("[ChatRoom] sendMessage error:", e);
         setMessages((prev) =>

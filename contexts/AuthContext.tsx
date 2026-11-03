@@ -82,6 +82,27 @@ export function isSaudiNationality(nat?: string | null): boolean {
   return saKeywords.some((k) => n.includes(k));
 }
 
+export function isNoNationality(nat?: string | null): boolean {
+  if (!nat) return false;
+  const n = nat.toUpperCase().trim();
+  const bnCodes = ["BN", "NON", "NONE", "BDN"];
+  if (bnCodes.includes(n)) return true;
+  const bnKeywords = [
+    "NO-NATIONALITY",
+    "NONATIONALITY",
+    "NO_NATIONALITY",
+    "NO NATIONALITY",
+    "STATELESS",
+    "BEDOON",
+    "BIDOON",
+    "غير محددي الجنسية",
+    "غير محدد الجنسية",
+    "غير محددي",
+    "بدون"
+  ];
+  return bnKeywords.some((k) => n.includes(k.toUpperCase()));
+}
+
 function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }

@@ -2,7 +2,7 @@
   {
     "function_name": "app_increment_application_views",
     "return_type": "bigint",
-    "sql_logic": "\r\ndeclare\r\n  new_count bigint;\r\nbegin\r\n  update public.app_applications\r\n  set views_count = coalesce(views_count, 0) + 1,\r\n      updated_at = now()\r\n  where id = p_application_id\r\n  returning views_count into new_count;\r\n\r\n  return coalesce(new_count, 0);\r\nend;\r\n"
+    "sql_logic": "\r\ndeclare\r\n  new_count bigint;\r\nbegin\r\n  update public.app_applications\r\n  set views_count = coalesce(views_count, 0) + 1\r\n  where id = p_application_id\r\n  returning views_count into new_count;\r\n\r\n  return coalesce(new_count, 0);\r\nend;\r\n"
   },
   {
     "function_name": "bump_company_counter",

@@ -224,7 +224,7 @@ export default function EditProfileScreen() {
     const r = await ImagePicker.launchImageLibraryAsync({
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.9,
       mediaTypes,
     });
 

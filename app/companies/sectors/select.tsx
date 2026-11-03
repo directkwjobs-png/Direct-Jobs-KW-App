@@ -9,20 +9,27 @@ import {
   TouchableOpacity,
   FlatList,
   StatusBar,
-  Platform,
   InteractionManager,
   ActivityIndicator,
+  ScrollView,
+  Platform,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import {
+  useT,
+  useI18n,
+  getLocalizedSectorBannerUrl,
+  getLocalizedSectorImageUrls,
+  APP_SECTORS_SELECT_FIELDS,
+} from "@/i18n/I18nProvider";
 import { useMarket } from "@/contexts/MarketContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
 import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
 import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
-import { readCompanySectorsCache } from "@/src/lib/catalogPrefetch";
+import { readCompanySectorsCache, getLocalizedSectorName } from "@/src/lib/catalogPrefetch";
 import { supabase } from "@/src/lib/supabase";
 import { Feather } from "@expo/vector-icons";
 import { Image as ExpoImage } from "expo-image";
@@ -56,14 +63,31 @@ type Sector = {
   id: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   imageUri: string; // ✅ from DB
+  raw?: SectorRow;
 };
 
 type SectorRow = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   is_active: boolean;
 
@@ -77,6 +101,30 @@ type SectorRow = {
   image_url_en?: string | null;
   image_bucket_en?: string | null;
   image_path_en?: string | null;
+  image_url_hi?: string | null;
+  image_bucket_hi?: string | null;
+  image_path_hi?: string | null;
+  image_url_ur?: string | null;
+  image_bucket_ur?: string | null;
+  image_path_ur?: string | null;
+  image_url_bn?: string | null;
+  image_bucket_bn?: string | null;
+  image_path_bn?: string | null;
+  image_url_tl?: string | null;
+  image_bucket_tl?: string | null;
+  image_path_tl?: string | null;
+  image_url_in?: string | null;
+  image_bucket_in?: string | null;
+  image_path_in?: string | null;
+  image_url_ml?: string | null;
+  image_bucket_ml?: string | null;
+  image_path_ml?: string | null;
+  image_url_te?: string | null;
+  image_bucket_te?: string | null;
+  image_path_te?: string | null;
+  image_url_ta?: string | null;
+  image_bucket_ta?: string | null;
+  image_path_ta?: string | null;
 };
 
 /* ========================= single-press hook ========================= */
@@ -100,33 +148,10 @@ function useSinglePress(delay = 420) {
 }
 
 /**
- * ✅ يبني رابط الصورة بأسرع شكل:
- * - لو عندك image_url جاهز -> يستخدمه
- * - لو bucket/path -> يستخدم supabase getPublicUrl مع transform (thumbnail)
- * - fallback لو transform ما اشتغل
+ * ✅ يبني رابط الصورة بأسرع شكل مع دعم جميع اللغات والـ Fallback الذكي
  */
-function buildSectorImageUrl(row: SectorRow, isRTL: boolean = false): string {
-  const urlField = isRTL ? row.image_url_ar : row.image_url_en;
-  const bucketField = isRTL ? row.image_bucket_ar : row.image_bucket_en;
-  const pathField = isRTL ? row.image_path_ar : row.image_path_en;
-
-  const direct = (urlField || row.image_url || "")?.trim();
-
-  if (direct && direct.startsWith("http")) {
-    return direct;
-  }
-
-  const bucket = (bucketField || row.image_bucket || "")?.trim();
-  const path = (pathField || row.image_path || "")?.trim();
-
-  if (bucket && path) {
-    try {
-      const pub = supabase.storage.from(bucket).getPublicUrl(path);
-      return pub?.data?.publicUrl || "";
-    } catch {}
-  }
-
-  return "";
+function buildSectorImageUrl(row: SectorRow, lang: string = "ar"): string {
+  return getLocalizedSectorBannerUrl(row, lang, IMG_TRANSFORM);
 }
 
 /* ========================= MAIN ========================= */
@@ -135,7 +160,7 @@ export default function CompaniesSelectSector() {
   const router = useRouter();
   const single = useSinglePress();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const dirText = {
@@ -149,6 +174,27 @@ export default function CompaniesSelectSector() {
   const normalized = (caseTypeParam || "").toString().toLowerCase();
   const isAllMode = normalized === "all";
 
+  /**
+   * ✅ Category mode (GCC citizens / No-nationality / Saudi citizens / Part-time / Inside / Outside):
+   * sector banners → sector applications grid directly (skips the professions screen).
+   * The grid lives in /companies/category-applicants with a Group → Profession filter.
+   */
+  type CategoryMode = "gcc" | "no_nationality" | "saudi" | "part_time" | "inside" | "outside";
+  const categoryMode: CategoryMode | null =
+    normalized === "gcc" || normalized === "gcc_citizen"
+      ? "gcc"
+      : normalized.includes("no_nationality") || normalized.includes("no-nationality")
+      ? "no_nationality"
+      : normalized.includes("saudi")
+      ? "saudi"
+      : normalized.includes("extra") || normalized.includes("part")
+      ? "part_time"
+      : normalized.includes("outside")
+      ? "outside"
+      : normalized.includes("inside")
+      ? "inside"
+      : null;
+
   let viewCase: CaseType = "inside";
   if (normalized.includes("outside")) viewCase = "outside";
   else if (normalized.includes("extra") || normalized.includes("part")) viewCase = "extra";
@@ -157,7 +203,24 @@ export default function CompaniesSelectSector() {
   const { activeCountry } = useMarket();
   const countryName = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
 
-  const headerSubtitleText = isAllMode
+  const categorySubtitleText =
+    categoryMode === "gcc"
+      ? t("companiesSectorPick.v2.subtitle.gcc") || (isRTL ? "اختر القطاع لتصفح طلبات مواطني دول مجلس التعاون" : "Pick a sector to browse GCC citizens applications")
+      : categoryMode === "no_nationality"
+      ? t("companiesSectorPick.v2.subtitle.no_nationality") || (isRTL ? "اختر القطاع لتصفح طلبات غير محددي الجنسية" : "Pick a sector to browse no-nationality applications")
+      : categoryMode === "saudi"
+      ? t("companiesSectorPick.v2.subtitle.saudi") || (isRTL ? "اختر القطاع لتصفح طلبات الكوادر السعودية" : "Pick a sector to browse Saudi citizens applications")
+      : categoryMode === "part_time"
+      ? t("companiesSectorPick.v2.subtitle.extra", { country: countryName })
+      : categoryMode === "outside"
+      ? t("companiesSectorPick.v2.subtitle.outside", { country: countryName })
+      : categoryMode === "inside"
+      ? t("companiesSectorPick.v2.subtitle.inside", { country: countryName })
+      : "";
+
+  const headerSubtitleText = categoryMode
+    ? categorySubtitleText
+    : isAllMode
     ? t("companiesSectorPick.v2.subtitle.all", { country: countryName })
     : viewCase === "extra"
     ? t("companiesSectorPick.v2.subtitle.extra", { country: countryName })
@@ -170,13 +233,32 @@ export default function CompaniesSelectSector() {
   const { selectedSectorCode, selectedProfessionDbId, selectedProfessionLabel } = useGlobalCatalogFilter();
   const { setApplyHandler } = useSmartFilterOverlay();
 
+  const [activeSectorPill, setActiveSectorPill] = useState<string | "ALL">("ALL");
+  const pillsScrollRef = useRef<ScrollView>(null);
+  const pillLayouts = useRef<Record<string, { x: number; width: number }>>({});
+
+  const scrollToPill = useCallback((id: string, animated = true) => {
+    const layout = pillLayouts.current[id];
+    if (layout && pillsScrollRef.current) {
+      const scrollX = layout.x - width / 2 + layout.width / 2;
+      pillsScrollRef.current.scrollTo({ x: Math.max(0, scrollX), animated });
+    }
+  }, []);
+
+  const onSelectPill = useCallback((id: string) => {
+    setActiveSectorPill(id);
+    scrollToPill(id, true);
+  }, [scrollToPill]);
+
   const pickDbName = useCallback(
-    (row?: { name_ar?: any; name_en?: any }) => {
+    (row?: any) => {
+      const loc = getLocalizedSectorName(row, lang);
+      if (loc) return loc;
       const raw = isRTL ? row?.name_ar : row?.name_en;
       const v = typeof raw === "string" ? raw.trim() : "";
       return v || (isRTL ? "غير محدد" : "Unspecified");
     },
-    [isRTL]
+    [isRTL, lang]
   );
 
   const normalize = useCallback((rows: SectorRow[]) => {
@@ -188,8 +270,17 @@ export default function CompaniesSelectSector() {
         id: r.code,
         name_ar: r.name_ar ?? null,
         name_en: r.name_en ?? null,
+        name_hi: r.name_hi ?? null,
+        name_ur: r.name_ur ?? null,
+        name_bn: r.name_bn ?? null,
+        name_tl: r.name_tl ?? null,
+        name_in: r.name_in ?? null,
+        name_ml: r.name_ml ?? null,
+        name_te: r.name_te ?? null,
+        name_ta: r.name_ta ?? null,
         sort_order: r.sort_order ?? 0,
-        imageUri: buildSectorImageUrl(r, isRTL),
+        imageUri: buildSectorImageUrl(r, lang),
+        raw: r,
       }));
 
     setSectors(mapped);
@@ -207,7 +298,7 @@ export default function CompaniesSelectSector() {
 
       if (firstUris.length) ExpoImage.prefetch(firstUris).catch(() => {});
     });
-  }, [isRTL]);
+  }, [lang]);
 
   const goBack = useCallback(() => {
     single(() => {
@@ -233,7 +324,7 @@ export default function CompaniesSelectSector() {
 
       const { data, error } = await supabase
         .from("app_sectors")
-        .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
+        .select(APP_SECTORS_SELECT_FIELDS)
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
 
@@ -245,7 +336,7 @@ export default function CompaniesSelectSector() {
         return;
       }
 
-      const rows = (data || []) as SectorRow[];
+      const rows = ((data || []) as unknown) as SectorRow[];
       normalize(rows);
       if (!cancelled) setLoading(false);
     })();
@@ -258,6 +349,15 @@ export default function CompaniesSelectSector() {
   const goSector = useCallback(
     (sectorId: string) =>
       single(() => {
+        // ✅ GCC / No-nationality / Saudi → sector applications grid directly
+        if (categoryMode) {
+          router.push({
+            pathname: "/companies/category-applicants",
+            params: { category: categoryMode, sector: sectorId },
+          } as any);
+          return;
+        }
+
         const forwardCaseType = isAllMode && caseTypeParam ? caseTypeParam : viewCase;
 
         router.push({
@@ -268,10 +368,23 @@ export default function CompaniesSelectSector() {
           },
         } as any);
       }),
-    [router, single, viewCase, isAllMode, caseTypeParam]
+    [router, single, viewCase, isAllMode, caseTypeParam, categoryMode]
   );
 
   const applySmartFilter = useCallback(() => {
+    // ✅ Category mode: open the sector grid, pre-filtered by the picked profession (if any)
+    if (categoryMode && selectedSectorCode) {
+      router.push({
+        pathname: "/companies/category-applicants",
+        params: {
+          category: categoryMode,
+          sector: selectedSectorCode,
+          ...(selectedProfessionDbId ? { professionId: String(selectedProfessionDbId) } : {}),
+        },
+      } as any);
+      return;
+    }
+
     if (selectedProfessionDbId && selectedSectorCode) {
       const forwardCaseType = isAllMode && caseTypeParam ? caseTypeParam : viewCase;
       router.push({
@@ -288,6 +401,7 @@ export default function CompaniesSelectSector() {
     if (selectedSectorCode) goSector(selectedSectorCode);
   }, [
     caseTypeParam,
+    categoryMode,
     goSector,
     isAllMode,
     router,
@@ -308,27 +422,36 @@ export default function CompaniesSelectSector() {
   );
 
   const shownSectors = useMemo(() => {
-    if (!selectedSectorCode) return sectors;
-    return sectors.filter((s) => s.id === selectedSectorCode);
-  }, [sectors, selectedSectorCode]);
+    let list = sectors;
+    if (selectedSectorCode) {
+      list = list.filter((s) => s.id === selectedSectorCode);
+    }
+    if (activeSectorPill !== "ALL") {
+      list = list.filter((s) => s.id === activeSectorPill);
+    }
+    return list;
+  }, [sectors, selectedSectorCode, activeSectorPill]);
 
   const renderCard = useCallback(
-    ({ item }: { item: Sector }) => (
-      <View style={{ marginBottom: GAP }}>
-        <UnifiedCard
-          imageUri={item.imageUri}
-          title={pickDbName(item)}
-          onPress={() => goSector(item.id)}
-          isRTL={isRTL}
-          cardWidth={FULL_CARD_W}
-          cardHeight={FULL_CARD_H}
-          blurhash={BLURHASH}
-          cachePolicy="memory-disk"
-          imageOnly={true}
-        />
-      </View>
-    ),
-    [goSector, pickDbName, isRTL]
+    ({ item }: { item: Sector }) => {
+      const uri = item.raw ? buildSectorImageUrl(item.raw, lang) : item.imageUri;
+      return (
+        <View style={{ marginBottom: GAP }}>
+          <UnifiedCard
+            imageUri={uri}
+            title={pickDbName(item)}
+            onPress={() => goSector(item.id)}
+            isRTL={isRTL}
+            cardWidth={FULL_CARD_W}
+            cardHeight={FULL_CARD_H}
+            blurhash={BLURHASH}
+            cachePolicy="memory-disk"
+            imageOnly={true}
+          />
+        </View>
+      );
+    },
+    [goSector, pickDbName, isRTL, lang]
   );
 
   return (
@@ -369,6 +492,46 @@ export default function CompaniesSelectSector() {
         <Text style={styles.h3}>{t("companiesSectorPick.v2.availableSectors")}</Text>
       </View>
 
+      {/* Sub-Sector Pills Carousel */}
+      {!loading && sectors.length > 0 && (
+        <View style={styles.pillsSectionWrap}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            ref={pillsScrollRef}
+            // Force LTR regardless of app language - native RTL is disabled in _layout.tsx
+            style={{ direction: 'ltr' }}
+            contentContainerStyle={[styles.pillsContainer, { flexDirection: "row" }]}
+          >
+            {(() => {
+              const allSectors = [{ id: "ALL", name_ar: "الكل", name_en: "All", sort_order: -1, imageUri: "" }, ...sectors];
+              return allSectors.map((sec) => {
+                const isActive = activeSectorPill === sec.id;
+                const pillLabel = sec.id === "ALL" ? (t("common.all") || (isRTL ? sec.name_ar : sec.name_en)) : pickDbName(sec);
+                return (
+                  <TouchableOpacity
+                    key={sec.id}
+                    onLayout={(e) => {
+                      pillLayouts.current[sec.id] = {
+                        x: e.nativeEvent.layout.x,
+                        width: e.nativeEvent.layout.width,
+                      };
+                    }}
+                    onPress={() => onSelectPill(sec.id)}
+                    activeOpacity={0.8}
+                    style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
+                  >
+                    <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
+                      {pillLabel}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              });
+            })()}
+          </ScrollView>
+        </View>
+      )}
+
       {loading && sectors.length === 0 ? (
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color="#f57c00" />
@@ -381,6 +544,41 @@ export default function CompaniesSelectSector() {
           data={shownSectors}
           keyExtractor={(s) => String(s.id)}
           renderItem={renderCard}
+          ListHeaderComponent={
+            categoryMode === "part_time" ? (
+              <TouchableOpacity
+                style={styles.browseAllCard}
+                activeOpacity={0.88}
+                onPress={() =>
+                  single(() => {
+                    router.push({
+                      pathname: "/companies/category-applicants",
+                      params: { category: "part_time" },
+                    } as any);
+                  })
+                }
+              >
+                <View style={[styles.browseAllInner, dirRow]}>
+                  <View style={styles.browseAllIconWrap}>
+                    <Feather name="users" size={20} color="#FFFFFF" />
+                  </View>
+                  <View style={{ flex: 1, marginHorizontal: 12 }}>
+                    <Text style={[styles.browseAllTitle, dirText]}>
+                      {isRTL ? "عرض جميع المتقدمين للدوام الجزئي" : "View All Part-Time Applicants"}
+                    </Text>
+                    <Text style={[styles.browseAllSub, dirText]}>
+                      {isRTL ? "تصفح كافة المتقدمين في كل القطاعات دفعة واحدة" : "Browse all applicants across all sectors at once"}
+                    </Text>
+                  </View>
+                  <Feather
+                    name={isRTL ? "chevron-left" : "chevron-right"}
+                    size={20}
+                    color="#FF5B00"
+                  />
+                </View>
+              </TouchableOpacity>
+            ) : null
+          }
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews
@@ -445,10 +643,82 @@ const styles = StyleSheet.create({
   },
   h3: { fontSize: 16, fontFamily: "Cairo-Bold", color: ORANGE, textAlign: "right" },
 
+  pillsSectionWrap: {
+    backgroundColor: "#FFFFFF",
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  pillsContainer: {
+    paddingHorizontal: H_PADDING,
+    gap: 8,
+  },
+  pillItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pillActive: {
+    backgroundColor: ORANGE,
+  },
+  pillInactive: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pillText: {
+    fontSize: 13,
+    fontFamily: "Cairo-SemiBold",
+  },
+  pillTextActive: {
+    color: "#FFFFFF",
+  },
+  pillTextInactive: {
+    color: "#4B5563",
+  },
+
   listContent: { paddingHorizontal: H_PADDING, paddingTop: 14, paddingBottom: 0 },
 
   rowWrap: { justifyContent: "space-between", gap: GAP, marginBottom: GAP },
 
+  browseAllCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    marginBottom: 14,
+    borderWidth: 1.5,
+    borderColor: "#FF8C00",
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    shadowColor: "#FF5B00",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  browseAllInner: {
+    alignItems: "center",
+  },
+  browseAllIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#FF5B00",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  browseAllTitle: {
+    fontSize: 14.5,
+    fontFamily: "Cairo-Bold",
+    color: "#111827",
+  },
+  browseAllSub: {
+    fontSize: 11.5,
+    fontFamily: "Cairo-Regular",
+    color: "#6B7280",
+    marginTop: 2,
+  },
 }) as any;
 
 export {};

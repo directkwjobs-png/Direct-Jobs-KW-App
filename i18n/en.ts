@@ -1,2484 +1,2188 @@
 // i18n/en.ts
 
 const en = {
-  pin: {
-    badge: "Pinned",
-    upgradeButton: "Pin Upgrade",
-    upgradeCta: "Pin Upgrade ({{price}} KWD / {{days}} days)",
-    upgradeBlocked: "Only active paid ads can be pinned.",
+  "adDetails": {
+    "ageLabel": "Age",
+    "attachmentsTitle": "Attachments",
+    "basicInfoTitle": "Personal Information",
+    "certAttached": "Attachment",
+    "certificatesTitle": "Certificates / Attachments",
+    "cvTitle": "Resume (CV)",
+    "defaultAge": "Unknown",
+    "defaultJobRole": "Unknown",
+    "defaultNationality": "Unknown",
+    "defaultShortCv": "No bio provided.",
+    "defaultYearsExp": "Unknown",
+    "download": "Download",
+    "downloadErrorMessage": "Something went wrong while downloading the file.",
+    "downloadErrorTitle": "Download failed",
+    "downloadSuccessMessage": "File saved successfully.",
+    "downloadSuccessTitle": "Downloaded",
+    "emailLabel": "Email",
+    "fallbackName": "No name",
+    "fullNameLabel": "Full name",
+    "jobTitleLabel": "Job title",
+    "nationalityLabel": "Nationality",
+    "noAttachments": "No attachments",
+    "phoneLabel": "Phone",
+    "preview": "Preview",
+    "shiftTypeFallback": "Unknown",
+    "shiftTypeLabel": "Shift type",
+    "shortCvTitle": "Short bio",
+    "webOpenedMsg": "Opened in the browser. Use the browser Download button to save it.",
+    "yearsExpLabel": "Years of experience"
   },
-  onboarding: {
-    lang: { en: "English", ar: "Arabic" },
-    goalsBadge: "Goals",
-    slide1: {
-      title: "Your next job starts here",
-      line1:
-        "Discover career opportunities that match your skills and ambitions across various sectors.",
-    },
-    slide2: {
-      title: "Opportunities designed for you",
-      line1:
-        "Get job recommendations built on your experience and professional interests.",
-    },
-    slide3: {
-      title: "Apply easily and connect with confidence",
-      line1:
-        "Apply for jobs directly and track your applications through a smooth and clear experience.",
-    },
-    slide4: {
-      title: "Keep track of your applications first-hand",
-      line1:
-        "Stay informed of the hiring stages and updates of your applications in one place.",
-      subtitleTop: "Ready to get STARTED?",
-    },
-    login: {
-      company: "Login for Companies & Entrepreneurs",
-      jobseeker: "Login for Job Seekers",
-    },
-    actions: {
-      next: "Next",
-      startNow: "Start Now",
-      skip: "Skip",
-    },
+  "applicants": {
+    "adTitleFallback": "No ad title",
+    "badgeYearsDefault": "Years not specified",
+    "defaultName": "No name",
+    "emptyState": "No matching applicants right now.",
+    "filterPinnedAll": "All (featured)",
+    "filterPinnedAllLabel": "All (featured & not featured)",
+    "filterPinnedNotLabel": "Not featured only",
+    "filterPinnedNotPinned": "Not featured only",
+    "filterPinnedOnlyLabel": "Featured only",
+    "filterPinnedPinned": "Featured only",
+    "filterPinnedTitle": "Filter by featured",
+    "headerAll": "All applicants (Inside + Outside + Extra shift)",
+    "headerExtra": "Extra shift applicants inside {{country}}",
+    "headerInside": "Applicants inside {{country}}",
+    "headerOutside": "Applicants outside {{country}} (for work inside {{country}})",
+    "metaNationalityPrefix": "Nationality: ",
+    "nationalityAll": "All nationalities",
+    "nationalityMenuTitle": "Filter by country / nationality",
+    "pinnedLabel": "Featured",
+    "searchPlaceholder": "Search by nationality...",
+    "sectorFallback": "Selected sector",
+    "selectedProfessionFallback": "Selected profession",
+    "shiftAll": "Shift: All",
+    "shiftEvening": "Shift: Evening",
+    "shiftMorning": "Shift: Morning",
+    "yearsAll": "All years",
+    "yearsInsidePrefix": "Inside {{country}} {{years}} years",
+    "yearsMenuTitle": "Years inside {{country}}"
   },
-
-  forms: {
-    governorate: "Governorate",
-    emirate: "Emirate",
-    selectGovernorate: "Select Governorate",
-    selectEmirate: "Select Emirate",
-    all: "All",
+  "applications": {
+    "status": {
+      "accepted": "Accepted",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "reviewed": "Reviewed"
+    }
   },
-
-  settings: {
-    title: "Settings",
-
-    account_section: "Account",
-    full_name: "Full Name",
-    email: "Email",
-    account_type: "Account Type",
-    account_job_seeker: "Job Seeker",
-    account_company: "Company / Employer",
-    account_unknown: "Unknown",
-    password_security: "Password & Security",
-    phone: "Mobile Number",
-
-    notifications_section: "Notifications",
-    job_notifications: "Job Notifications",
-    message_notifications: "Message Notifications",
-    order_updates: "Application Updates",
-
-    app_section: "Application",
-    dark_mode: "Dark Mode",
-    language: "Language",
-
-    language_section: "Language & Interface",
-    language_hint: "Choose the app interface language.",
-    arabic: "Arabic",
-    english: "English",
-
-    support_section: "Support & Help",
-    contact_us: "Contact Us",
-    contact_desc: "Technical support and inquiries.",
-    change_password: "Change Password",
-    logout: "Log out from this device",
-    logout_confirm_title: "Log out",
-    logout_confirm_msg: "Are you sure you want to log out?",
-    cancel: "Cancel",
-    logout_confirm: "Log out",
-
-    walkthrough_section: "App tour",
-    replay_walkthrough: "Show app tour again",
-    replay_walkthrough_desc:
-      "Replay the spotlight guide from the home screen. You will be taken to Home first.",
-    replay_walkthrough_confirm_title: "Replay app tour?",
-    replay_walkthrough_confirm_msg:
-      "This clears your “tour completed” choice on this device and starts the guide after a short delay.",
-    replay_walkthrough_confirm: "Replay",
+  "auth": {
+    "errors": {
+      "account_exists": "An account with this email already exists. Please log in instead.",
+      "account_not_found": "Account data not found. Please register again.",
+      "email_unconfirmed": "Your email is not verified yet. Please enter the verification code sent to your email.",
+      "invalid_credentials": "Invalid email or password",
+      "login_failed": "Login failed",
+      "rate_limited": "Too many attempts. Please wait 15 minutes before trying again.",
+      "register_failed": "Registration failed",
+      "two_factor_disabled": "Two-factor verification is disabled",
+      "verify_failed": "Verification failed. Please check the code and try again."
+    },
+    "rateLimit": {
+      "deleteAccountMsg": "Too many deletion attempts. Please wait 15 minutes and try again.",
+      "msg": "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
+      "title": "Too Many Attempts"
+    }
   },
-
-  jobSectorPick: {
-    v2: {
-      headerTitle: "Select a sector",
-      availableSectors: "Available sectors",
-      subtitle: {
-        default: "Choose the right sector to view jobs / apply",
-        inside_kw: "Inside {{country}}",
-        outside_kw: "Outside {{country}} (to work in {{country}})",
-        part_time_kw: "Part-time inside {{country}}",
-        companyFallback: "Choose a sector",
-      },
-      sector: {
-        construction: "Construction",
-        medical: "Medical",
-        delivery: "Delivery",
-        food: "Food",
-        education: "Education",
-        beauty: "Beauty",
-        accounting: "Accounting",
-        legal: "Legal",
-        engineering: "Engineering",
-        other: "Other",
-        social_media: "Social Media",
-        technicians: "Technicians",
-        banking_money_exchange: "Banking & money exchange sector",
-        security_guarding: "Security & guarding sector",
-      },
-    },
+  "bottomNav": {
+    "account": "Account",
+    "add": "Add",
+    "chats": "Chats",
+    "commercial": "Commercial",
+    "home": "Home",
+    "search": "Search"
   },
-
-  globalFilter: {
-    title: "Smart filters",
-    open: "Filters",
-    close: "Close filters",
-    filterProfession: "Filter profession",
-    mainSector: "Main sector",
-    subSector: "Sub sector",
-    profession: "Profession",
-    apply: "Apply",
-    reset: "Reset",
-    all: "All",
+  "changePassword": {
+    "alertConfirmNotMatch": "Password confirmation does not match the new password.",
+    "alertCurrentWrong": "Current password is incorrect.",
+    "alertEmailMissing": "No email is linked to this account. Please log in again.",
+    "alertErrorTitle": "Error",
+    "alertFillAll": "Please fill in all fields.",
+    "alertGenericError": "An error occurred while changing the password. Please try again.",
+    "alertNewSameAsOld": "The new password must be different from the current password.",
+    "alertNewTooShort": "New password must be at least 8 characters.",
+    "alertSuccessMsg": "Password changed successfully.",
+    "alertSuccessOk": "OK",
+    "alertSuccessTitle": "Done",
+    "alertTitleWarning": "Warning",
+    "alertTooManyAttempts": "Too many attempts. Try again in {{seconds}} seconds.",
+    "attemptsLeft": "Attempts left: {{left}}",
+    "confirmNewPassword": "Confirm new password",
+    "confirmPlaceholder": "Re-enter new password",
+    "currentPassword": "Current password",
+    "currentPlaceholder": "Enter current password",
+    "lockedButton": "Temporarily locked",
+    "newPassword": "New password",
+    "newPlaceholder": "Enter new password",
+    "redirectLoading": "Redirecting to the login page...",
+    "saveButton": "Save password",
+    "title": "Change Password",
+    "updatingHint": "For your account security, use a strong password and never share it with anyone.",
+    "updatingTitle": "Update Password"
   },
-
-  // ✅ English
-  changePassword: {
-    title: "Change Password",
-    updatingTitle: "Update Password",
-    updatingHint:
-      "For your account security, use a strong password and never share it with anyone.",
-
-    currentPassword: "Current password",
-    newPassword: "New password",
-    confirmNewPassword: "Confirm new password",
-
-    currentPlaceholder: "Enter current password",
-    newPlaceholder: "Enter new password",
-    confirmPlaceholder: "Re-enter new password",
-
-    saveButton: "Save password",
-    lockedButton: "Temporarily locked",
-
-    redirectLoading: "Redirecting to the login page...",
-
-    // Alerts
-    alertTitleWarning: "Warning",
-    alertFillAll: "Please fill in all fields.",
-    alertNewTooShort: "New password must be at least 8 characters.",
-    alertConfirmNotMatch:
-      "Password confirmation does not match the new password.",
-    alertNewSameAsOld:
-      "The new password must be different from the current password.",
-
-    alertTooManyAttempts:
-      "Too many attempts. Try again in {{seconds}} seconds.",
-    attemptsLeft: "Attempts left: {{left}}",
-
-    alertErrorTitle: "Error",
-    alertEmailMissing:
-      "No email is linked to this account. Please log in again.",
-    alertCurrentWrong: "Current password is incorrect.",
-    alertGenericError:
-      "An error occurred while changing the password. Please try again.",
-
-    alertSuccessTitle: "Done",
-    alertSuccessMsg: "Password changed successfully.",
-    alertSuccessOk: "OK",
+  "chat": {
+    "attachment": "Attachment",
+    "attachmentError": "Could not attach the file. Try again.",
+    "attachmentPickCancel": "Cancel",
+    "attachmentPickDocument": "Document",
+    "attachmentPickImage": "Image / Video",
+    "attachmentTooLarge": "File is too large (max 10 MB).",
+    "cannotStart": "Cannot start a chat right now.",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "emptySubtitle": "Start chatting with job applicants from their ad details page.",
+    "emptyTitle": "No conversations yet",
+    "fallbackCompany": "Company",
+    "fallbackUser": "User",
+    "lastMessage": "Last message",
+    "loading": "Loading...",
+    "loginRequired": "Please log in to start a chat.",
+    "loginTitle": "Login Required",
+    "messageFailed": "Message failed to send. Tap to retry.",
+    "monthsAgo_one": "{{count}} month ago",
+    "monthsAgo_other": "{{count}} months ago",
+    "navLabel": "Chats",
+    "newMessage": "New message",
+    "noCompany": "Could not find your company profile. Please ensure you are logged in with a company account.",
+    "noResults": "No conversations match your search.",
+    "notificationFallback": "New Notification",
+    "notificationTitle": "New message from {{name}}",
+    "openChat": "Chat",
+    "pleaseLogin": "Please log in to view your chats.",
+    "roomCreating": "Starting chat...",
+    "roomError": "Could not start a chat. Please try again.",
+    "searchPlaceholder": "Search conversations...",
+    "send": "Send",
+    "title": "Chats",
+    "today": "Today",
+    "typeMessage": "Type a message...",
+    "uploading": "Sending...",
+    "viewDetails": "View",
+    "weeksAgo_one": "{{count}} week ago",
+    "weeksAgo_other": "{{count}} weeks ago",
+    "yesterday": "Yesterday",
+    "you": "You"
   },
-
-  // ✅ English
-  forgotPassword: {
-    title: "Forgot Password",
-
-    // Stages
-    recoverTitle: "Recover your account",
-    setNewTitle: "Set a new password",
-    hint: "Enter your email and we’ll send you a recovery link.",
-    setNewHint: "Create a new password now.",
-
-    // Labels / Placeholders
-    emailLabel: "Email",
-    emailPlaceholder: "Enter the email linked to your account",
-
-    newPasswordLabel: "New password",
-    newPasswordPlaceholder: "Enter a new password",
-
-    confirmPasswordLabel: "Confirm password",
-    confirmPasswordPlaceholder: "Re-enter the new password",
-
-    // Buttons
-    sendLinkBtn: "Send recovery link",
-    resetButton: "Change password",
-    backToRequest: "Back to sending the link",
-
-    // Info messages
-    recoveryReady: "Recovery link opened. You can now set a new password.",
-    safeSuccessMsg:
-      "If this email is registered, a password reset link will be sent to it shortly.",
-    passwordUpdatedMsg: "Password updated successfully. Please log in again.",
-
-    // Cooldown
-    cooldownMsg: "Please wait a moment before trying again.",
-
-    // Alerts
-    alertWarningTitle: "Warning",
-    alertFillAll: "Please fill in all fields.",
-    alertEmailInvalid: "Please enter a valid email address.",
-    alertNewTooShort: "New password must be at least 6 characters.",
-    alertConfirmNotMatch: "Passwords do not match.",
-
-    alertErrorTitle: "Error",
-    recoverySessionMissing:
-      "Recovery session not found. Please open the recovery link from your email first.",
-    alertGenericError: "An unexpected error occurred. Please try again.",
-
-    alertSuccessTitle: "Done",
-    alertSuccessGoLogin: "Log in",
+  "commercialAds": {
+    "allCategories": "All",
+    "browse": "Browse Ads",
+    "create": {
+      "callNumber": "Direct Call Number",
+      "callRequired": "Direct call number is required",
+      "changeBanner": "Change Banner",
+      "continuePayment": "Continue to Payment",
+      "description": "Description (hidden, for search only)",
+      "descriptionHint": "Keywords to help users find your ad",
+      "duration": "Duration",
+      "durationWeeks": "{{count}} week(s) — {{price}} KD",
+      "error": "Error",
+      "externalUrl": "External Link (optional)",
+      "externalUrlHint": "Website, app link, or social media page",
+      "fillRequired": "Please complete all required fields",
+      "invalidImage": "Please upload a banner image",
+      "invalidNumber": "Phone number must contain digits only",
+      "jobVacancyRejectedMsg": "Job vacancy and hiring announcements are not permitted as commercial banners. To post a job, please use the Job Postings section.",
+      "jobVacancyRejectedTitle": "Unauthorized Job Vacancy Ad",
+      "notice": "Notice",
+      "numberTooShort": "The number seems too short for the selected country. Continue anyway?",
+      "selectCategory": "Select Category",
+      "title": "Post Commercial Ad",
+      "uploadBanner": "Upload Banner (3:4)",
+      "waRequired": "WhatsApp number is required",
+      "whatsappNumber": "WhatsApp Number"
+    },
+    "filters": {
+      "active": "Active",
+      "all": "All",
+      "expired": "Expired",
+      "pending": "Pending"
+    },
+    "loading": "Loading...",
+    "manage": {
+      "active": "Active",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete Ad",
+      "confirmDeleteMsg": "Are you sure you want to delete this ad?",
+      "continuePayment": "Continue Payment",
+      "delete": "Delete",
+      "detail": "Ad Details",
+      "edit": "Edit",
+      "editTitle": "Edit Commercial Ad",
+      "expired": "Expired",
+      "noAds": "No commercial ads yet",
+      "pending": "Pending",
+      "price": "{{amount}} KD",
+      "renew": "Renew",
+      "save": "Save Changes",
+      "status": "Status",
+      "title": "My Commercial Ads",
+      "weeks": "{{count}} week(s)"
+    },
+    "myAds": "My Commercial Ads",
+    "noAds": "No ads found",
+    "postAd": "Post Ad",
+    "searchPlaceholder": "Search ads...",
+    "subtitle": "Browse or post commercial banners",
+    "title": "Commercial Ads"
   },
-
-  // ✅ English
-  login: {
-    title: "Ready to start?",
-    subtitleTop: "Log in now and choose the account type that suits you",
-    subtitleSmall:
-      "You can log in as a company/entrepreneur or as a job seeker",
-
-    companyBtn: "Companies & Entrepreneurs",
-    jobseekerBtn: "Job seekers",
-
-    modeCompany: "Login for companies & entrepreneurs",
-    modeJobseeker: "Login for job seekers",
-
-    emailPlaceholder: "Email",
-    passwordPlaceholder: "Password",
-
-    // Loading states
-    checkingSession: "Checking...",
-    buttonLoading: "Logging in...",
-
-    // Alerts / Errors
-    alertErrorTitle: "Error",
-    alertFillFields: "Please enter a valid email and password.",
-    alertLoginFailed:
-      "Couldn't log in. Please check your details and try again.",
-    cooldownMsg: "Please wait a moment and try again.",
-    noSessionMsg:
-      "Signed in but no session was returned. Your email may be unverified or sign-in settings changed.",
-    bannedMsg: "This account is suspended. Please contact support.",
-
-    // Buttons / CTAs
-    buttonCompany: "Login as Company/Entrepreneur",
-    buttonJobseeker: "Login",
-
-    dividerText: "OR",
-    registerText: "Create a new account",
-    backToHome: "Back to home",
-    forgotPassword: "Forgot your password?",
+  "common": {
+    "actions": {
+      "back": "Back",
+      "close": "Close",
+      "ok": "OK",
+      "refresh": "Refresh"
+    },
+    "alert": {
+      "errorTitle": "Error",
+      "warningTitle": "Notice"
+    },
+    "all": "All",
+    "back": "Back",
+    "chooseProfessionSubtitle": "Choose the right profession to view applicants",
+    "commercialSoonMsg": "Commercial Ads will be available soon. Stay tuned!",
+    "commercialSoonTitle": "Available Soon",
+    "currency": {
+      "kd": "KD"
+    },
+    "error": "Error",
+    "errorTitle": "Error",
+    "errors": {
+      "account_exists": "An account with this email already exists. Please log in instead.",
+      "delete_account_failed": "We could not delete your account now. Please try again.",
+      "generic": "Something went wrong. Please try again.",
+      "internal_error": "Server error. Please try again later.",
+      "invalid_password_format": "Password format is invalid.",
+      "invalid_token": "Your session is invalid or expired. Please log in again.",
+      "method_not_allowed": "This action is not allowed.",
+      "missing_auth": "You need to be logged in to continue.",
+      "no_active_plan": "No active plan is available right now. Please try later.",
+      "payload_too_large": "The submitted data is too large. Reduce attachments and retry.",
+      "payment_gateway_error": "Payment gateway is temporarily unavailable. Try again shortly.",
+      "payment_init_failed": "Could not start payment. Please retry.",
+      "profile_update_failed": "Could not save profile updates. Please retry.",
+      "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "validation_error": "Please review your input and fix the highlighted fields.",
+      "wrong_password": "Incorrect current password. Please try again."
+    },
+    "invalidSector": "Invalid sector",
+    "loading": "loading...",
+    "ok": "ok",
+    "otherProfession": "Other profession",
+    "readOnly": "Read-only",
+    "searchProfessionPlaceholder": "Search for a profession...",
+    "success": "Success",
+    "successTitle": "Success",
+    "unexpected": "An unexpected error occurred. Please try again.",
+    "unknownSector": "Unknown sector",
+    "unspecified": "Unspecified"
   },
-
-  // ✅ English
-  register: {
-    // Titles / Subtitles
-    title: "Create Account",
-    subtitleCompany: "Create a company account to start posting jobs and ads.",
-    subtitleJobseeker: "Create a job seeker account to apply easily.",
-
-    // Placeholders
-    fullNamePlaceholder: "Full name",
-    companyNamePlaceholder: "Company name",
-    emailPlaceholder: "Email",
-    passwordPlaceholder: "Password",
-    confirmPasswordPlaceholder: "Confirm password",
-    nationalityPlaceholder: "Nationality",
-    countryPlaceholder: "Country of Residency",
-    selectNationalityTitle: "Select Nationality",
-    selectCountryTitle: "Select Country of Residency",
-    dropdownSearch: "Search...",
-
-    // Buttons / CTAs
-    buttonCompany: "Create Company Account",
-    buttonJobseeker: "Create Job Seeker Account",
-    loginCta: "Already have an account? Log in",
-    backToHome: "Back",
-
-    // Divider
-    dividerText: "OR",
-
-    // ✅ Terms checkbox/text
-    acceptTerms: "I agree to the Terms & Conditions",
-    mustAcceptTerms:
-      "You must accept the Terms & Conditions before creating an account.",
-
-    // Terms text
-    termsTextPart1: "By creating an account, you agree to ",
-    termsLink: "Terms & Conditions",
-    termsTextPart2: " and the usage policy.",
-
-    // Alerts / Messages
-    alertGenericError:
-      "Couldn't create the account. Please check your details and try again.",
-    alertErrorTitle: "Error",
-    alertFillJobseeker: "Please fill in all required fields.",
-    alertFillCompany: "Please fill in all required fields.",
-    alertPasswordTooShort: "Password is too short (minimum 6 characters).",
-    alertPasswordMismatch: "Password confirmation does not match.",
-    cooldownMsg: "Please wait a moment and try again.",
-    alertSuccessTitle: "Done",
-    alertSuccessMsg: "Account created successfully.",
-    alertSuccessGoLogin: "Continue",
-    partialSetupMsg:
-      "Your account was created, but some setup steps failed. Please try logging in again.",
-    verifyEmailMsg:
-      "Account created. Please verify your email to activate the account, then log in.",
+  "commoon": {
+    "actions": {
+      "back": "Back",
+      "ok": "OK"
+    },
+    "alert": {
+      "errorTitle": "Error",
+      "warningTitle": "Warning"
+    }
   },
-  termSs: {
-    header: { title: "Terms & Conditions" },
-    accept: {
-      button: "I agree to the Terms & Conditions",
-      accepted: "Accepted",
-      saving: "Saving...",
-      alreadyAccepted: "Your acceptance of the terms has been saved.",
-      loginRequired: "Please log in first to complete the acceptance.",
-      failed: "Failed to save acceptance. Please try again.",
-      successTitle: "Done",
-      successMsg: "Your acceptance has been saved successfully.",
-    },
+  "companies": {
+    "sectorsSelect": {
+      "availableSectors": "Available Sectors",
+      "headerTitle": "Select Sector (Companies)",
+      "subtitleAll": "Choose a sector to view all applicants",
+      "subtitleExtra": "Choose a sector to view applicants for extra jobs",
+      "subtitleInside": "Choose a sector to view applicants inside Kuwait",
+      "subtitleOutside": "Choose a sector to view applicants coming from outside Kuwait"
+    }
   },
-  // ✅ English
-  adDetails: {
-    basicInfoTitle: "Personal Information",
-    fullNameLabel: "Full name",
-    phoneLabel: "Phone",
-    emailLabel: "Email",
-    ageLabel: "Age",
-    nationalityLabel: "Nationality",
-    yearsExpLabel: "Years of experience",
-    jobTitleLabel: "Job title",
-    shortCvTitle: "Short bio",
-    attachmentsTitle: "Attachments",
-
-    cvTitle: "Resume (CV)",
-    certificatesTitle: "Certificates / Attachments",
-    noAttachments: "No attachments",
-    certAttached: "Attachment",
-
-    preview: "Preview",
-    download: "Download",
-
-    downloadSuccessTitle: "Downloaded",
-    downloadSuccessMessage: "File saved successfully.",
-    downloadErrorTitle: "Download failed",
-    downloadErrorMessage: "Something went wrong while downloading the file.",
-
-    fallbackName: "No name",
-    defaultJobRole: "Unknown",
-    defaultAge: "Unknown",
-    defaultNationality: "Unknown",
-    defaultYearsExp: "Unknown",
-    defaultShortCv: "No bio provided.",
-
-    webOpenedMsg:
-      "Opened in the browser. Use the browser Download button to save it.",
-
-    shiftTypeLabel: "Shift type",
-    shiftTypeFallback: "Unknown",
+  "companiesSectorPick": {
+    "v2": {
+      "availableSectors": "Available Sectors",
+      "headerTitle": "Select Sector (Companies)",
+      "sector": {
+        "accounting": "Accounting Sector",
+        "beauty": "Beauty & Salon Sector",
+        "construction": "Construction Sector",
+        "delivery": "Delivery & Drivers Sector",
+        "education": "Education Sector",
+        "engineering": "Engineering Sector",
+        "food": "Restaurants & Hotels Sector",
+        "legal": "Legal Sector",
+        "medical": "Medical Services Sector",
+        "other": "Other Sectors",
+        "social_media": "Social Media & Digital Marketing Sector",
+        "technicians": "Auto & Bike Technicians Sector"
+      },
+      "subtitle": {
+        "all": "Choose a sector to view all applicants",
+        "extra": "Choose a sector to view applicants for extra/part-time jobs",
+        "gcc": "Pick a sector to browse GCC citizens applications",
+        "inside": "Choose a sector to view applicants inside {{country}}",
+        "no_nationality": "Pick a sector to browse no-nationality applications",
+        "outside": "Choose a sector to view applicants from outside {{country}} to work in {{country}}",
+        "saudi": "Pick a sector to browse Saudi citizens applications"
+      }
+    }
   },
-
-  // ✅ English
-  applicants: {
-    sectorFallback: "Selected sector",
-    selectedProfessionFallback: "Selected profession",
-
-    headerInside: "Applicants inside {{country}}",
-    headerOutside:
-      "Applicants outside {{country}} (for work inside {{country}})",
-    headerExtra: "Extra shift applicants inside {{country}}",
-    headerAll: "All applicants (Inside + Outside + Extra shift)",
-
-    searchPlaceholder: "Search by nationality...",
-    metaNationalityPrefix: "Nationality: ",
-
-    filterPinnedTitle: "Filter by featured",
-    filterPinnedAll: "All (featured)",
-    filterPinnedAllLabel: "All (featured & not featured)",
-    filterPinnedPinned: "Featured only",
-    filterPinnedOnlyLabel: "Featured only",
-    filterPinnedNotPinned: "Not featured only",
-    filterPinnedNotLabel: "Not featured only",
-
-    yearsMenuTitle: "Years inside {{country}}",
-    yearsAll: "All years",
-    yearsInsidePrefix: "Inside {{country}} {{years}} years",
-    badgeYearsDefault: "Years not specified",
-
-    nationalityMenuTitle: "Filter by country / nationality",
-    nationalityAll: "All nationalities",
-
-    pinnedLabel: "Featured",
-
-    // ✅ used in code but missing
-    defaultName: "No name",
-    adTitleFallback: "No ad title",
-    emptyState: "No matching applicants right now.",
-
-    // optional
-    shiftAll: "Shift: All",
-    shiftMorning: "Shift: Morning",
-    shiftEvening: "Shift: Evening",
+  "countries": {
+    "AE": "United Arab Emirates",
+    "AU": "Australia",
+    "BD": "Bangladesh",
+    "BH": "Bahrain",
+    "CA": "Canada",
+    "DE": "Germany",
+    "DZ": "Algeria",
+    "EG": "Egypt",
+    "ES": "Spain",
+    "ET": "Ethiopia",
+    "FR": "France",
+    "GB": "United Kingdom",
+    "GH": "Ghana",
+    "IN": "India",
+    "IQ": "Iraq",
+    "IR": "Iran",
+    "IT": "Italy",
+    "JO": "Jordan",
+    "KE": "Kenya",
+    "KW": "Kuwait",
+    "LB": "Lebanon",
+    "LK": "Sri Lanka",
+    "MA": "Morocco",
+    "NG": "Nigeria",
+    "NP": "Nepal",
+    "NZ": "New Zealand",
+    "OM": "Oman",
+    "PH": "Philippines",
+    "PK": "Pakistan",
+    "QA": "Qatar",
+    "SA": "Saudi Arabia",
+    "SY": "Syria",
+    "TN": "Tunisia",
+    "TR": "Turkey",
+    "US": "United States",
+    "YE": "Yemen"
   },
-
-  common: {
-    loading: "loading...",
-    error: "Error", // ← ناقص
-
-    ok: "ok",
-    errorTitle: "Error",
-    successTitle: "Success",
-    success: "Success",
-    errors: {
-      generic: "Something went wrong. Please try again.",
-      unexpected: "An unexpected error occurred. Please try again.",
-      account_exists:
-        "An account with this email already exists. Please log in instead.",
-      payment_init_failed: "Could not start payment. Please retry.",
-      payment_gateway_error:
-        "Payment gateway is temporarily unavailable. Try again shortly.",
-      delete_account_failed:
-        "We could not delete your account now. Please try again.",
-      wrong_password: "Incorrect current password. Please try again.",
-      invalid_password_format: "Password format is invalid.",
-      invalid_token: "Your session is invalid or expired. Please log in again.",
-      missing_auth: "You need to be logged in to continue.",
-      validation_error:
-        "Please review your input and fix the highlighted fields.",
-      payload_too_large:
-        "The submitted data is too large. Reduce attachments and retry.",
-      profile_update_failed: "Could not save profile updates. Please retry.",
-      method_not_allowed: "This action is not allowed.",
-      no_active_plan:
-        "No active plan is available right now. Please try later.",
-      rate_limited:
-        "Too many attempts. Please wait a few minutes and try again.",
-      internal_error: "Server error. Please try again later.",
+  "editProfile": {
+    "actions": {
+      "save": "Save changes"
     },
-
-    // merged: chooseProfession + currency/actions (was duplicated)
-    chooseProfessionSubtitle: "Choose the right profession to view applicants",
-    searchProfessionPlaceholder: "Search for a profession...",
-    invalidSector: "Invalid sector",
-    unknownSector: "Unknown sector",
-    otherProfession: "Other profession",
-
-    currency: { kd: "KD" },
-    actions: { close: "Close", ok: "OK", back: "Back" },
-
-    alert: { warningTitle: "Notice", errorTitle: "Error" },
-    back: "Back",
+    "alerts": {
+      "emailAuthUpdateFailed": "Couldn't update email in authentication. Please try again.",
+      "emailInvalid": "Please enter a valid email address.",
+      "emailNeedsVerification": "Email change requested. You may need to verify your new email.",
+      "enterFullName": "Please enter your full name.",
+      "phoneInvalid": "Please enter a valid phone number.",
+      "saveError": "An error occurred while saving changes. Please try again.",
+      "savedMsg": "Your profile has been updated successfully.",
+      "savedTitle": "Saved"
+    },
+    "card": {
+      "hint": "You can edit your name, phone number, and username at any time.",
+      "title": "Account Details"
+    },
+    "fields": {
+      "bioLabel": "About You",
+      "bioPlaceholder": "Tell us about yourself...",
+      "cantEditEmail": "Email can't be edited",
+      "cantEditPhone": "Phone number can't be edited",
+      "cityCountryLabel": "City / Country",
+      "cityCountryPlaceholder": "City / Country",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Enter your email",
+      "emailReadOnlyLabel": "Email (read-only)",
+      "experienceLabel": "Years of Experience",
+      "experiencePlaceholder": "Years of Experience",
+      "firstNameLabel": "First Name",
+      "firstNamePlaceholder": "First Name",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "Enter your full name",
+      "githubLabel": "GitHub",
+      "githubPlaceholder": "GitHub URL",
+      "jobTitleLabel": "Job Title",
+      "jobTitlePlaceholder": "Job Title",
+      "lastNameLabel": "Last Name",
+      "lastNamePlaceholder": "Last Name",
+      "linkedinLabel": "LinkedIn",
+      "linkedinPlaceholder": "LinkedIn URL",
+      "phoneLabel": "Phone number",
+      "phonePlaceholder": "Enter your phone number",
+      "skillsLabel": "Skills",
+      "skillsPlaceholder": "Skills (comma separated)",
+      "usernameLabel": "Username (optional)",
+      "usernamePlaceholder": "e.g., vendar_kuwait"
+    },
+    "headerTitle": "Edit Profile",
+    "notes": {
+      "emailReadOnly": "Email is linked to your login account (Auth) and can't be edited from the profile page.",
+      "phoneReadOnly": "Your phone number is tied to verification/policies and can't be changed here.",
+      "policy": "Note: Some fields are read-only based on app policy to avoid conflicts (Auth vs Profile)."
+    },
+    "redirectLoading": "Redirecting to the login page..."
   },
-
-  sectors: {
-    construction: {
-      title: "Construction Sector",
-      groups: {
-        concrete_structure: "Concrete & Structure",
-        rebar_steel: "Rebar & Steel Fixing",
-        masonry_plaster: "Masonry & Plastering",
-        interior_finishing: "Interior Finishing",
-        mep_plumbing_electrical_ac: "Plumbing, Electrical & AC",
-        facades_aluminum_glass: "Facades, Aluminum & Glass",
-        safety_site_management: "Safety & Site Organization",
-        warehouses_site_support: "Warehouses & Site Support",
-      },
-      professions: {
-        concrete_pourer: "Concrete pourer",
-        formwork_carpenter_columns_slabs:
-          "Formwork carpenter (columns & slabs)",
-        concrete_structure_carpenter: "Concrete structure carpenter",
-        concrete_formwork_worker: "Concrete formwork worker",
-        concrete_foreman: "Concrete foreman",
-        foundations_worker: "Foundations worker",
-        foundation_excavator_operator: "Foundation excavator operator",
-
-        rebar_foundations: "Rebar fixer (foundations)",
-        rebar_columns_slabs: "Rebar fixer (columns & slabs)",
-        steel_foreman: "Steel foreman",
-        rebar_tying_worker: "Rebar tying worker",
-
-        block_mason: "Block mason",
-        insulated_brick_mason: "Insulated brick mason",
-        interior_plasterer: "Interior plasterer",
-        exterior_plasterer: "Exterior plasterer",
-        facade_stone_installer: "Facade stone installer",
-        plasterer_qassar: "Plasterer",
-
-        interior_painter: "Interior painter",
-        exterior_painter: "Exterior painter",
-        wallpaper_technician: "Wallpaper technician",
-        gypsum_board_technician: "Drywall (gypsum board) technician",
-        gypsum_decor_technician: "Gypsum decor technician",
-        doors_finish_carpenter: "Door finishing carpenter",
-        cabinets_carpenter: "Cabinet/kitchen carpenter",
-        tiles_floor_technician: "Floor tiles technician",
-        tiles_bathroom_technician: "Bathroom tiles technician",
-        marble_granite_technician: "Marble & granite technician",
-
-        plumber_rough_in: "Plumber (rough-in)",
-        plumber_final_install: "Plumber (final installation)",
-        building_electrician_rough_in: "Building electrician (rough-in)",
-        switchboard_electrician: "Switchboard electrician",
-        fire_alarm_technician: "Fire alarm technician",
-        central_ac_technician: "Central AC technician",
-        split_ac_technician: "Split AC technician",
-        elevator_installer: "Elevator installer",
-        elevator_maintenance: "Elevator maintenance technician",
-
-        aluminum_windows_doors: "Aluminum windows & doors technician",
-        sliding_glass_doors: "Sliding glass doors technician",
-        glass_facade_technician: "Glass facade technician",
-        cladding_facade_technician: "Cladding facade technician",
-        stainless_handrail_technician: "Stainless handrail technician",
-
-        osh_safety_officer: "Occupational safety officer",
-        site_cleanliness_supervisor: "Site cleanliness supervisor",
-        construction_site_guard: "Construction site guard",
-        debris_removal_supervisor: "Construction debris removal supervisor",
-
-        construction_material_storekeeper: "Construction materials storekeeper",
-        site_material_receiver: "Site materials receiver",
-        custody_controller: "Custody controller",
-        site_clerk: "Site clerk",
-        assistant_site_supervisor: "Assistant site supervisor",
-      },
-    },
-
-    medical: {
-      title: "Medical Services Sector",
-      groups: {
-        doctors: "Doctors",
-        nursing: "Nursing",
-        labs_imaging: "Labs & Imaging",
-        pharmacy: "Pharmacy",
-        rehab_support: "Rehabilitation & Allied Health",
-        medical_admin: "Medical Administration",
-      },
-      professions: {
-        internal_medicine_doctor: "Internal medicine doctor",
-        pediatric_doctor: "Pediatrician",
-        obgyn_doctor: "Obstetrics & Gynecology doctor",
-        dentist: "Dentist",
-        dermatologist: "Dermatologist",
-        emergency_doctor: "Emergency doctor",
-        icu_doctor: "Intensive care doctor",
-        anesthesiologist: "Anesthesiologist",
-        radiologist: "Radiologist",
-
-        general_nurse: "General nurse",
-        icu_nurse: "ICU nurse",
-        er_nurse: "ER nurse",
-        or_nurse: "Operating room nurse",
-        pediatric_nurse: "Pediatric nurse",
-        nursing_assistant: "Nursing assistant",
-        elderly_care_assistant: "Elderly care assistant",
-
-        lab_technician: "Lab technician",
-        blood_bank_specialist: "Blood bank specialist",
-        radiology_technician: "Radiology technologist",
-        mri_technician: "MRI technologist",
-        ultrasound_technician: "Ultrasound technologist",
-        medical_sterilization_technician: "Medical sterilization technician",
-
-        pharmacist: "Pharmacist",
-        pharmacy_assistant: "Pharmacy assistant",
-        pharmacy_warehouse_technician: "Pharmacy warehouse technician",
-
-        physiotherapist: "Physiotherapist",
-        physiotherapy_assistant: "Physiotherapy assistant",
-        clinical_dietitian: "Clinical dietitian",
-        speech_therapist: "Speech therapist",
-        audiologist: "Audiologist",
-
-        clinic_receptionist: "Clinic receptionist",
-        appointment_coordinator: "Appointment coordinator",
-        medical_records_clerk: "Medical records clerk",
-        medical_secretary: "Medical secretary",
-        medical_center_manager: "Medical center manager",
-      },
-    },
-
-    delivery: {
-      title: "Delivery & Drivers Sector",
-      groups: {
-        drivers_delivery: "Drivers & Delivery",
-        fleet_ops: "Fleet Operations",
-        warehouse_sorting: "Warehousing & Sorting",
-        heavy_transport: "Heavy Equipment & Transport",
-      },
-      professions: {
-        delivery_driver_bike: "Delivery driver (bike)",
-        delivery_driver_car: "Delivery driver (car)",
-        courier_van_driver: "Courier van driver",
-        staff_bus_driver: "Staff bus driver",
-        school_bus_driver: "School bus driver",
-        private_driver: "Private driver",
-
-        dispatcher: "Delivery dispatcher",
-        fleet_supervisor: "Fleet supervisor",
-        vehicle_tracking_officer: "Vehicle tracking officer",
-        delivery_data_entry: "Delivery orders data entry",
-        delivery_customer_service: "Delivery customer service",
-
-        parcel_sorter: "Parcel sorter",
-        loader_unloader: "Loader / unloader",
-        shipping_storekeeper: "Shipping storekeeper",
-        forklift_operator: "Forklift operator",
-        returns_officer: "Returns officer",
-
-        tower_crane_operator: "Tower crane operator",
-        mobile_crane_operator: "Mobile crane operator",
-        water_tanker_driver: "Water tanker driver",
-        truck_dump_driver: "Truck / dump driver",
-        concrete_mixer_driver: "Concrete mixer driver",
-      },
-    },
-
-    food: {
-      title: "Restaurants & Hotels Sector",
-      groups: {
-        kitchen_prep: "Kitchen & Prep",
-        coffee_drinks: "Coffee & Drinks",
-        dining_service: "Dining & Guest Service",
-        hotel_frontdesk: "Hotel Front Desk",
-        housekeeping_cleaning: "Housekeeping & Cleaning",
-        management_ops: "Management & Operations",
-      },
-      professions: {
-        head_chef: "Head chef",
-        sous_chef: "Sous chef",
-        pastry_chef: "Pastry chef",
-        dessert_chef: "Dessert chef",
-        grill_chef: "Grill chef",
-        assistant_chef: "Assistant chef",
-        prep_worker: "Prep worker",
-
-        barista: "Barista",
-        juice_maker: "Juice maker",
-        drinks_preparer: "Cold & hot drinks preparer",
-
-        waiter: "Waiter",
-        floor_captain: "Floor captain",
-        floor_supervisor: "Floor supervisor",
-        hostess: "Host / hostess",
-        hotel_room_service: "Hotel room service attendant",
-
-        hotel_receptionist: "Hotel receptionist",
-        reservations_agent: "Reservations agent",
-        concierge: "Concierge",
-        bellboy: "Bellboy",
-
-        hotel_room_cleaner: "Hotel room cleaner",
-        housekeeping_supervisor: "Housekeeping supervisor",
-        dishwasher: "Dishwasher",
-        kitchen_cleaner: "Kitchen cleaner",
-
-        restaurant_manager: "Restaurant manager",
-        assistant_restaurant_manager: "Assistant restaurant manager",
-        branch_manager: "Branch manager",
-        restaurant_accountant: "Restaurant accountant",
-        social_media_officer_restaurant:
-          "Social media officer (restaurant/hotel)",
-      },
-    },
-
-    education: {
-      title: "Education Sector",
-      groups: {
-        teaching: "Teaching",
-        student_support: "Student Support",
-        school_admin: "School Administration",
-      },
-      professions: {
-        kindergarten_teacher: "Kindergarten teacher",
-        primary_teacher: "Primary teacher",
-        arabic_teacher: "Arabic teacher",
-        english_teacher: "English teacher",
-        math_teacher: "Math teacher",
-        science_teacher: "Science teacher",
-        computer_teacher: "Computer teacher",
-        private_tutor: "Private tutor",
-
-        student_counselor: "Student counselor",
-        school_psychologist: "School psychologist",
-        special_education_specialist: "Special education specialist",
-        librarian: "Librarian",
-        activities_supervisor: "Activities supervisor",
-
-        school_principal: "School principal",
-        vice_principal: "Vice principal",
-        school_secretary: "School secretary",
-        admissions_officer: "Admissions officer",
-        school_accountant: "School accountant",
-      },
-    },
-
-    beauty: {
-      title: "Beauty & Salons Sector",
-      groups: {
-        women_beauty: "Women's Beauty",
-        men_salon: "Men's Salon",
-        reception_ops: "Reception & Operations",
-      },
-      professions: {
-        womens_hairdresser: "Women's hairdresser",
-        hairstylist: "Hairstylist",
-        makeup_artist: "Makeup artist",
-        nail_technician: "Nail technician",
-        brow_lash_specialist: "Brow & lash specialist",
-        massage_therapist: "Massage therapist",
-        henna_artist: "Henna artist",
-        skincare_specialist: "Skincare specialist",
-
-        barber: "Barber",
-        mens_manicure_pedicure: "Men's manicure & pedicure",
-        kids_barber: "Kids barber",
-        mens_massage_therapist: "Massage therapist",
-
-        salon_receptionist: "Salon receptionist",
-        salon_cashier: "Salon cashier",
-        social_media_officer_salon: "Social media officer",
-        salon_cleaner: "Salon cleaner",
-      },
-    },
-
-    accounting: {
-      title: "Accounting Sector",
-      groups: {
-        general_accounting: "General Accounting",
-        audit_compliance: "Audit & Compliance",
-        finance_analysis: "Finance & Analysis",
-      },
-      professions: {
-        general_accountant: "Accountant",
-        assistant_accountant: "Assistant accountant",
-        payroll_accountant: "Payroll accountant",
-        cost_accountant: "Cost accountant",
-        inventory_accountant: "Inventory accountant",
-        sales_accountant: "Sales accountant",
-        procurement_accountant: "Procurement accountant",
-
-        internal_auditor: "Internal auditor",
-        external_auditor: "External auditor",
-        compliance_officer: "Compliance officer",
-
-        financial_analyst: "Financial analyst",
-        finance_manager: "Finance manager",
-        chief_accountant: "Chief accountant",
-      },
-    },
-
-    legal: {
-      title: "Legal Sector",
-      groups: {
-        law: "Law",
-        legal_support: "Legal Support",
-        government_relations: "Government Relations",
-      },
-      professions: {
-        civil_lawyer: "Civil lawyer",
-        commercial_lawyer: "Commercial lawyer",
-        labor_lawyer: "Labor lawyer",
-        corporate_lawyer: "Corporate lawyer",
-        legal_consultant: "Legal consultant",
-
-        legal_assistant: "Legal assistant",
-        law_office_secretary: "Law office secretary",
-        court_runner: "Court runner",
-        case_archive_clerk: "Case archive clerk",
-
-        government_liaison: "Government liaison",
-        licensing_officer: "Licensing officer",
-        residency_permit_runner: "Residency & permits runner",
-      },
-    },
-
-    engineering: {
-      title: "Engineering Sector",
-      groups: {
-        civil_engineering: "Civil Engineering",
-        architecture: "Architecture",
-        mep: "MEP (Mechanical/Electrical/HVAC)",
-        software_networks: "Software & Networks",
-        engineering_management: "Engineering Management",
-      },
-      professions: {
-        civil_structural_engineer: "Civil structural engineer",
-        civil_infrastructure_engineer: "Civil infrastructure engineer",
-        qa_engineer_projects: "Project QA engineer",
-        quantity_surveyor: "Quantity surveyor",
-
-        architect: "Architect",
-        interior_designer: "Interior designer",
-        facade_engineer: "Facade engineer",
-        decor_engineer: "Decor designer",
-
-        hvac_mechanical_engineer: "HVAC mechanical engineer",
-        plumbing_engineer: "Plumbing engineer",
-        electrical_building_engineer: "Electrical building engineer",
-        fire_engineer: "Fire protection engineer",
-        elevator_engineer: "Elevator engineer",
-
-        software_engineer: "Software engineer",
-        network_engineer: "Network engineer",
-        systems_engineer: "Systems engineer",
-        information_security_engineer: "Information security engineer",
-        data_engineer: "Data engineer",
-
-        engineering_project_manager: "Engineering project manager",
-        engineering_documents_coordinator: "Engineering document coordinator",
-      },
-    },
-
-    technicians: {
-      title: "Auto & Bike Technicians Sector",
-      groups: {
-        auto_technicians: "Auto Technicians",
-        bike_technicians: "Motorcycle & E-Bike Technicians",
-        electromechanical: "Electromechanical",
-      },
-      professions: {
-        auto_mechanic: "Auto mechanic",
-        auto_electrician: "Auto electrician",
-        car_diagnostics_technician: "Car diagnostics technician",
-        engine_gearbox_technician: "Engine & gearbox technician",
-        car_ac_technician: "Car AC technician",
-        tire_puncture_technician: "Tire & puncture technician",
-
-        motorcycle_mechanic: "Motorcycle mechanic",
-        e_scooter_technician: "E-scooter technician",
-        bike_tire_technician: "Motorbike tire technician",
-
-        light_industrial_electrician: "Light industrial electrician",
-        light_equipment_mechanic: "Light equipment mechanic",
-      },
-    },
-
-    social_media: {
-      title: "Social Media & Digital Marketing Sector",
-      groups: {
-        accounts_content: "Accounts & Content",
-        design_graphics: "Design & Graphics",
-        paid_ads_analytics: "Paid Ads & Analytics",
-        photo_video_production: "Photo/Video Production",
-      },
-      professions: {
-        social_media_manager: "Social media manager",
-        social_accounts_manager: "Social accounts manager",
-        content_creator: "Content creator",
-        arabic_copywriter: "Arabic copywriter",
-        bilingual_copywriter: "Arabic/English copywriter",
-        community_responder: "Community responder",
-        campaign_coordinator: "Social media campaign coordinator",
-
-        graphic_designer: "Graphic designer",
-        social_posts_designer: "Social posts designer",
-        motion_graphics_designer: "Motion graphics designer",
-        social_video_editor: "Social media video editor",
-        digital_ads_designer: "Digital ads designer",
-
-        paid_ads_fb_ig_specialist: "Paid ads specialist (Facebook/Instagram)",
-        paid_ads_snap_tiktok_specialist:
-          "Paid ads specialist (Snapchat/TikTok)",
-        digital_marketing_generalist: "Digital marketing specialist",
-        ads_data_analyst: "Ads data analyst",
-        campaign_optimization_specialist: "Campaign optimization specialist",
-
-        product_photographer: "Product photographer",
-        social_videographer: "Social media videographer",
-        events_photographer: "Events photographer",
-        short_content_director: "Short-form content director",
-        lighting_assistant: "Photography & lighting assistant",
-      },
-    },
-
-    other: {
-      title: "Other Sectors",
-      groups: {
-        retail: "Retail",
-        office_admin: "Office & Administration",
-        maintenance_services: "Maintenance & Services",
-      },
-      professions: {
-        showroom_sales: "Showroom sales",
-        cashier: "Cashier",
-        shelf_stocker: "Shelf stocker",
-        sales_representative: "Sales representative",
-
-        receptionist: "Receptionist",
-        secretary: "Secretary",
-        admin_assistant: "Administrative assistant",
-        hr_officer: "HR officer",
-        customer_service: "Customer service representative",
-        data_entry: "Data entry",
-        graphic_designer_office: "Graphic designer",
-
-        ac_technician: "AC technician",
-        building_electrician: "Building electrician",
-        plumber: "Plumber",
-        maintenance_carpenter: "Maintenance carpenter",
-        building_cleaner: "Building cleaner",
-        security_guard: "Security guard",
-      },
-    },
+  "forgotPassword": {
+    "alertConfirmNotMatch": "Passwords do not match.",
+    "alertEmailInvalid": "Please enter a valid email address.",
+    "alertErrorTitle": "Error",
+    "alertFillAll": "Please fill in all fields.",
+    "alertGenericError": "An unexpected error occurred. Please try again.",
+    "alertNewTooShort": "New password must be at least 6 characters.",
+    "alertSuccessGoLogin": "Log in",
+    "alertSuccessTitle": "Done",
+    "alertWarningTitle": "Warning",
+    "backToRequest": "Back to sending the link",
+    "confirmPasswordLabel": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter the new password",
+    "cooldownMsg": "Please wait a moment before trying again.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Enter the email linked to your account",
+    "hint": "Enter your email and we’ll send you a recovery link.",
+    "newPasswordLabel": "New password",
+    "newPasswordPlaceholder": "Enter a new password",
+    "passwordUpdatedMsg": "Password updated successfully. Please log in again.",
+    "recoverTitle": "Recover your account",
+    "recoveryLinkInvalid": "The recovery link is invalid or expired. Please request a new one.",
+    "recoveryReady": "Recovery link verified. You can now set a new password.",
+    "recoverySessionMissing": "Recovery session not found. Please open the recovery link from your email first.",
+    "resetButton": "Change password",
+    "safeSuccessMsg": "If this email is registered with us, a password reset link will be sent shortly.",
+    "sendLinkBtn": "Send recovery link",
+    "setNewHint": "Create a new password now.",
+    "setNewTitle": "Set a new password",
+    "title": "Forgot Password"
   },
-
-  companies: {
-    sectorsSelect: {
-      headerTitle: "Select Sector (Companies)",
-      availableSectors: "Available Sectors",
-      subtitleAll: "Choose a sector to view all applicants",
-      subtitleExtra: "Choose a sector to view applicants for extra jobs",
-      subtitleOutside:
-        "Choose a sector to view applicants coming from outside Kuwait",
-      subtitleInside: "Choose a sector to view applicants inside Kuwait",
-    },
+  "forms": {
+    "all": "All",
+    "emirate": "Emirate",
+    "governorate": "Governorate",
+    "selectEmirate": "Select Emirate",
+    "selectGovernorate": "Select Governorate"
   },
-
-  jobs: {
-    applicants: {
-      headerTitle: "Job Applicants",
-      emptyTitle: "No applicants yet",
-      totalApplicants: "Total applicants",
-      pending: "Pending",
-      reviewed: "Reviewed",
-      accepted: "Accepted",
-      rejected: "Rejected",
-
-      emailBtn: "Email",
-      callBtn: "Call",
-
-      bio: "Bio",
-      experience: "Experience",
-      education: "Education",
-      skills: "Skills",
-
-      appliedPrefix: "Applied",
-      jobNotFound: "Job not found",
-      notAuthorized: "You are not authorized to access this page",
-
-      errorTitle: "Error",
-      phoneAppError: "Unable to open the phone app",
-      emailAppError: "Unable to open the email app",
-
-      time: {
-        today: "Today",
-        yesterday: "Yesterday",
-        daysAgo: "{{n}} days ago",
-        weeksAgo: "{{n}} weeks ago",
-        monthsAgo: "{{n}} months ago",
+  "globalFilter": {
+    "all": "All",
+    "apply": "Apply",
+    "close": "Close filters",
+    "filterProfession": "Filter profession",
+    "mainSector": "Main sector",
+    "open": "Filters",
+    "profession": "Profession",
+    "reset": "Reset",
+    "subSector": "Sub sector",
+    "title": "Smart filters"
+  },
+  "home": {
+    "TEST": "sentence - hire candidates directly",
+    "appSubtitle": "Hiring Platform",
+    "appTitle": "Direct Jobs App",
+    "applyNow": "Apply Now",
+    "applyOverseas": "Apply Overseas",
+    "browseNow": "Browse Now",
+    "chooseAccountType": "Choose account type",
+    "companies": "Companies & Business Owners",
+    "companies_desc": "Browse available professions and applicants",
+    "guest": "Guest",
+    "jobSeeker_inside": "Apply for jobs inside {{country}}",
+    "jobSeeker_inside_desc": "Browse jobs and apply directly",
+    "jobSeeker_outside": "Jobs in {{country}} (Outside {{country}} Applicants)",
+    "jobSeeker_outside_desc": "Apply from abroad for jobs in {{country}}",
+    "jobSeeker_partTime": "Part-time jobs in {{country}}",
+    "jobSeeker_partTime_d": "With a temporary work permit",
+    "jobSeeker_partTime_desc": "Morning / Evening shifts",
+    "jobSeekersSection": "Job Seekers",
+    "leadingCompaniesBadge": "Visitors to leading companies on the Direct Jobs App {{n}}",
+    "loginBtn": "Login",
+    "partTime": "Part-Time",
+    "servicesMarketplace": "Services Marketplace",
+    "servicesMarketplaceSub": "Browse services or post your service",
+    "uploadCvBtn": "Upload CV",
+    "uploadCvGcc": "Upload your CV\n(GCC Citizens)",
+    "uploadCvNoNationality": "Upload your CV\n(No-Nationality)",
+    "uploadCvSaudi": "Upload your CV\n(Saudi Citizens)",
+    "viewCompanies": "View Companies"
+  },
+  "jobSectorPick": {
+    "v2": {
+      "availableSectors": "Available sectors",
+      "headerTitle": "Select a sector",
+      "sector": {
+        "accounting": "Accounting",
+        "banking_money_exchange": "Banking & money exchange sector",
+        "beauty": "Beauty",
+        "construction": "Construction",
+        "delivery": "Delivery",
+        "education": "Education",
+        "engineering": "Engineering",
+        "food": "Food",
+        "legal": "Legal",
+        "medical": "Medical",
+        "other": "Other",
+        "security_guarding": "Security & guarding sector",
+        "social_media": "Social Media",
+        "technicians": "Technicians"
       },
+      "subtitle": {
+        "companyFallback": "Choose a sector",
+        "default": "Choose the right sector to view jobs / apply",
+        "gcc": "Select sector to upload CV - GCC Citizens",
+        "inside_kw": "Inside {{country}}",
+        "no_nationality": "Select sector to upload CV - No Nationality",
+        "outside_kw": "Outside {{country}} (to work in {{country}})",
+        "part_time_kw": "Part-time inside {{country}}",
+        "saudi": "Select sector to upload CV - Saudi Citizens"
+      }
+    }
+  },
+  "jobSeekerSectorsSelect": {
+    "availableSectors": "Available sectors",
+    "headerTitle": "Select a sector",
+    "subtitle": {
+      "companyFallback": "Choose a sector to view professions or applicants",
+      "default": "Choose a sector to browse available jobs",
+      "inside": "Choose a sector for jobs inside Kuwait",
+      "outside": "Choose a sector for hiring from outside Kuwait",
+      "partTime": "Choose a sector for part-time / extra jobs in Kuwait"
+    }
+  },
+  "jobs": {
+    "applicants": {
+      "accepted": "Accepted",
+      "appliedPrefix": "Applied",
+      "bio": "Bio",
+      "callBtn": "Call",
+      "education": "Education",
+      "emailAppError": "Unable to open the email app",
+      "emailBtn": "Email",
+      "emptyTitle": "No applicants yet",
+      "errorTitle": "Error",
+      "experience": "Experience",
+      "headerTitle": "Job Applicants",
+      "jobNotFound": "Job not found",
+      "notAuthorized": "You are not authorized to access this page",
+      "pending": "Pending",
+      "phoneAppError": "Unable to open the phone app",
+      "rejected": "Rejected",
+      "reviewed": "Reviewed",
+      "skills": "Skills",
+      "time": {
+        "daysAgo": "{{n}} days ago",
+        "monthsAgo": "{{n}} months ago",
+        "today": "Today",
+        "weeksAgo": "{{n}} weeks ago",
+        "yesterday": "Yesterday"
+      },
+      "totalApplicants": "Total applicants"
     },
-
-    application: {
-      submitFailed: "Failed to submit the request. Please try again.", // ← NEW
-
-      errors: {
-        missingJob: "Sector is not specified.", // ← NEW
-        customJobTitleRequired: "Please enter the job title.", // ← NEW
-        noPlan: "No plan available at the moment.", // ← NEW
-        invalidPhone: "Invalid phone number.", // ← NEW
-        required: "Please fill in all required fields.", // ← ناقص
+    "application": {
+      "alerts": {
+        "checkingImage": "Checking image…",
+        "checkingImageSub": "Content is being verified automatically before accepting the image.",
+        "chooseAdType": "Select an ad type (regular or premium) before confirming.",
+        "companyNotAllowed": "This account (company) is not allowed to create an ad.",
+        "imageCheckFailed": "Image check failed. Please try again.",
+        "imageRejectedBody": "Please choose a proper official photo.",
+        "imageRejectedTitle": "Image rejected",
+        "invalidEmail": "Invalid email address.",
+        "missingFields": "Please complete all required fields before confirming.",
+        "missingFullName": "Full name is required.",
+        "missingPhone": "Phone number is required.",
+        "sessionExpired": "Your session expired. Please log in again.",
+        "submittedBody": "Your ad was saved successfully. You can track it from Profile and My Ads.",
+        "submittedTitle": "Request submitted",
+        "titleError": "Error",
+        "titleNotice": "Notice",
+        "unexpected": "An unexpected error occurred while saving your ad."
       },
-      selectedJobFallback: "Selected job",
-
-      mode: {
-        inside: "Job application from inside Kuwait.",
-        outside: "Job application from outside Kuwait to work in Kuwait.",
-        partTime: "Part-time job application from inside Kuwait.",
+      "attachments": {
+        "addCerts": "Add certificates",
+        "attachCV": "Attach CV",
+        "avatarLabel": "Profile photo (optional)",
+        "certsLabel": "Certificates (optional)",
+        "changeAvatar": "Change photo",
+        "changeCV": "Change CV",
+        "chooseAvatar": "Choose photo",
+        "cvLabel": "CV (PDF / Word) (optional)"
       },
-
-      auth: {
-        loginToContinue: "Log in to continue",
-        loginHint:
-          "You must log in to protect your data and track your ad status.",
-        loginBtn: "Log in and continue",
+      "auth": {
+        "loginBtn": "Log in and continue",
+        "loginHint": "You must log in to protect your data and track your ad status.",
+        "loginToContinue": "Log in to continue"
       },
-
-      header: {
-        fillInfo:
-          "Fill your details and attach documents to complete the request",
+      "checking": {
+        "avatarCheck": "Checking profile photo…",
+        "certCheck": "Checking certificate…"
       },
-
-      sections: {
-        personal: "Personal information",
-        experience: "Experience & bio",
-        partTime: "Preferred part-time shift",
-        attachments: "Attachments",
-        duration: "Choose how long your ad is visible to companies",
+      "duration": {
+        "hint": "Choose only one type:",
+        "plan1m": "1 month (Premium)",
+        "plan2w": "2 weeks",
+        "premium": "Premium ad - 1 month / {{price}} {{currency}}",
+        "regular": "Regular ad - 2 weeks / {{price}} {{currency}}"
       },
-
-      fields: {
-        customJobTitleLabel: "Enter the job title you want",
-        customJobTitlePlaceholder:
-          "Example: Aluminum technician, Tow truck driver, Private Quran tutor...",
-        fullName: "Full name",
-        fullNamePlaceholder: "Enter your full name",
-        phone: "Phone number",
-        phonePlaceholder: "Your number without country code",
-        email: "Email",
-        emailPlaceholder: "you@mail.com",
-        age: "Age",
-        agePlaceholder: "Age",
-        nationality: "Nationality",
-        nationalityPlaceholder: "Choose nationality",
-        yearsExp: "Years of experience",
-        yearsExpPlaceholder: "Years",
-        bio: "Short bio (text)",
-        bioPlaceholder: "Briefly describe yourself… (max 200 chars)",
-        charsRemaining: "{{remaining}} of {{max}} characters remaining",
+      "errors": {
+        "customJobTitleRequired": "Please enter the job title.",
+        "invalidPhone": "Invalid phone number.",
+        "missingJob": "Sector is not specified.",
+        "noPlan": "No plan available at the moment.",
+        "required": "Please fill in all required fields."
       },
-
-      partTime: {
-        hint: "Choose only one:",
-        evening: "Evening part-time",
-        morning: "Morning part-time",
-        importantTitle: "Important notice",
-        importantBody:
-          "Both companies must approve a temporary work permit to avoid legal issues and remain compliant.",
+      "fields": {
+        "age": "Age",
+        "agePlaceholder": "Age",
+        "bio": "Short bio (text)",
+        "bioPlaceholder": "Briefly describe yourself… (max 200 chars)",
+        "charsRemaining": "{{remaining}} of {{max}} characters remaining",
+        "customJobTitleLabel": "Enter the job title you want",
+        "customJobTitlePlaceholder": "Example: Aluminum technician, Tow truck driver, Private Quran tutor...",
+        "email": "Email",
+        "emailPlaceholder": "you@mail.com",
+        "fullName": "Full name",
+        "fullNamePlaceholder": "Enter your full name",
+        "nationality": "Nationality",
+        "nationalityPlaceholder": "Choose nationality",
+        "partTimeType": "Part-time Type",
+        "phone": "Phone number",
+        "phonePlaceholder": "Your number without country code",
+        "yearsExp": "Years of experience",
+        "yearsExpPlaceholder": "Years"
       },
-
-      attachments: {
-        avatarLabel: "Profile photo (optional)",
-        chooseAvatar: "Choose photo",
-        changeAvatar: "Change photo",
-        cvLabel: "CV (PDF / Word) (optional)",
-        attachCV: "Attach CV",
-        changeCV: "Change CV",
-        certsLabel: "Certificates (optional)",
-        addCerts: "Add certificates",
+      "header": {
+        "fillInfo": "Fill your details and attach documents to complete the request"
       },
-
-      duration: {
-        plan2w: "2 weeks",
-        plan1m: "1 month (Premium)",
-        hint: "Choose only one type:",
-        regular: "Regular ad - 2 weeks / {{price}} {{currency}}",
-        premium: "Premium ad - 1 month / {{price}} {{currency}}",
+      "modals": {
+        "countrySearch": "Search by country name or dial code…",
+        "nationalitySearch": "Search nationality…",
+        "selectCountry": "Select country",
+        "selectNationality": "Select nationality"
       },
-
-      submit: {
-        loading: "Loading...", // ← NEW
-        selectPlan: "Select a plan", // ← NEW
-        selectDuration: "Select an ad type to continue",
-        confirmWithAmount: "Confirm request for {{amount}} {{currency}}",
-        confirmFree: "Submit request for Free", // ← NEW
+      "mode": {
+        "inside": "Job application from inside Kuwait.",
+        "outside": "Job application from outside Kuwait to work in Kuwait.",
+        "partTime": "Part-time job application from inside Kuwait."
       },
-
-      privacy:
-        "Your data and attachments are handled securely and shown only to companies after your approval.",
-
-      modals: {
-        selectCountry: "Select country",
-        countrySearch: "Search by country name or dial code…",
-        selectNationality: "Select nationality",
-        nationalitySearch: "Search nationality…",
+      "partTime": {
+        "evening": "Evening part-time",
+        "hint": "Choose only one:",
+        "importantBody": "Both companies must approve a temporary work permit to avoid legal issues and remain compliant.",
+        "importantTitle": "Important notice",
+        "morning": "Morning part-time"
       },
-      plan: {
-        loading: "Loading...",
-        noPlans: "No plans available.",
-        duration: {
-          week: "1 week",
-          twoWeeks: "2 weeks",
-          month: "1 month",
-          twoMonths: "2 months",
-          threeMonths: "3 months",
-          nDays: "{{n}} days",
+      "pending": {
+        "hide": "Hide",
+        "preparingPayment": "Preparing payment…",
+        "status": "Status:"
+      },
+      "plan": {
+        "duration": {
+          "month": "1 month",
+          "nDays": "{{n}} days",
+          "threeMonths": "3 months",
+          "twoMonths": "2 months",
+          "twoWeeks": "2 weeks",
+          "week": "1 week"
         },
+        "loading": "Loading...",
+        "noPlans": "No plans available."
       },
-
-      pending: {
-        preparingPayment: "Preparing payment…",
-        status: "Status:",
-        hide: "Hide",
+      "privacy": "Your data and attachments are handled securely and shown only to companies after your approval.",
+      "sections": {
+        "attachments": "Attachments",
+        "duration": "Choose how long your ad is visible to companies",
+        "experience": "Experience & bio",
+        "partTime": "Preferred part-time shift",
+        "personal": "Personal information"
       },
-
-      checking: {
-        avatarCheck: "Checking profile photo…",
-        certCheck: "Checking certificate…",
+      "selectedJobFallback": "Selected job",
+      "submit": {
+        "confirmFree": "Submit request for Free",
+        "confirmWithAmount": "Confirm request for {{amount}} {{currency}}",
+        "loading": "Loading...",
+        "selectDuration": "Select an ad type to continue",
+        "selectPlan": "Select a plan"
       },
-      alerts: {
-        companyNotAllowed:
-          "This account (company) is not allowed to create an ad.", // ← NEW
-
-        titleError: "Error",
-        imageCheckFailed: "Image check failed. Please try again.",
-        checkingImage: "Checking image…",
-        checkingImageSub:
-          "Content is being verified automatically before accepting the image.",
-
-        titleNotice: "Notice",
-        missingFields: "Please complete all required fields before confirming.",
-        chooseAdType:
-          "Select an ad type (regular or premium) before confirming.",
-
-        sessionExpired: "Your session expired. Please log in again.",
-        submittedTitle: "Request submitted",
-        submittedBody:
-          "Your ad was saved successfully. You can track it from Profile and My Ads.",
-        unexpected: "An unexpected error occurred while saving your ad.",
-
-        imageRejectedTitle: "Image rejected",
-        imageRejectedBody: "Please choose a proper official photo.",
-      },
+      "submitFailed": "Failed to submit the request. Please try again."
     },
+    "uploadCv": {
+      "advertiserBlocked": "Sorry, advertiser accounts cannot upload job seeker CVs.",
+      "gccOnly": "Sorry, this CV upload section is reserved for GCC citizens only.",
+      "restrictedTitle": "Access Restricted",
+      "saudiOnly": "Sorry, this CV upload section is reserved for Saudi citizens only."
+    }
   },
-  // i18n/en.ts  (ADD ONLY)
-  myAds: {
-    applications: {
-      headerTitle: "Available Ads",
-      searchPlaceholder: "Search by profession...",
-      emptyTitle: "No ads available",
-      emptyHint: "Anyone who posts an ad in this section will appear here.",
+  "jobss": {
+    "errors": {
+      "already_applied": "You already applied for this job",
+      "apply_failed": "Failed to apply for the job",
+      "login_required": "You must be logged in"
+    }
+  },
+  "login": {
+    "alertErrorTitle": "Error",
+    "alertFillFields": "Please enter a valid email and password.",
+    "alertLoginFailed": "Couldn't log in. Please check your details and try again.",
+    "backToHome": "Back to home",
+    "bannedMsg": "This account is suspended. Please contact support.",
+    "buttonCompany": "Login as Company/Entrepreneur",
+    "buttonJobseeker": "Login",
+    "buttonLoading": "Logging in...",
+    "checkingSession": "Checking...",
+    "companyBtn": "Companies & Entrepreneurs",
+    "cooldownMsg": "Please wait a moment and try again.",
+    "dividerText": "OR",
+    "emailPlaceholder": "Email",
+    "forgotPassword": "Forgot your password?",
+    "jobseekerBtn": "Job seekers",
+    "modeCompany": "Login for companies & entrepreneurs",
+    "modeJobseeker": "Login for job seekers",
+    "noSessionMsg": "Signed in but no session was returned. Your email may be unverified or sign-in settings changed.",
+    "createAccount": "Create New Account",
+    "noAccount": "Don't have an account? ",
+    "passwordPlaceholder": "Password",
+    "registerText": "Create New Account",
+    "subtitleSmall": "You can log in as a company/entrepreneur or as a job seeker",
+    "subtitleTop": "Log in now and choose the account type that suits you",
+    "title": "Ready to start?"
+  },
+  "logout": {
+    "card": {
+      "button": "Log out",
+      "cancel": "Cancel",
+      "subtitle": "Your current session will end and you will return to the login screen.",
+      "title": "Do you want to log out?"
     },
-    common: {
-      dash: "—",
-      days: "days",
-      day: "day",
-      daysOfWeek: {
-        sat: "Saturday",
-        sun: "Sunday",
-        mon: "Monday",
-        tue: "Tuesday",
-        wed: "Wednesday",
-        thu: "Thursday",
-        fri: "Friday",
-      },
+    "confirm": {
+      "cancel": "Cancel",
+      "message": "Are you sure you want to log out?",
+      "ok": "Log out",
+      "title": "Confirm Log Out"
     },
-
-    list: {
-      headerTitle: "My Ads",
-      headerSubtitle: "Manage your ads: view, edit, renew, delete",
-      searchPlaceholder: "Search by ad title or profession...",
-      filter: {
-        all: "All",
-        active: "Active",
-        expired: "Expired",
-      },
-      emptyTitle: "No ads found",
-      emptyHint: "When you create an ad, it will appear here.",
-      card: {
-        statusActive: "Active",
-        statusExpired: "Expired",
-        createdAt: "Created at",
-        expiresAt: "Expires at",
-        sector: "Sector",
-        jobType: "Job type",
-      },
-      actions: {
-        open: "Open",
-        edit: "Edit",
-        renew: "Renew",
-        delete: "Delete",
-      },
-      alerts: {
-        deleteTitle: "Delete Ad",
-        deleteMsg: "Are you sure you want to delete this ad?",
-        cancel: "Cancel",
-        confirmDelete: "Delete",
-      },
+    "title": "Log out"
+  },
+  "myAds": {
+    "applications": {
+      "emptyHint": "Anyone who posts an ad in this section will appear here.",
+      "emptyTitle": "No ads available",
+      "headerTitle": "Available Ads",
+      "searchPlaceholder": "Search by profession..."
     },
-    edit: {
-      savedMsg: "Data updated successfully",
-
-      basic: "Basic",
-
-      headerSubtitle: "Update your info (no payment).",
-
-      section: {
-        basic: "Basic Information",
-      },
-      headerTitle: "Edit Ad",
-      actions: {
-        save: "Save",
-        cancel: "Cancel",
-      },
+    "common": {
+      "dash": "—",
+      "day": "day",
+      "days": "days",
+      "daysOfWeek": {
+        "fri": "Friday",
+        "mon": "Monday",
+        "sat": "Saturday",
+        "sun": "Sunday",
+        "thu": "Thursday",
+        "tue": "Tuesday",
+        "wed": "Wednesday"
+      }
     },
-
-    filters: {
-      all: "All",
-      active: "Active",
-      pending: "Pending",
-      expired: "Expired",
-    },
-
-    details: {
-      confirmDelete: "Delete",
-      chooseRenewDuration: "Choose renewal duration:",
-      headerTitle: "Ad Details",
-      headerSubtitle: "Review, edit, and renew your ad duration here.",
-      loading: "Loading ad details...",
-      notSelected: "No ad selected.",
-      notFoundTitle: "Ad Not Found",
-      notFoundMsg:
-        "It may have been deleted or cannot be found on your device.",
-
-      adNumber: "Ad No: {{id}}",
-
-      status: {
-        active: "Active",
-        expired: "Expired",
-        pending: "Pending payment",
+    "details": {
+      "actions": {
+        "backHome": "Back to Home",
+        "continuePayment": "Continue payment",
+        "delete": "Delete Ad",
+        "edit": "Edit Ad",
+        "renew": "Renew Ad",
+        "renewing": "Renewing...",
+        "save": "Save Changes",
+        "saving": "Saving...",
+        "view": "View"
       },
-
-      fields: {
-        adTitleLabel: "Ad Title (Featured):",
-        adTitlePlaceholder: "Write a catchy title for your ad",
-        jobTitleLabel: "Job Title:",
-        jobTitlePlaceholder: "Example: Accountant, Civil Engineer, Nurse...",
-        sectorLabel: "Sector:",
-        jobTypeLabel: "Job Type:",
-        createdAtLabel: "Created At",
-        expiresAtLabel: "Expires On",
-        amountLabel: "Amount",
-        appliedAtLabel: "Applied At",
-        attachmentsLabel: "Attachments",
-        planLabel: "Plan",
+      "adNumber": "Ad No: {{id}}",
+      "alerts": {
+        "cancel": "Cancel",
+        "chooseRenewDuration": "Choose renewal duration:",
+        "deleteBtn": "Delete",
+        "deleteMsg": "Are you sure you want to delete this ad?",
+        "deleteNoPermission": "Delete failed. Not found or no permission.",
+        "deleteTitle": "Delete Ad",
+        "deletedMsg": "Ad deleted successfully.",
+        "errorTitle": "Error",
+        "fillRequired": "Please fill in the ad title and job title.",
+        "renewError": "An error occurred while renewing. Please try again.",
+        "renewedMsg": "The ad has been renewed for {{days}} days.\nSelected plan:\n{{planLabel}}\n(Amount {{amount}} {{currency}} is a demo now—no real payment).",
+        "renewedTitle": "Renewed",
+        "saveError": "An error occurred while saving. Please try again.",
+        "savedMsg": "Your ad changes have been saved successfully.",
+        "savedTitle": "Saved",
+        "titleNotice": "Notice",
+        "updateNoPermission": "You don't have permission to edit/renew this ad.",
+        "warningTitle": "Notice"
       },
-
-      jobType: {
-        inside: "Inside Kuwait",
-        outside: "Outside Kuwait",
-        extra: "Part-time inside Kuwait",
+      "chooseRenewDuration": "Choose renewal duration:",
+      "confirmDelete": "Delete",
+      "dates": {
+        "createdAt": "Created At",
+        "expiresAt": "Expires On"
       },
-
-      dates: {
-        createdAt: "Created At",
-        expiresAt: "Expires On",
+      "fields": {
+        "adTitleLabel": "Ad Title (Featured):",
+        "adTitlePlaceholder": "Write a catchy title for your ad",
+        "amountLabel": "Amount",
+        "appliedAtLabel": "Applied At",
+        "attachmentsLabel": "Attachments",
+        "createdAtLabel": "Created At",
+        "expiresAtLabel": "Expires On",
+        "jobTitleLabel": "Job Title:",
+        "jobTitlePlaceholder": "Example: Accountant, Civil Engineer, Nurse...",
+        "jobTypeLabel": "Job Type:",
+        "planLabel": "Plan",
+        "sectorLabel": "Sector:"
       },
-
-      stats: {
-        views: "{{n}} views",
-        applicants: "{{n}} applicants",
+      "headerSubtitle": "Review, edit, and renew your ad duration here.",
+      "headerTitle": "Ad Details",
+      "jobType": {
+        "extra": "Part-time inside Kuwait",
+        "inside": "Inside Kuwait",
+        "outside": "Outside Kuwait"
       },
-
-      actions: {
-        edit: "Edit Ad",
-        save: "Save Changes",
-        saving: "Saving...",
-        renew: "Renew Ad",
-        renewing: "Renewing...",
-        continuePayment: "Continue payment",
-        delete: "Delete Ad",
-        backHome: "Back to Home",
-        view: "View",
-      },
-
-      modal: {
-        title: "Choose Ad Duration",
-        subtitle: "Select one option to extend your ad visibility:",
-        cancel: "Cancel",
-        plan: {
-          normalTitle: "Regular Ad - 2 weeks / {{price}} {{currency}}",
-          normalDesc: "Standard visibility in search results for 2 weeks.",
-          premiumTitle: "Premium Ad - 2 weeks / {{price}} {{currency}}",
-          premiumDesc: "Boosted visibility for 2 weeks (currently a demo).",
+      "loading": "Loading ad details...",
+      "modal": {
+        "cancel": "Cancel",
+        "plan": {
+          "normalDesc": "Standard visibility in search results for 2 weeks.",
+          "normalTitle": "Regular Ad - 2 weeks / {{price}} {{currency}}",
+          "premiumDesc": "Boosted visibility for 2 weeks (currently a demo).",
+          "premiumTitle": "Premium Ad - 2 weeks / {{price}} {{currency}}"
         },
+        "subtitle": "Select one option to extend your ad visibility:",
+        "title": "Choose Ad Duration"
       },
-
-      alerts: {
-
-        warningTitle: "Notice",
-        fillRequired: "Please fill in the ad title and job title.",
-        savedTitle: "Saved",
-        savedMsg: "Your ad changes have been saved successfully.",
-        errorTitle: "Error",
-        saveError: "An error occurred while saving. Please try again.",
-        renewedTitle: "Renewed",
-        renewedMsg:
-          "The ad has been renewed for {{days}} days.\nSelected plan:\n{{planLabel}}\n(Amount {{amount}} {{currency}} is a demo now—no real payment).",
-        renewError: "An error occurred while renewing. Please try again.",
-        deleteTitle: "Delete Ad",
-        deleteMsg: "Are you sure you want to delete this ad?",
-        cancel: "Cancel",
-        deleteBtn: "Delete",
-        deletedMsg: "Ad deleted successfully.",
-        deleteNoPermission: "Delete failed. Not found or no permission.",
-        updateNoPermission: "You don't have permission to edit/renew this ad.",
-        titleNotice: "Notice",
-        chooseRenewDuration: "Choose renewal duration:",
+      "notFoundMsg": "It may have been deleted or cannot be found on your device.",
+      "notFoundTitle": "Ad Not Found",
+      "notSelected": "No ad selected.",
+      "stats": {
+        "applicants": "{{n}} applicants",
+        "views": "{{n}} views"
       },
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "pending": "Pending payment"
+      }
     },
-    pending: {
-      hint: "Payment pending. Complete payment to publish this ad.",
-    },
-  },
-
-  countries: {
-    KW: "Kuwait",
-    SA: "Saudi Arabia",
-    AE: "United Arab Emirates",
-    QA: "Qatar",
-    BH: "Bahrain",
-    OM: "Oman",
-    EG: "Egypt",
-    JO: "Jordan",
-    LB: "Lebanon",
-    SY: "Syria",
-    IQ: "Iraq",
-    YE: "Yemen",
-    TN: "Tunisia",
-    DZ: "Algeria",
-    MA: "Morocco",
-    TR: "Turkey",
-    IR: "Iran",
-    PK: "Pakistan",
-    IN: "India",
-    BD: "Bangladesh",
-    NP: "Nepal",
-    LK: "Sri Lanka",
-    PH: "Philippines",
-    ET: "Ethiopia",
-    KE: "Kenya",
-    NG: "Nigeria",
-    GH: "Ghana",
-    FR: "France",
-    DE: "Germany",
-    IT: "Italy",
-    ES: "Spain",
-    GB: "United Kingdom",
-    US: "United States",
-    CA: "Canada",
-    AU: "Australia",
-    NZ: "New Zealand",
-  },
-
-  jobSeekerSectorsSelect: {
-    headerTitle: "Select a sector",
-    availableSectors: "Available sectors",
-
-    subtitle: {
-      companyFallback: "Choose a sector to view professions or applicants",
-      inside: "Choose a sector for jobs inside Kuwait",
-      outside: "Choose a sector for hiring from outside Kuwait",
-      partTime: "Choose a sector for part-time / extra jobs in Kuwait",
-      default: "Choose a sector to browse available jobs",
-    },
-  },
-  notFound: {
-    headerTitle: "Not Found",
-    title: "Page not found",
-    backHome: "Back to Home",
-  },
-
-  editProfile: {
-    headerTitle: "Edit Profile",
-    redirectLoading: "Redirecting to the login page...",
-
-    card: {
-      title: "Account Details",
-      hint: "You can edit your name, phone number, and username at any time.",
-    },
-
-    fields: {
-      fullNameLabel: "Full name",
-      fullNamePlaceholder: "Enter your full name",
-
-      usernameLabel: "Username (optional)",
-      usernamePlaceholder: "e.g., vendar_kuwait",
-
-      phoneLabel: "Phone number",
-      phonePlaceholder: "Enter your phone number",
-      cantEditPhone: "Phone number can't be edited",
-
-      emailLabel: "Email",
-      emailPlaceholder: "Enter your email",
-      emailReadOnlyLabel: "Email (read-only)",
-      cantEditEmail: "Email can't be edited",
-
-      firstNameLabel: "First Name",
-      firstNamePlaceholder: "First Name",
-      lastNameLabel: "Last Name",
-      lastNamePlaceholder: "Last Name",
-      jobTitleLabel: "Job Title",
-      jobTitlePlaceholder: "Job Title",
-      cityCountryLabel: "City / Country",
-      cityCountryPlaceholder: "City / Country",
-      bioLabel: "About You",
-      bioPlaceholder: "Tell us about yourself...",
-      experienceLabel: "Years of Experience",
-      experiencePlaceholder: "Years of Experience",
-      skillsLabel: "Skills",
-      skillsPlaceholder: "Skills (comma separated)",
-      linkedinLabel: "LinkedIn",
-      linkedinPlaceholder: "LinkedIn URL",
-      githubLabel: "GitHub",
-      githubPlaceholder: "GitHub URL",
-    },
-
-    actions: {
-      save: "Save changes",
-    },
-
-    notes: {
-      phoneReadOnly:
-        "Your phone number is tied to verification/policies and can't be changed here.",
-      emailReadOnly:
-        "Email is linked to your login account (Auth) and can't be edited from the profile page.",
-      policy:
-        "Note: Some fields are read-only based on app policy to avoid conflicts (Auth vs Profile).",
-    },
-
-    alerts: {
-      enterFullName: "Please enter your full name.",
-      phoneInvalid: "Please enter a valid phone number.",
-      emailInvalid: "Please enter a valid email address.",
-
-      savedTitle: "Saved",
-      savedMsg: "Your profile has been updated successfully.",
-      saveError: "An error occurred while saving changes. Please try again.",
-
-      emailAuthUpdateFailed:
-        "Couldn't update email in authentication. Please try again.",
-      emailNeedsVerification:
-        "Email change requested. You may need to verify your new email.",
-    },
-  },
-  commoon: {
-    actions: {
-      ok: "OK",
-      back: "Back",
-    },
-    alert: {
-      warningTitle: "Warning",
-      errorTitle: "Error",
-    },
-  },
-  home: {
-    appTitle: "Direct Jobs App",
-    appSubtitle: "Hiring Platform",
-    loginBtn: "Login",
-    guest: "Guest",
-    chooseAccountType: "Choose account type",
-    jobSeeker_partTime_d: "With a temporary work permit",
-    companies: "Companies & Business Owners",
-    companies_desc: "Browse available professions and applicants",
-    leadingCompaniesBadge:
-      "Visitors to leading companies on the Direct Jobs App {{n}}",
-
-    jobSeeker_inside: "Apply for jobs inside {{country}}",
-    jobSeeker_inside_desc: "Browse jobs and apply directly",
-
-    jobSeeker_outside: "Jobs in {{country}} (Outside {{country}} Applicants)",
-    jobSeeker_outside_desc: "Apply from abroad for jobs in {{country}}",
-    TEST: "sentence - hire candidates directly",
-    jobSeeker_partTime: "Part-time jobs in {{country}}",
-    jobSeeker_partTime_desc: "Morning / Evening shifts",
-  },
-  profile: {
-    header: { title: "My Account" },
-
-    stats: {
-      applications: "Applications",
-      interviews: "Interviews",
-      saved: "Saved",
-    },
-
-    menu: {
-      editProfile: "Edit Profile",
-      cvBuilder: "CV Builder",
-      savedJobs: "Saved Jobs",
-      myRequests: "My Requests",
-      support: "Technical Support",
-      myAds: "My Ads",
-      myServices: "My Services",
-      myCommercialAds: "My Commercial Ads",
-      notifications: "Notifications",
-      settings: "Settings",
-    },
-
-    progress: {
-      completed: "Completed",
-      addAvatar: "Add a profile photo to improve your profile",
-      addPhone: "Add a phone number to improve your profile",
-      addResume: "Create a resume ad to improve your profile",
-      complete: "Your profile is complete and excellent!",
-    },
-
-    loading: { redirect: "Redirecting to login..." },
-
-    user: { fallbackName: "User" },
-
-    badges: {
-      company: "Company",
-      jobseeker: "Job Seeker",
-      secured: "Secured",
-    },
-
-    applications: {
-      none: "No applications yet",
-
-      title: "Submitted applications",
-      viewMyAds: "View all my ads",
-      empty: "You haven't applied to any job yet",
-      browseJobs: "Browse jobs",
-      appliedOn: "Applied on {{date}}",
-    },
-
-    payment: {
-      success: "Payment successful",
-      result: {
-        titleSuccess: "✓ Payment Successful",
-        titleCanceled: "Payment Canceled",
-        titleFailed: "Payment Failed",
-        bodySuccess:
-          "Payment completed successfully. Your ad will be activated shortly.",
-        bodyCanceled: "Payment was canceled. You can try again.",
-        bodyFailed:
-          "Payment failed. Please try again or use a different payment method.",
-        retry: "Try Again",
-        backHome: "Back to Home",
+    "edit": {
+      "actions": {
+        "cancel": "Cancel",
+        "save": "Save"
       },
+      "backToMyAds": "Back to My Ads",
+      "basic": "Basic",
+      "headerSubtitle": "Update your info (no payment).",
+      "headerTitle": "Edit Ad",
+      "notFoundMsg": "We couldn't open this ad.",
+      "notFoundOrNoPermission": "Not found or no permission.",
+      "notFoundTitle": "Ad Not Found",
+      "placeholders": {
+        "adTitle": "Optional",
+        "bio": "Write a short bio..."
+      },
+      "savedMsg": "Data updated successfully",
+      "sections": {
+        "basic": "Basic Information"
+      }
     },
-
-    accountInfo: {
-      title: "Account info",
-      emailLabel: "Email",
-      typeLabel: "Account type",
+    "filters": {
+      "active": "Active",
+      "all": "All",
+      "expired": "Expired",
+      "pending": "Pending"
     },
-
-    links: { terms: "View terms & rules", privacy: "Privacy Policy" },
-
-    actions: {
-      editProfile: "Edit profile",
-      logout: "Log out",
+    "list": {
+      "actions": {
+        "delete": "Delete",
+        "edit": "Edit",
+        "open": "Open",
+        "renew": "Renew"
+      },
+      "alerts": {
+        "cancel": "Cancel",
+        "confirmDelete": "Delete",
+        "deleteMsg": "Are you sure you want to delete this ad?",
+        "deleteTitle": "Delete Ad"
+      },
+      "card": {
+        "createdAt": "Created at",
+        "expiresAt": "Expires at",
+        "jobType": "Job type",
+        "sector": "Sector",
+        "statusActive": "Active",
+        "statusExpired": "Expired"
+      },
+      "emptyHint": "When you create an ad, it will appear here.",
+      "emptyTitle": "No ads found",
+      "filter": {
+        "active": "Active",
+        "all": "All",
+        "expired": "Expired"
+      },
+      "headerSubtitle": "Manage your ads: view, edit, renew, delete",
+      "headerTitle": "My Ads",
+      "searchPlaceholder": "Search by ad title or profession..."
     },
-
-    logout: {
-      title: "Log out",
-      message: "Are you sure you want to log out?",
-      cancel: "Cancel",
-      confirm: "Log out",
-    },
-
-    directFallbackSector: "Direct application",
-    directFallbackTitle: "Direct job application",
+    "pending": {
+      "hint": "Payment pending. Complete payment to publish this ad."
+    }
   },
-
-  "search": {
-    "title": "Search",
-    "inputPlaceholder": "Search jobs, professions, sectors...",
-    "warningTitle": "Warning",
-    "totalResults": "Total results",
-    "hints": {
-      "startTyping": "Start typing to search...",
-      "minChars": "Type at least 2 characters",
-      "invalidQuery": "Use letters and numbers only",
-      "noResults": "No matching results found",
+  "notFound": {
+    "backHome": "Back to Home",
+    "headerTitle": "Not Found",
+    "title": "Page not found"
+  },
+  "onboarding": {
+    "actions": {
+      "next": "Next",
+      "skip": "Skip",
+      "startNow": "Start Now"
     },
-    "sections": {
-      "sectors": "Filter by sector",
-      "sectorsResults": "Sectors",
-      "professionsResults": "Professions",
-      "jobsResults": "Jobs",
+    "goalsBadge": "Goals",
+    "lang": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "login": {
+      "company": "Login for Companies & Entrepreneurs",
+      "jobseeker": "Login for Job Seekers"
+    },
+    "slide1": {
+      "line1": "Discover career opportunities that match your skills and ambitions across various sectors.",
+      "title": "Your next job starts here"
+    },
+    "slide2": {
+      "line1": "Get job recommendations built on your experience and professional interests.",
+      "title": "Opportunities designed for you"
+    },
+    "slide3": {
+      "line1": "Apply for jobs directly and track your applications through a smooth and clear experience.",
+      "title": "Apply easily and connect with confidence"
+    },
+    "slide4": {
+      "line1": "Stay informed of the hiring stages and updates of your applications in one place.",
+      "subtitleTop": "Ready to get STARTED?",
+      "title": "Keep track of your applications first-hand"
+    }
+  },
+  "payment": {
+    "amount": {
+      "label": "Amount due:",
+      "value": "1.5 USD"
+    },
+    "header": {
+      "title": "Application Fee Payment"
+    },
+    "mobile": {
+      "loading": "Loading payment page..."
+    },
+    "result": {
+      "backHome": "Back to Home",
+      "bodyCanceled": "Payment was canceled. You can try again.",
+      "bodyFailed": "Payment failed. Please try again or use a different payment method.",
+      "bodySuccess": "Payment completed successfully. Your ad will be activated shortly.",
+      "retry": "Try Again",
+      "titleCanceled": "Payment Canceled",
+      "titleFailed": "Payment Failed",
+      "titleSuccess": "✓ Payment Successful"
+    },
+    "web": {
+      "infoText": "Please complete your payment via the secure MyFatoorah gateway",
+      "infoTitle": "Payment Information",
+      "openNewWindow": "The payment page will open in a new window",
+      "payLink": "Click here to pay via MyFatoorah"
+    }
+  },
+  "pin": {
+    "badge": "Pinned",
+    "upgradeBlocked": "Only active paid ads can be pinned.",
+    "upgradeButton": "Pin Upgrade",
+    "upgradeCta": "Pin Upgrade ({{price}} KWD / {{days}} days)"
+  },
+  "profile": {
+    "accountInfo": {
+      "emailLabel": "Email",
+      "title": "Account info",
+      "typeLabel": "Account type"
     },
     "actions": {
-      "reset": "Reset",
+      "editProfile": "Edit profile",
+      "logout": "Log out"
     },
-    "types": {
-      "sector": "Sector",
-      "profession": "Profession",
-      "job": "Job",
+    "applications": {
+      "appliedOn": "Applied on {{date}}",
+      "browseJobs": "Browse jobs",
+      "empty": "You haven't applied to any job yet",
+      "none": "No applications yet",
+      "title": "Submitted applications",
+      "viewMyAds": "Watch my Ads"
     },
+    "badges": {
+      "company": "Company",
+      "jobseeker": "Job Seeker",
+      "secured": "Secured"
+    },
+    "directFallbackSector": "Direct application",
+    "directFallbackTitle": "Direct job application",
+    "header": {
+      "title": "My Account"
+    },
+    "links": {
+      "privacy": "Privacy Policy",
+      "terms": "View terms & rules"
+    },
+    "loading": {
+      "redirect": "Redirecting to login..."
+    },
+    "location": {
+      "default": "Capital, Kuwait"
+    },
+    "logout": {
+      "cancel": "Cancel",
+      "confirm": "Log out",
+      "message": "Are you sure you want to log out?",
+      "title": "Log out"
+    },
+    "menu": {
+      "cvBuilder": "CV Builder",
+      "editProfile": "Edit Profile",
+      "myAds": "Watch my Ads",
+      "myCommercialAds": "My Commercial Ads",
+      "myRequests": "My Requests",
+      "myServices": "My Services",
+      "notifications": "Notifications",
+      "savedJobs": "Saved Jobs",
+      "settings": "Settings",
+      "support": "Technical Support"
+    },
+    "payment": {
+      "result": {
+        "backHome": "Back to Home",
+        "bodyCanceled": "Payment was canceled. You can try again.",
+        "bodyFailed": "Payment failed. Please try again or use a different payment method.",
+        "bodySuccess": "Payment completed successfully. Your ad will be activated shortly.",
+        "retry": "Try Again",
+        "titleCanceled": "Payment Canceled",
+        "titleFailed": "Payment Failed",
+        "titleSuccess": "✓ Payment Successful"
+      },
+      "success": "Payment successful"
+    },
+    "progress": {
+      "addAvatar": "Add a profile photo to improve your profile",
+      "addPhone": "Add a phone number to improve your profile",
+      "addResume": "Create a resume ad to improve your profile",
+      "complete": "Your profile is complete and excellent!",
+      "completed": "Completed"
+    },
+    "stats": {
+      "applications": "Applications",
+      "interviews": "Interviews",
+      "saved": "Saved"
+    },
+    "user": {
+      "fallbackName": "User"
+    }
+  },
+  "register": {
+    "acceptTerms": "I agree to the Terms & Conditions",
+    "alertErrorTitle": "Error",
+    "alertFillCompany": "Please fill in all required fields.",
+    "alertFillJobseeker": "Please fill in all required fields.",
+    "alertGenericError": "Couldn't create the account. Please check your details and try again.",
+    "alertPasswordMismatch": "Password confirmation does not match.",
+    "alertPasswordTooShort": "Password is too short (minimum 6 characters).",
+    "alertSuccessGoLogin": "Continue",
+    "alertSuccessMsg": "Account created successfully.",
+    "alertSuccessTitle": "Done",
+    "backToHome": "Back",
+    "buttonCompany": "Create Company Account",
+    "buttonJobseeker": "Create Job Seeker Account",
+    "companyNamePlaceholder": "Company name",
+    "confirmPasswordPlaceholder": "Confirm password",
+    "cooldownMsg": "Please wait a moment and try again.",
+    "countryPlaceholder": "Country of Residency",
+    "dividerText": "OR",
+    "dropdownSearch": "Search...",
+    "emailPlaceholder": "Email",
+    "fullNamePlaceholder": "Full name",
+    "loginCta": "Already have an account? Log in",
+    "mustAcceptTerms": "You must accept the Terms & Conditions before creating an account.",
+    "nationalityPlaceholder": "Nationality",
+    "partialSetupMsg": "Your account was created, but some setup steps failed. Please try logging in again.",
+    "passwordPlaceholder": "Password",
+    "selectCountryTitle": "Select Country of Residency",
+    "selectNationalityTitle": "Select Nationality",
+    "subtitleCompany": "Create a company account to start posting jobs and ads.",
+    "subtitleJobseeker": "Create a job seeker account to apply easily.",
+    "termsLink": "Terms & Conditions",
+    "termsTextPart1": "By creating an account, you agree to ",
+    "termsTextPart2": " and the usage policy.",
+    "title": "Create Account",
+    "validation": {
+      "companyNameRequired": "Please enter the company name.",
+      "confirmPasswordRequired": "Please confirm your password.",
+      "emailInvalid": "Please enter a valid email address.",
+      "emailRequired": "Please enter your email address.",
+      "nameRequired": "Please enter your full name.",
+      "nationalityRequired": "Please select your nationality.",
+      "passwordRequired": "Please enter your password.",
+      "residencyRequired": "Please select your country of residency.",
+      "termsRequired": "You must accept the terms and conditions before creating an account."
+    },
+    "verifyEmailMsg": "Account created. Please verify your email to activate the account, then log in."
+  },
+  "search": {
+    "actions": {
+      "reset": "Reset"
+    },
+    "hints": {
+      "invalidQuery": "Use letters and numbers only",
+      "minChars": "Type at least 2 characters",
+      "noResults": "No matching results found",
+      "startTyping": "Start typing to search..."
+    },
+    "inputPlaceholder": "Search jobs, professions, sectors...",
     "job": {
-      "fallbackTitle": "Job",
+      "fallbackTitle": "Job"
     },
     "mode": {
       "company": "Employers",
-      "jobSeeker": "Job seeker",
+      "jobSeeker": "Job seeker"
     },
+    "sections": {
+      "jobsResults": "Jobs",
+      "professionsResults": "Professions",
+      "sectors": "Filter by sector",
+      "sectorsResults": "Sectors"
+    },
+    "title": "Search",
+    "totalResults": "Total results",
+    "types": {
+      "job": "Job",
+      "profession": "Profession",
+      "sector": "Sector"
+    },
+    "warningTitle": "Warning"
   },
-
-  view: {
-    t1: "View job seeker ads within {{country}}",
-    t2: "View job seeker ads within {{country}} by sector and profession",
-    t3: "View job seeker ads from abroad",
-    t4: "For employment within {{country}}",
-    t5: "View part-time job ads within {{country}}",
-    t6: "View part-time/part-time job ads within {{country}}",
+  "sectorBrowse": {
+    "availableProfessions": "Available Professions",
+    "common": {
+      "invalidSector": "Invalid sector",
+      "otherProfession": "Other profession",
+      "unknownSector": "Unknown sector"
+    },
+    "empty": "No professions available",
+    "header": {
+      "subtitle": "Choose the right profession to view jobs / apply"
+    },
+    "professionsLabel": "professions",
+    "search": {
+      "placeholder": "Search for a profession…"
+    },
+    "sectors": {
+      "accounting": {
+        "groups": {
+          "audit_compliance": "Audit & Compliance",
+          "finance_analysis": "Finance & Analysis",
+          "general_accounting": "General Accounting"
+        },
+        "professions": {
+          "assistant_accountant": "Assistant Accountant",
+          "chief_accountant": "Chief Accountant",
+          "compliance_officer": "Compliance Officer",
+          "cost_accountant": "Cost Accountant",
+          "external_auditor": "External Auditor",
+          "finance_manager": "Finance Manager",
+          "financial_analyst": "Financial Analyst",
+          "general_accountant": "General Accountant",
+          "internal_auditor": "Internal Auditor",
+          "inventory_accountant": "Inventory Accountant",
+          "payroll_accountant": "Payroll Accountant",
+          "procurement_accountant": "Procurement Accountant",
+          "sales_accountant": "Sales Accountant"
+        },
+        "title": "Accounting Sector"
+      },
+      "beauty": {
+        "groups": {
+          "men_salon": "Men Salon Institute",
+          "reception_ops": "Reception & Operations",
+          "women_beauty": "Women Salon Institute"
+        },
+        "professions": {
+          "barber": "Barber",
+          "beard_stylist": "Beard Stylist",
+          "brow_lash_specialist": "Brows & Lashes Specialist",
+          "hairstylist": "Hairstylist",
+          "henna_artist": "Henna Artist",
+          "kids_barber": "Kids Barber",
+          "makeup_artist": "Makeup Artist",
+          "nail_technician": "Nail Technician",
+          "salon_cashier": "Salon Cashier",
+          "salon_cleaner": "Salon Cleaner",
+          "salon_receptionist": "Salon Receptionist",
+          "skincare_specialist": "Skincare Specialist",
+          "social_media_officer_salon": "Salon Social Media Officer",
+          "womens_hairdresser": "Women Hairdresser"
+        },
+        "title": "Beauty & Salons Sector"
+      },
+      "construction": {
+        "groups": {
+          "concrete_structure": "Concrete & Structure",
+          "facades_aluminum_glass": "Facades, Aluminum & Glass",
+          "interior_finishing": "Interior Finishing",
+          "masonry_plaster": "Masonry & Plastering",
+          "mep_plumbing_electrical_ac": "Plumbing, Electrical & AC",
+          "rebar_steel": "Rebar & Steel Works",
+          "safety_site_management": "Safety & Site Management",
+          "warehouses_site_support": "Warehouses & Site Support"
+        },
+        "professions": {
+          "aluminum_windows_doors": "Aluminum Windows & Doors Technician",
+          "assistant_site_supervisor": "Assistant Site Supervisor",
+          "block_mason": "Block Mason",
+          "building_electrician_rough_in": "Building Electrician (Rough-in)",
+          "cabinets_carpenter": "Kitchen/Room Cabinets Carpenter",
+          "central_ac_technician": "Central AC Technician",
+          "cladding_facade_technician": "Cladding Facade Technician",
+          "concrete_foreman": "Concrete Foreman",
+          "concrete_formwork_worker": "Concrete Formwork Worker",
+          "concrete_pourer": "Concrete Pouring Worker",
+          "concrete_structure_carpenter": "Concrete Structure Carpenter",
+          "construction_material_storekeeper": "Construction Materials Storekeeper",
+          "construction_site_guard": "Construction Site Guard",
+          "custody_controller": "Custody Controller",
+          "debris_removal_supervisor": "Debris Removal Supervisor",
+          "doors_finish_carpenter": "Doors Finishing Carpenter",
+          "elevator_installer": "Elevator Installer",
+          "elevator_maintenance": "Elevator Maintenance Technician",
+          "exterior_painter": "Exterior Painter",
+          "exterior_plasterer": "Exterior Plasterer",
+          "facade_stone_installer": "Facade Stone Installer",
+          "fire_alarm_technician": "Fire Alarm Technician",
+          "formwork_carpenter_columns_slabs": "Formwork Carpenter (Columns/Slabs)",
+          "foundation_excavator_operator": "Foundation Excavator Operator",
+          "foundations_worker": "Foundations Worker",
+          "glass_facade_technician": "Glass Facade Technician",
+          "gypsum_board_technician": "Gypsum Board Technician",
+          "gypsum_decor_technician": "Gypsum Decor Technician",
+          "insulated_brick_mason": "Insulated Brick Mason",
+          "interior_painter": "Interior Painter",
+          "interior_plasterer": "Interior Plasterer",
+          "marble_granite_technician": "Marble & Granite Technician",
+          "osh_safety_officer": "Occupational Safety Officer",
+          "plasterer_qassar": "Plasterer",
+          "plumber_final_install": "Final Installation Plumber",
+          "plumber_rough_in": "Rough-in Plumber",
+          "rebar_columns_slabs": "Rebar Fixer (Columns/Slabs)",
+          "rebar_foundations": "Rebar Fixer (Foundations)",
+          "rebar_tying_worker": "Rebar Tying Worker",
+          "site_cleanliness_supervisor": "Site Cleanliness Supervisor",
+          "site_clerk": "Site Clerk",
+          "site_material_receiver": "Site Material Receiver",
+          "sliding_glass_doors": "Sliding Glass Doors Technician",
+          "split_ac_technician": "Split AC Technician",
+          "stainless_handrail_technician": "Stainless Handrail Technician",
+          "steel_foreman": "Steel Foreman",
+          "switchboard_electrician": "Switchboard Electrician",
+          "tiles_bathroom_technician": "Bathroom Tiles Technician",
+          "tiles_floor_technician": "Floor Tiles Technician",
+          "wallpaper_technician": "Wallpaper Technician"
+        },
+        "title": "Construction Sector"
+      },
+      "delivery": {
+        "groups": {
+          "drivers_delivery": "Drivers & Delivery",
+          "fleet_ops": "Fleet & Operations",
+          "heavy_transport": "Heavy Transport",
+          "warehouse_sorting": "Warehouse & Sorting"
+        },
+        "professions": {
+          "concrete_mixer_driver": "Concrete Mixer Driver",
+          "courier_van_driver": "Courier Van Driver",
+          "delivery_customer_service": "Delivery Customer Service",
+          "delivery_data_entry": "Delivery Data Entry",
+          "delivery_driver_bike": "Delivery Driver (Bike)",
+          "delivery_driver_car": "Delivery Driver (Car)",
+          "dispatcher": "Dispatcher",
+          "fleet_supervisor": "Fleet Supervisor",
+          "forklift_operator": "Forklift Operator",
+          "loader_unloader": "Loader/Unloader",
+          "mobile_crane_operator": "Mobile Crane Operator",
+          "parcel_sorter": "Parcel Sorter",
+          "private_driver": "Private Driver",
+          "returns_officer": "Returns Officer",
+          "school_bus_driver": "School Bus Driver",
+          "shipping_storekeeper": "Shipping Storekeeper",
+          "staff_bus_driver": "Staff Bus Driver",
+          "tower_crane_operator": "Tower Crane Operator",
+          "truck_dump_driver": "Truck/Dump Driver",
+          "vehicle_tracking_officer": "Vehicle Tracking Officer",
+          "water_tanker_driver": "Water Tanker Driver"
+        },
+        "title": "Delivery & Drivers Sector"
+      },
+      "education": {
+        "groups": {
+          "school_admin": "School Administration",
+          "student_support": "Student Support",
+          "teaching": "Teaching"
+        },
+        "professions": {
+          "activities_supervisor": "Activities Supervisor",
+          "admissions_officer": "Admissions Officer",
+          "arabic_teacher": "Arabic Teacher",
+          "computer_teacher": "Computer Teacher",
+          "english_teacher": "English Teacher",
+          "kindergarten_teacher": "Kindergarten Teacher",
+          "librarian": "Librarian",
+          "math_teacher": "Math Teacher",
+          "primary_teacher": "Primary Teacher",
+          "private_tutor": "Private Tutor",
+          "school_accountant": "School Accountant",
+          "school_principal": "School Principal",
+          "school_psychologist": "School Psychologist",
+          "school_secretary": "School Secretary",
+          "science_teacher": "Science Teacher",
+          "special_education_specialist": "Special Education Specialist",
+          "student_counselor": "Student Counselor",
+          "vice_principal": "Vice Principal"
+        },
+        "title": "Education Sector"
+      },
+      "engineering": {
+        "groups": {
+          "architecture": "Architecture",
+          "civil_engineering": "Civil Engineering",
+          "engineering_management": "Engineering Management",
+          "mep": "Mechanical / Electrical / HVAC",
+          "software_networks": "Software & Networks"
+        },
+        "professions": {
+          "architect": "Architect",
+          "civil_infrastructure_engineer": "Civil Infrastructure Engineer",
+          "civil_structural_engineer": "Civil Structural Engineer",
+          "data_engineer": "Data Engineer",
+          "decor_engineer": "Decor Engineer",
+          "devops_engineer": "DevOps Engineer",
+          "electrical_building_engineer": "Electrical Building Engineer",
+          "elevator_engineer": "Elevator Engineer",
+          "engineering_documents_coordinator": "Engineering Documents Coordinator",
+          "engineering_project_manager": "Engineering Project Manager",
+          "facade_engineer": "Facade Engineer",
+          "fire_engineer": "Fire Engineer",
+          "hvac_mechanical_engineer": "HVAC Mechanical Engineer",
+          "information_security_engineer": "Information Security Engineer",
+          "interior_designer": "Interior Designer",
+          "land_surveyor": "Land Surveyor",
+          "network_engineer": "Network Engineer",
+          "plumbing_engineer": "Plumbing Engineer",
+          "qa_engineer_projects": "QA Engineer (Projects)",
+          "quantity_surveyor": "Quantity Surveyor",
+          "software_engineer": "Software Engineer",
+          "systems_engineer": "Systems Engineer"
+        },
+        "title": "Engineering Sector"
+      },
+      "food": {
+        "groups": {
+          "coffee_drinks": "Coffee & Drinks",
+          "dining_service": "Dining & Guest Service",
+          "hotel_frontdesk": "Hotel Front Desk",
+          "housekeeping_cleaning": "Housekeeping & Cleaning",
+          "kitchen_prep": "Kitchen & Prep",
+          "management_ops": "Management & Operations"
+        },
+        "professions": {
+          "assistant_chef": "Assistant Chef",
+          "assistant_restaurant_manager": "Assistant Restaurant Manager",
+          "barista": "Barista",
+          "bellboy": "Bellboy",
+          "branch_manager": "Branch Manager",
+          "concierge": "Concierge",
+          "dessert_chef": "Dessert Chef",
+          "dishwasher": "Dishwasher",
+          "drinks_preparer": "Cold/Hot Drinks Preparer",
+          "floor_captain": "Floor Captain",
+          "floor_supervisor": "Floor Supervisor",
+          "grill_chef": "Grill Chef",
+          "head_chef": "Head Chef",
+          "hostess": "Host/Hostess",
+          "hotel_receptionist": "Hotel Receptionist",
+          "hotel_room_cleaner": "Hotel Room Cleaner",
+          "hotel_room_service": "Hotel Room Service Staff",
+          "housekeeping_supervisor": "Housekeeping Supervisor",
+          "juice_maker": "Juice Maker",
+          "kitchen_cleaner": "Kitchen Cleaner",
+          "pastry_chef": "Pastry Chef",
+          "prep_worker": "Prep Worker",
+          "reservations_agent": "Reservations Agent",
+          "restaurant_accountant": "Restaurant Accountant",
+          "restaurant_manager": "Restaurant Manager",
+          "social_media_officer_restaurant": "Restaurant/Hotel Social Media Officer",
+          "sous_chef": "Sous Chef",
+          "waiter": "Waiter"
+        },
+        "title": "Restaurants & Hotels Sector"
+      },
+      "legal": {
+        "groups": {
+          "government_relations": "Government Relations",
+          "law": "Law Practice",
+          "legal_support": "Legal Support"
+        },
+        "professions": {
+          "case_archive_clerk": "Case Archive Clerk",
+          "civil_lawyer": "Civil Lawyer",
+          "commercial_lawyer": "Commercial Lawyer",
+          "corporate_lawyer": "Corporate Lawyer",
+          "court_runner": "Court Runner",
+          "government_liaison": "Government Liaison",
+          "labor_lawyer": "Labor Lawyer",
+          "law_office_secretary": "Law Office Secretary",
+          "legal_assistant": "Legal Assistant",
+          "legal_consultant": "Legal Consultant",
+          "licensing_officer": "Licensing Officer",
+          "residency_permit_runner": "Residency/Permit Runner"
+        },
+        "title": "Legal Sector"
+      },
+      "medical": {
+        "groups": {
+          "doctors": "Doctors",
+          "labs_imaging": "Labs & Imaging",
+          "medical_admin": "Medical Administration",
+          "nursing": "Nursing",
+          "pharmacy": "Pharmacy",
+          "rehab_support": "Rehabilitation & Support"
+        },
+        "professions": {
+          "anesthesiologist": "Anesthesiologist",
+          "appointment_coordinator": "Appointment Coordinator",
+          "audiologist": "Audiologist",
+          "blood_bank_specialist": "Blood Bank Specialist",
+          "clinic_receptionist": "Clinic Receptionist",
+          "clinical_dietitian": "Clinical Dietitian",
+          "dentist": "Dentist",
+          "dermatologist": "Dermatologist",
+          "emergency_doctor": "Emergency Doctor",
+          "er_nurse": "ER Nurse",
+          "general_nurse": "General Nurse",
+          "icu_doctor": "ICU Doctor",
+          "icu_nurse": "ICU Nurse",
+          "internal_medicine_doctor": "Internal Medicine Doctor",
+          "lab_technician": "Lab Technician",
+          "medical_center_manager": "Medical Center Manager",
+          "medical_records_clerk": "Medical Records Clerk",
+          "medical_secretary": "Medical Secretary",
+          "medical_sterilization_technician": "Medical Sterilization Technician",
+          "mri_technician": "MRI Technician",
+          "nursing_assistant": "Nursing Assistant",
+          "obgyn_doctor": "OB/GYN Doctor",
+          "or_nurse": "OR Nurse",
+          "pediatric_doctor": "Pediatric Doctor",
+          "pediatric_nurse": "Pediatric Nurse",
+          "pharmacist": "Pharmacist",
+          "pharmacy_assistant": "Pharmacy Assistant",
+          "pharmacy_warehouse_technician": "Pharmacy Warehouse Technician",
+          "physiotherapist": "Physiotherapist",
+          "physiotherapy_assistant": "Physiotherapy Assistant",
+          "radiologist": "Radiologist",
+          "radiology_technician": "Radiology Technician",
+          "speech_therapist": "Speech Therapist",
+          "ultrasound_technician": "Ultrasound Technician"
+        },
+        "title": "Medical Services Sector"
+      },
+      "other": {
+        "groups": {
+          "maintenance_services": "Maintenance & Services",
+          "office_admin": "Office & Administration",
+          "retail": "Retail"
+        },
+        "professions": {
+          "ac_technician": "AC Technician",
+          "admin_assistant": "Administrative Assistant",
+          "building_cleaner": "Building Cleaner",
+          "building_electrician": "Building Electrician",
+          "cashier": "Cashier",
+          "customer_service": "Customer Service",
+          "data_entry": "Data Entry",
+          "graphic_designer_office": "Graphic Designer",
+          "hr_officer": "HR Officer",
+          "maintenance_carpenter": "Maintenance Carpenter",
+          "plumber": "Plumber",
+          "receptionist": "Receptionist",
+          "sales_representative": "Sales Representative",
+          "secretary": "Secretary",
+          "security_guard": "Security Guard",
+          "shelf_stocker": "Shelf Stocker",
+          "showroom_sales": "Showroom Sales"
+        },
+        "title": "Other Sectors"
+      },
+      "social_media": {
+        "groups": {
+          "accounts_content": "Accounts & Content",
+          "design_graphics": "Design & Graphics",
+          "paid_ads_analytics": "Paid Ads & Analytics",
+          "photo_video_production": "Photo & Video Production"
+        },
+        "professions": {
+          "ads_data_analyst": "Ads Data Analyst",
+          "arabic_copywriter": "Arabic Copywriter",
+          "bilingual_copywriter": "Arabic/English Copywriter",
+          "campaign_coordinator": "Social Media Campaign Coordinator",
+          "campaign_optimization_specialist": "Campaign Optimization Specialist",
+          "community_responder": "Comments & Messages Responder",
+          "content_creator": "Content Creator",
+          "digital_ads_designer": "Digital Ads Designer",
+          "digital_marketing_generalist": "Digital Marketing Specialist",
+          "events_photographer": "Events Photographer",
+          "graphic_designer": "Graphic Designer",
+          "lighting_assistant": "Lighting/Filming Assistant",
+          "motion_graphics_designer": "Motion Graphics Designer",
+          "paid_ads_fb_ig_specialist": "Facebook/Instagram Ads Specialist",
+          "paid_ads_snap_tiktok_specialist": "Snapchat/TikTok Ads Specialist",
+          "product_photographer": "Product Photographer",
+          "short_content_director": "Short-Form Content Director",
+          "social_accounts_manager": "Social Accounts Manager",
+          "social_media_manager": "Social Media Manager",
+          "social_posts_designer": "Social Posts Designer",
+          "social_video_editor": "Social Media Video Editor",
+          "social_videographer": "Social Media Videographer"
+        },
+        "title": "Social Media & Digital Marketing Sector"
+      },
+      "technicians": {
+        "groups": {
+          "auto_technicians": "Car Technicians",
+          "bike_technicians": "Motorbike & E-Bike Technicians",
+          "electromechanical": "Electro-Mechanical Technicians"
+        },
+        "professions": {
+          "auto_electrician": "Auto Electrician",
+          "auto_mechanic": "Auto Mechanic",
+          "bike_tire_technician": "Bike Tires Technician",
+          "car_ac_technician": "Car AC Technician",
+          "car_diagnostics_technician": "Car Diagnostics Technician",
+          "e_scooter_technician": "E-Scooter Technician",
+          "engine_gearbox_technician": "Engine & Gearbox Technician",
+          "heavy_equipment_mechanic": "Heavy Equipment Mechanic",
+          "light_equipment_mechanic": "Light Equipment Mechanic",
+          "light_industrial_electrician": "Light Industrial Electrician",
+          "motorcycle_mechanic": "Motorcycle Mechanic",
+          "tire_puncture_technician": "Tires & Puncture Technician"
+        },
+        "title": "Car & Bike Technicians Sector"
+      }
+    }
   },
-  applications: {
-    status: {
-      pending: "Pending",
-      reviewed: "Reviewed",
-      accepted: "Accepted",
-      rejected: "Rejected",
+  "sectors": {
+    "accounting": {
+      "groups": {
+        "audit_compliance": "Audit & Compliance",
+        "finance_analysis": "Finance & Analysis",
+        "general_accounting": "General Accounting"
+      },
+      "professions": {
+        "assistant_accountant": "Assistant accountant",
+        "chief_accountant": "Chief accountant",
+        "compliance_officer": "Compliance officer",
+        "cost_accountant": "Cost accountant",
+        "external_auditor": "External auditor",
+        "finance_manager": "Finance manager",
+        "financial_analyst": "Financial analyst",
+        "general_accountant": "Accountant",
+        "internal_auditor": "Internal auditor",
+        "inventory_accountant": "Inventory accountant",
+        "payroll_accountant": "Payroll accountant",
+        "procurement_accountant": "Procurement accountant",
+        "sales_accountant": "Sales accountant"
+      },
+      "title": "Accounting Sector"
     },
+    "beauty": {
+      "groups": {
+        "men_salon": "Men's Salon",
+        "reception_ops": "Reception & Operations",
+        "women_beauty": "Women's Beauty"
+      },
+      "professions": {
+        "barber": "Barber",
+        "brow_lash_specialist": "Brow & lash specialist",
+        "hairstylist": "Hairstylist",
+        "henna_artist": "Henna artist",
+        "kids_barber": "Kids barber",
+        "makeup_artist": "Makeup artist",
+        "massage_therapist": "Massage therapist",
+        "mens_manicure_pedicure": "Men's manicure & pedicure",
+        "mens_massage_therapist": "Massage therapist",
+        "nail_technician": "Nail technician",
+        "salon_cashier": "Salon cashier",
+        "salon_cleaner": "Salon cleaner",
+        "salon_receptionist": "Salon receptionist",
+        "skincare_specialist": "Skincare specialist",
+        "social_media_officer_salon": "Social media officer",
+        "womens_hairdresser": "Women's hairdresser"
+      },
+      "title": "Beauty & Salons Sector"
+    },
+    "construction": {
+      "groups": {
+        "concrete_structure": "Concrete & Structure",
+        "facades_aluminum_glass": "Facades, Aluminum & Glass",
+        "interior_finishing": "Interior Finishing",
+        "masonry_plaster": "Masonry & Plastering",
+        "mep_plumbing_electrical_ac": "Plumbing, Electrical & AC",
+        "rebar_steel": "Rebar & Steel Fixing",
+        "safety_site_management": "Safety & Site Organization",
+        "warehouses_site_support": "Warehouses & Site Support"
+      },
+      "professions": {
+        "aluminum_windows_doors": "Aluminum windows & doors technician",
+        "assistant_site_supervisor": "Assistant site supervisor",
+        "block_mason": "Block mason",
+        "building_electrician_rough_in": "Building electrician (rough-in)",
+        "cabinets_carpenter": "Cabinet/kitchen carpenter",
+        "central_ac_technician": "Central AC technician",
+        "cladding_facade_technician": "Cladding facade technician",
+        "concrete_foreman": "Concrete foreman",
+        "concrete_formwork_worker": "Concrete formwork worker",
+        "concrete_pourer": "Concrete pourer",
+        "concrete_structure_carpenter": "Concrete structure carpenter",
+        "construction_material_storekeeper": "Construction materials storekeeper",
+        "construction_site_guard": "Construction site guard",
+        "custody_controller": "Custody controller",
+        "debris_removal_supervisor": "Construction debris removal supervisor",
+        "doors_finish_carpenter": "Door finishing carpenter",
+        "elevator_installer": "Elevator installer",
+        "elevator_maintenance": "Elevator maintenance technician",
+        "exterior_painter": "Exterior painter",
+        "exterior_plasterer": "Exterior plasterer",
+        "facade_stone_installer": "Facade stone installer",
+        "fire_alarm_technician": "Fire alarm technician",
+        "formwork_carpenter_columns_slabs": "Formwork carpenter (columns & slabs)",
+        "foundation_excavator_operator": "Foundation excavator operator",
+        "foundations_worker": "Foundations worker",
+        "glass_facade_technician": "Glass facade technician",
+        "gypsum_board_technician": "Drywall (gypsum board) technician",
+        "gypsum_decor_technician": "Gypsum decor technician",
+        "insulated_brick_mason": "Insulated brick mason",
+        "interior_painter": "Interior painter",
+        "interior_plasterer": "Interior plasterer",
+        "marble_granite_technician": "Marble & granite technician",
+        "osh_safety_officer": "Occupational safety officer",
+        "plasterer_qassar": "Plasterer",
+        "plumber_final_install": "Plumber (final installation)",
+        "plumber_rough_in": "Plumber (rough-in)",
+        "rebar_columns_slabs": "Rebar fixer (columns & slabs)",
+        "rebar_foundations": "Rebar fixer (foundations)",
+        "rebar_tying_worker": "Rebar tying worker",
+        "site_cleanliness_supervisor": "Site cleanliness supervisor",
+        "site_clerk": "Site clerk",
+        "site_material_receiver": "Site materials receiver",
+        "sliding_glass_doors": "Sliding glass doors technician",
+        "split_ac_technician": "Split AC technician",
+        "stainless_handrail_technician": "Stainless handrail technician",
+        "steel_foreman": "Steel foreman",
+        "switchboard_electrician": "Switchboard electrician",
+        "tiles_bathroom_technician": "Bathroom tiles technician",
+        "tiles_floor_technician": "Floor tiles technician",
+        "wallpaper_technician": "Wallpaper technician"
+      },
+      "title": "Construction Sector"
+    },
+    "delivery": {
+      "groups": {
+        "drivers_delivery": "Drivers & Delivery",
+        "fleet_ops": "Fleet Operations",
+        "heavy_transport": "Heavy Equipment & Transport",
+        "warehouse_sorting": "Warehousing & Sorting"
+      },
+      "professions": {
+        "concrete_mixer_driver": "Concrete mixer driver",
+        "courier_van_driver": "Courier van driver",
+        "delivery_customer_service": "Delivery customer service",
+        "delivery_data_entry": "Delivery orders data entry",
+        "delivery_driver_bike": "Delivery driver (bike)",
+        "delivery_driver_car": "Delivery driver (car)",
+        "dispatcher": "Delivery dispatcher",
+        "fleet_supervisor": "Fleet supervisor",
+        "forklift_operator": "Forklift operator",
+        "loader_unloader": "Loader / unloader",
+        "mobile_crane_operator": "Mobile crane operator",
+        "parcel_sorter": "Parcel sorter",
+        "private_driver": "Private driver",
+        "returns_officer": "Returns officer",
+        "school_bus_driver": "School bus driver",
+        "shipping_storekeeper": "Shipping storekeeper",
+        "staff_bus_driver": "Staff bus driver",
+        "tower_crane_operator": "Tower crane operator",
+        "truck_dump_driver": "Truck / dump driver",
+        "vehicle_tracking_officer": "Vehicle tracking officer",
+        "water_tanker_driver": "Water tanker driver"
+      },
+      "title": "Delivery & Drivers Sector"
+    },
+    "education": {
+      "groups": {
+        "school_admin": "School Administration",
+        "student_support": "Student Support",
+        "teaching": "Teaching"
+      },
+      "professions": {
+        "activities_supervisor": "Activities supervisor",
+        "admissions_officer": "Admissions officer",
+        "arabic_teacher": "Arabic teacher",
+        "computer_teacher": "Computer teacher",
+        "english_teacher": "English teacher",
+        "kindergarten_teacher": "Kindergarten teacher",
+        "librarian": "Librarian",
+        "math_teacher": "Math teacher",
+        "primary_teacher": "Primary teacher",
+        "private_tutor": "Private tutor",
+        "school_accountant": "School accountant",
+        "school_principal": "School principal",
+        "school_psychologist": "School psychologist",
+        "school_secretary": "School secretary",
+        "science_teacher": "Science teacher",
+        "special_education_specialist": "Special education specialist",
+        "student_counselor": "Student counselor",
+        "vice_principal": "Vice principal"
+      },
+      "title": "Education Sector"
+    },
+    "engineering": {
+      "groups": {
+        "architecture": "Architecture",
+        "civil_engineering": "Civil Engineering",
+        "engineering_management": "Engineering Management",
+        "mep": "MEP (Mechanical/Electrical/HVAC)",
+        "software_networks": "Software & Networks"
+      },
+      "professions": {
+        "architect": "Architect",
+        "civil_infrastructure_engineer": "Civil infrastructure engineer",
+        "civil_structural_engineer": "Civil structural engineer",
+        "data_engineer": "Data engineer",
+        "decor_engineer": "Decor designer",
+        "electrical_building_engineer": "Electrical building engineer",
+        "elevator_engineer": "Elevator engineer",
+        "engineering_documents_coordinator": "Engineering document coordinator",
+        "engineering_project_manager": "Engineering project manager",
+        "facade_engineer": "Facade engineer",
+        "fire_engineer": "Fire protection engineer",
+        "hvac_mechanical_engineer": "HVAC mechanical engineer",
+        "information_security_engineer": "Information security engineer",
+        "interior_designer": "Interior designer",
+        "network_engineer": "Network engineer",
+        "plumbing_engineer": "Plumbing engineer",
+        "qa_engineer_projects": "Project QA engineer",
+        "quantity_surveyor": "Quantity surveyor",
+        "software_engineer": "Software engineer",
+        "systems_engineer": "Systems engineer"
+      },
+      "title": "Engineering Sector"
+    },
+    "food": {
+      "groups": {
+        "coffee_drinks": "Coffee & Drinks",
+        "dining_service": "Dining & Guest Service",
+        "hotel_frontdesk": "Hotel Front Desk",
+        "housekeeping_cleaning": "Housekeeping & Cleaning",
+        "kitchen_prep": "Kitchen & Prep",
+        "management_ops": "Management & Operations"
+      },
+      "professions": {
+        "assistant_chef": "Assistant chef",
+        "assistant_restaurant_manager": "Assistant restaurant manager",
+        "barista": "Barista",
+        "bellboy": "Bellboy",
+        "branch_manager": "Branch manager",
+        "concierge": "Concierge",
+        "dessert_chef": "Dessert chef",
+        "dishwasher": "Dishwasher",
+        "drinks_preparer": "Cold & hot drinks preparer",
+        "floor_captain": "Floor captain",
+        "floor_supervisor": "Floor supervisor",
+        "grill_chef": "Grill chef",
+        "head_chef": "Head chef",
+        "hostess": "Host / hostess",
+        "hotel_receptionist": "Hotel receptionist",
+        "hotel_room_cleaner": "Hotel room cleaner",
+        "hotel_room_service": "Hotel room service attendant",
+        "housekeeping_supervisor": "Housekeeping supervisor",
+        "juice_maker": "Juice maker",
+        "kitchen_cleaner": "Kitchen cleaner",
+        "pastry_chef": "Pastry chef",
+        "prep_worker": "Prep worker",
+        "reservations_agent": "Reservations agent",
+        "restaurant_accountant": "Restaurant accountant",
+        "restaurant_manager": "Restaurant manager",
+        "social_media_officer_restaurant": "Social media officer (restaurant/hotel)",
+        "sous_chef": "Sous chef",
+        "waiter": "Waiter"
+      },
+      "title": "Restaurants & Hotels Sector"
+    },
+    "legal": {
+      "groups": {
+        "government_relations": "Government Relations",
+        "law": "Law",
+        "legal_support": "Legal Support"
+      },
+      "professions": {
+        "case_archive_clerk": "Case archive clerk",
+        "civil_lawyer": "Civil lawyer",
+        "commercial_lawyer": "Commercial lawyer",
+        "corporate_lawyer": "Corporate lawyer",
+        "court_runner": "Court runner",
+        "government_liaison": "Government liaison",
+        "labor_lawyer": "Labor lawyer",
+        "law_office_secretary": "Law office secretary",
+        "legal_assistant": "Legal assistant",
+        "legal_consultant": "Legal consultant",
+        "licensing_officer": "Licensing officer",
+        "residency_permit_runner": "Residency & permits runner"
+      },
+      "title": "Legal Sector"
+    },
+    "medical": {
+      "groups": {
+        "doctors": "Doctors",
+        "labs_imaging": "Labs & Imaging",
+        "medical_admin": "Medical Administration",
+        "nursing": "Nursing",
+        "pharmacy": "Pharmacy",
+        "rehab_support": "Rehabilitation & Allied Health"
+      },
+      "professions": {
+        "anesthesiologist": "Anesthesiologist",
+        "appointment_coordinator": "Appointment coordinator",
+        "audiologist": "Audiologist",
+        "blood_bank_specialist": "Blood bank specialist",
+        "clinic_receptionist": "Clinic receptionist",
+        "clinical_dietitian": "Clinical dietitian",
+        "dentist": "Dentist",
+        "dermatologist": "Dermatologist",
+        "elderly_care_assistant": "Elderly care assistant",
+        "emergency_doctor": "Emergency doctor",
+        "er_nurse": "ER nurse",
+        "general_nurse": "General nurse",
+        "icu_doctor": "Intensive care doctor",
+        "icu_nurse": "ICU nurse",
+        "internal_medicine_doctor": "Internal medicine doctor",
+        "lab_technician": "Lab technician",
+        "medical_center_manager": "Medical center manager",
+        "medical_records_clerk": "Medical records clerk",
+        "medical_secretary": "Medical secretary",
+        "medical_sterilization_technician": "Medical sterilization technician",
+        "mri_technician": "MRI technologist",
+        "nursing_assistant": "Nursing assistant",
+        "obgyn_doctor": "Obstetrics & Gynecology doctor",
+        "or_nurse": "Operating room nurse",
+        "pediatric_doctor": "Pediatrician",
+        "pediatric_nurse": "Pediatric nurse",
+        "pharmacist": "Pharmacist",
+        "pharmacy_assistant": "Pharmacy assistant",
+        "pharmacy_warehouse_technician": "Pharmacy warehouse technician",
+        "physiotherapist": "Physiotherapist",
+        "physiotherapy_assistant": "Physiotherapy assistant",
+        "radiologist": "Radiologist",
+        "radiology_technician": "Radiology technologist",
+        "speech_therapist": "Speech therapist",
+        "ultrasound_technician": "Ultrasound technologist"
+      },
+      "title": "Medical Services Sector"
+    },
+    "other": {
+      "groups": {
+        "maintenance_services": "Maintenance & Services",
+        "office_admin": "Office & Administration",
+        "retail": "Retail"
+      },
+      "professions": {
+        "ac_technician": "AC technician",
+        "admin_assistant": "Administrative assistant",
+        "building_cleaner": "Building cleaner",
+        "building_electrician": "Building electrician",
+        "cashier": "Cashier",
+        "customer_service": "Customer service representative",
+        "data_entry": "Data entry",
+        "graphic_designer_office": "Graphic designer",
+        "hr_officer": "HR officer",
+        "maintenance_carpenter": "Maintenance carpenter",
+        "plumber": "Plumber",
+        "receptionist": "Receptionist",
+        "sales_representative": "Sales representative",
+        "secretary": "Secretary",
+        "security_guard": "Security guard",
+        "shelf_stocker": "Shelf stocker",
+        "showroom_sales": "Showroom sales"
+      },
+      "title": "Other Sectors"
+    },
+    "social_media": {
+      "groups": {
+        "accounts_content": "Accounts & Content",
+        "design_graphics": "Design & Graphics",
+        "paid_ads_analytics": "Paid Ads & Analytics",
+        "photo_video_production": "Photo/Video Production"
+      },
+      "professions": {
+        "ads_data_analyst": "Ads data analyst",
+        "arabic_copywriter": "Arabic copywriter",
+        "bilingual_copywriter": "Arabic/English copywriter",
+        "campaign_coordinator": "Social media campaign coordinator",
+        "campaign_optimization_specialist": "Campaign optimization specialist",
+        "community_responder": "Community responder",
+        "content_creator": "Content creator",
+        "digital_ads_designer": "Digital ads designer",
+        "digital_marketing_generalist": "Digital marketing specialist",
+        "events_photographer": "Events photographer",
+        "graphic_designer": "Graphic designer",
+        "lighting_assistant": "Photography & lighting assistant",
+        "motion_graphics_designer": "Motion graphics designer",
+        "paid_ads_fb_ig_specialist": "Paid ads specialist (Facebook/Instagram)",
+        "paid_ads_snap_tiktok_specialist": "Paid ads specialist (Snapchat/TikTok)",
+        "product_photographer": "Product photographer",
+        "short_content_director": "Short-form content director",
+        "social_accounts_manager": "Social accounts manager",
+        "social_media_manager": "Social media manager",
+        "social_posts_designer": "Social posts designer",
+        "social_video_editor": "Social media video editor",
+        "social_videographer": "Social media videographer"
+      },
+      "title": "Social Media & Digital Marketing Sector"
+    },
+    "technicians": {
+      "groups": {
+        "auto_technicians": "Auto Technicians",
+        "bike_technicians": "Motorcycle & E-Bike Technicians",
+        "electromechanical": "Electromechanical"
+      },
+      "professions": {
+        "auto_electrician": "Auto electrician",
+        "auto_mechanic": "Auto mechanic",
+        "bike_tire_technician": "Motorbike tire technician",
+        "car_ac_technician": "Car AC technician",
+        "car_diagnostics_technician": "Car diagnostics technician",
+        "e_scooter_technician": "E-scooter technician",
+        "engine_gearbox_technician": "Engine & gearbox technician",
+        "light_equipment_mechanic": "Light equipment mechanic",
+        "light_industrial_electrician": "Light industrial electrician",
+        "motorcycle_mechanic": "Motorcycle mechanic",
+        "tire_puncture_technician": "Tire & puncture technician"
+      },
+      "title": "Auto & Bike Technicians Sector"
+    }
   },
-  terms: {
-    header: { title: "Terms, Conditions & Privacy Policy" },
-
-    section1: {
-      mainTitle: "Direct Jobs App Terms & Conditions",
-      title: "Terms & Conditions",
-
-      p1: {
-        title: "1. Definitions",
-        appLabel: "App:",
-        appText: "Direct Jobs and all its digital services.",
-        userLabel: "User:",
-        userText:
-          "Anyone who creates an account and uses the app to post a profession request ad.",
-        companyLabel: "Company:",
-        companyText: "Any entity using the app to search for professionals.",
-        adLabel: "Ad:",
-        adText: "A paid ad posted by the user to request a profession.",
-        packagesLabel: "Standard / Featured Ad:",
-        packagesText: "Paid packages with different visibility and features.",
-        professionsLabel: "Professions:",
-        professionsText:
-          "Professional categories requested by users. The app is not a job board; it only posts profession requests.",
-      },
-
-      p2: {
-        title: "2. Nature of the Service",
-        text:
-          "Direct Jobs provides a platform for profession requests only:\n" +
-          "• Post a paid ad describing the profession you are looking for.\n" +
-          "• Choose the correct category inside the app.\n" +
-          "• Choose work type (full-time or part-time).\n" +
-          "• Post standard or featured ads with different fees.\n" +
-          "• Apply to available opportunities inside or outside Kuwait.\n\n" +
-          "The app is not an employer and does not guarantee employment. It only connects users and companies.",
-      },
-
-      p3: {
-        title: "3. Part-Time Work in Kuwait",
-        text: "For part-time work inside Kuwait, the user must:\n" +
-          "• Obtain approval from the current employer.\n" +
-          "• Obtain approval from the other company.\n" +
-          "• Obtain approval from the Ministry of Social Affairs & Labor according to applicable laws.\n\n" +
-          "The user bears full legal responsibility for any violation.",
-      },
-
-      p4: {
-        title: "4. Ad Publishing Rules",
-        text: "The user must follow:\n" +
-          "• All ads are paid; there are no free ads.\n" +
-          "• Provide accurate profession information.\n" +
-          "• No illegal or inappropriate content.\n" +
-          "• No banned, fake, or misleading professions.\n" +
-          "• The app may remove violating ads without refund.",
-      },
-
-      p5: {
-        title: "5. Requests Inside/Outside Kuwait",
-        text: "Users can:\n" +
-          "• Submit a profession request inside Kuwait.\n" +
-          "• Submit a profession request outside Kuwait.\n" +
-          "• Apply to available requests if present.\n\n" +
-          "Users are responsible for checking foreign country laws.",
-      },
-
-      p6: {
-        title: "6. App Responsibilities",
-        text: "• The app is not responsible for user-provided information.\n" +
-          "• The app is not responsible for agreements outside the app.\n" +
-          "• The app does not guarantee acceptance.\n" +
-          "• The app is not liable for misuse of the service.",
-      },
-
-      p7: {
-        title: "7. Fees",
-        text: "• All ads are paid and non-refundable.\n" +
-          "• Standard/featured prices vary by packages.\n" +
-          "• The app may change prices at any time without prior notice.",
-      },
-
-      p8: {
-        title: "8. Privacy",
-        text: "• We protect user data.\n" +
-          "• Data is not shared with third parties except as required by law.",
-      },
-
-      p9: {
-        title: "9. Suspension or Deletion",
-        text: "The app administration may:\n" +
-          "• Remove violating ads.\n" +
-          "• Suspend or delete violating accounts.\n\n" +
-          "Users may delete their account at any time.",
-      },
+  "settings": {
+    "account_company": "Company / Employer",
+    "account_job_seeker": "Job Seeker",
+    "account_section": "Account",
+    "account_type": "Account Type",
+    "account_unknown": "Unknown",
+    "app_section": "Application",
+    "arabic": "Arabic",
+    "call_error": "Could not initiate phone call. Please check your phone settings.",
+    "cancel": "Cancel",
+    "change_password": "Change Password",
+    "contact_desc": "Technical support and inquiries.",
+    "contact_us": "Contact Us",
+    "dark_mode": "Dark Mode",
+    "deleteAccount": {
+      "confirmBtn": "Yes, delete my account",
+      "confirmWordPrompt": "Please type \"{{word}}\" to confirm deletion.",
+      "finalConfirmMsg": "Are you sure? Your account and all associated data will be permanently deleted and cannot be recovered.",
+      "finalConfirmTitle": "⚠️ Final Deletion Confirmation",
+      "passwordRequired": "Please enter your current password."
     },
-
-    section2: {
-      mainTitle: "Privacy Policy – Direct Jobs",
-      title: "Privacy Policy",
-
-      p1: {
-        title: "1. Information We Collect",
-        text: "We collect:\n" +
-          "• Name, phone number, email.\n" +
-          "• Profession details entered in your ad.\n" +
-          "• Payment data for paid ads (without storing card details).\n" +
-          "• Usage analytics to improve the app.",
-      },
-
-      p2: {
-        title: "2. How We Use Information",
-        text: "We use your data to:\n" +
-          "• Create your account.\n" +
-          "• Publish your profession request ad.\n" +
-          "• Provide support.\n" +
-          "• Improve the app experience.\n" +
-          "• Send important notifications or updates.",
-      },
-
-      p3: {
-        title: "3. Data Protection",
-        text: "• We use security protocols and encryption.\n" +
-          "• We do not store bank card details inside the app.",
-      },
-
-      p4: {
-        title: "4. User Rights",
-        text: "Users may:\n" +
-          "• Request edits or deletion of their information.\n" +
-          "• Permanently delete their account.\n" +
-          "• Stop their ads.",
-      },
-
-      p5: {
-        title: "5. Cookies",
-        text: "We use cookies to improve performance and analyze usage.",
-      },
-
-      p6: {
-        title: "6. Policy Updates",
-        text:
-          "This policy may be updated without prior notice. The latest version will be available in the app. Continued use means you accept updates.",
-      },
-    },
-
-    section3: {
-      mainTitle: "📞 Support, Contact & Complaints",
-      intro:
-        "For technical support, questions, or complaints, you can contact us via:",
-      emailLabel: "Email:",
-      email: "support@directcomjobs.com",
-      phoneLabel: "Phone:",
-      phone: "+965 55587990",
-      whatsappLabel: "WhatsApp:",
-      whatsapp: "+965 55587660",
-      formLabel: "In-app contact form:",
-      formText: "“Contact Us” section",
-      outro: "Our support team works 24/7 to provide the best service.",
-    },
+    "email": "Email",
+    "english": "English",
+    "full_name": "Full Name",
+    "job_notifications": "Job Notifications",
+    "language": "Language",
+    "language_hint": "Choose the app interface language.",
+    "language_section": "Language & Interface",
+    "logout": "Log out from this device",
+    "logout_confirm": "Log out",
+    "logout_confirm_msg": "Are you sure you want to log out?",
+    "logout_confirm_title": "Log out",
+    "message_notifications": "Message Notifications",
+    "notifications_section": "Notifications",
+    "order_updates": "Application Updates",
+    "password_security": "Password & Security",
+    "phone": "Mobile Number",
+    "replay_walkthrough": "Show app tour again",
+    "replay_walkthrough_confirm": "Replay",
+    "replay_walkthrough_confirm_msg": "This clears your “tour completed” choice on this device and starts the guide after a short delay.",
+    "replay_walkthrough_confirm_title": "Replay app tour?",
+    "replay_walkthrough_desc": "Replay the spotlight guide from the home screen. You will be taken to Home first.",
+    "support_section": "Support & Help",
+    "title": "Settings",
+    "walkthrough_section": "App tour"
   },
-  payment: {
-    result: {
-      titleSuccess: "✓ Payment Successful",
-      titleCanceled: "Payment Canceled",
-      titleFailed: "Payment Failed",
-      bodySuccess:
-        "Payment completed successfully. Your ad will be activated shortly.",
-      bodyCanceled: "Payment was canceled. You can try again.",
-      bodyFailed:
-        "Payment failed. Please try again or use a different payment method.",
-      retry: "Try Again",
-      backHome: "Back to Home",
+  "termSs": {
+    "accept": {
+      "accepted": "Accepted",
+      "alreadyAccepted": "Your acceptance of the terms has been saved.",
+      "button": "I agree to the Terms & Conditions",
+      "failed": "Failed to save acceptance. Please try again.",
+      "loginRequired": "Please log in first to complete the acceptance.",
+      "saving": "Saving...",
+      "successMsg": "Your acceptance has been saved successfully.",
+      "successTitle": "Done"
     },
-    header: {
-      title: "Application Fee Payment",
-    },
-    mobile: {
-      loading: "Loading payment page...",
-    },
-    web: {
-      infoTitle: "Payment Information",
-      infoText:
-        "Please complete your payment via the secure MyFatoorah gateway",
-      openNewWindow: "The payment page will open in a new window",
-      payLink: "Click here to pay via MyFatoorah",
-    },
-    amount: {
-      label: "Amount due:",
-      value: "1.5 USD",
-    },
+    "header": {
+      "title": "Terms & Conditions"
+    }
   },
-  auth: {
-    errors: {
-      register_failed: "Registration failed",
-      account_exists:
-        "An account with this email already exists. Please log in instead.",
-      login_failed: "Login failed",
-      invalid_credentials: "Invalid email or password",
-      account_not_found: "Account data not found. Please register again.",
-      two_factor_disabled: "Two-factor verification is disabled",
-      rate_limited:
-        "Too many attempts. Please wait 15 minutes before trying again.",
-      email_unconfirmed:
-        "Your email is not verified yet. Please enter the verification code sent to your email.",
-      verify_failed:
-        "Verification failed. Please check the code and try again.",
+  "terms": {
+    "accept": {
+      "successTitle": "Terms Accepted"
     },
-    rateLimit: {
-      title: "Too Many Attempts",
-      msg:
-        "You have exceeded the maximum number of attempts. Please wait 15 minutes before trying again.",
-      deleteAccountMsg:
-        "Too many deletion attempts. Please wait 15 minutes and try again.",
+    "header": {
+      "title": "Terms, Conditions & Privacy Policy"
     },
+    "section1": {
+      "mainTitle": "Direct Jobs App Terms & Conditions",
+      "p1": {
+        "adLabel": "Ad:",
+        "adText": "A paid ad posted by the user to request a profession.",
+        "appLabel": "App:",
+        "appText": "Direct Jobs and all its digital services.",
+        "companyLabel": "Company:",
+        "companyText": "Any entity using the app to search for professionals.",
+        "packagesLabel": "Standard / Featured Ad:",
+        "packagesText": "Paid packages with different visibility and features.",
+        "professionsLabel": "Professions:",
+        "professionsText": "Professional categories requested by users. The app is not a job board; it only posts profession requests.",
+        "title": "1. Definitions",
+        "userLabel": "User:",
+        "userText": "Anyone who creates an account and uses the app to post a profession request ad."
+      },
+      "p2": {
+        "text": "Direct Jobs provides a platform for profession requests only:\n• Post a paid ad describing the profession you are looking for.\n• Choose the correct category inside the app.\n• Choose work type (full-time or part-time).\n• Post standard or featured ads with different fees.\n• Apply to available opportunities inside or outside Kuwait.\n\nThe app is not an employer and does not guarantee employment. It only connects users and companies.",
+        "title": "2. Nature of the Service"
+      },
+      "p3": {
+        "text": "For part-time work inside Kuwait, the user must:\n• Obtain approval from the current employer.\n• Obtain approval from the other company.\n• Obtain approval from the Ministry of Social Affairs & Labor according to applicable laws.\n\nThe user bears full legal responsibility for any violation.",
+        "title": "3. Part-Time Work in Kuwait"
+      },
+      "p4": {
+        "text": "The user must follow:\n• All ads are paid; there are no free ads.\n• Provide accurate profession information.\n• No illegal or inappropriate content.\n• No banned, fake, or misleading professions.\n• The app may remove violating ads without refund.",
+        "title": "4. Ad Publishing Rules"
+      },
+      "p5": {
+        "text": "Users can:\n• Submit a profession request inside Kuwait.\n• Submit a profession request outside Kuwait.\n• Apply to available requests if present.\n\nUsers are responsible for checking foreign country laws.",
+        "title": "5. Requests Inside/Outside Kuwait"
+      },
+      "p6": {
+        "text": "• The app is not responsible for user-provided information.\n• The app is not responsible for agreements outside the app.\n• The app does not guarantee acceptance.\n• The app is not liable for misuse of the service.",
+        "title": "6. App Responsibilities"
+      },
+      "p7": {
+        "text": "• All ads are paid and non-refundable.\n• Standard/featured prices vary by packages.\n• The app may change prices at any time without prior notice.",
+        "title": "7. Fees"
+      },
+      "p8": {
+        "text": "• We protect user data.\n• Data is not shared with third parties except as required by law.",
+        "title": "8. Privacy"
+      },
+      "p9": {
+        "text": "The app administration may:\n• Remove violating ads.\n• Suspend or delete violating accounts.\n\nUsers may delete their account at any time.",
+        "title": "9. Suspension or Deletion"
+      },
+      "title": "Terms & Conditions"
+    },
+    "section2": {
+      "mainTitle": "Privacy Policy – Direct Jobs",
+      "p1": {
+        "text": "We collect:\n• Name, phone number, email.\n• Profession details entered in your ad.\n• Payment data for paid ads (without storing card details).\n• Usage analytics to improve the app.",
+        "title": "1. Information We Collect"
+      },
+      "p2": {
+        "text": "We use your data to:\n• Create your account.\n• Publish your profession request ad.\n• Provide support.\n• Improve the app experience.\n• Send important notifications or updates.",
+        "title": "2. How We Use Information"
+      },
+      "p3": {
+        "text": "• We use security protocols and encryption.\n• We do not store bank card details inside the app.",
+        "title": "3. Data Protection"
+      },
+      "p4": {
+        "text": "Users may:\n• Request edits or deletion of their information.\n• Permanently delete their account.\n• Stop their ads.",
+        "title": "4. User Rights"
+      },
+      "p5": {
+        "text": "We use cookies to improve performance and analyze usage.",
+        "title": "5. Cookies"
+      },
+      "p6": {
+        "text": "This policy may be updated without prior notice. The latest version will be available in the app. Continued use means you accept updates.",
+        "title": "6. Policy Updates"
+      },
+      "title": "Privacy Policy"
+    },
+    "section3": {
+      "email": "support@directcomjobs.com",
+      "emailLabel": "Email:",
+      "formLabel": "In-app contact form:",
+      "formText": "“Contact Us” section",
+      "intro": "For technical support, questions, or complaints, you can contact us via:",
+      "mainTitle": "📞 Support, Contact & Complaints",
+      "outro": "Our support team works 24/7 to provide the best service.",
+      "phone": "+965 55587990",
+      "phoneLabel": "Phone:",
+      "whatsapp": "+965 55587660",
+      "whatsappLabel": "WhatsApp:"
+    }
   },
-  verify: {
-    title: "Verify Your Email",
-    subtitle: "We sent an 8-digit code to",
-    subtitleHint:
-      "Check your inbox (and spam folder) for an 8-digit code — NOT a link.",
-    cardTitle: "Enter the 8-digit code",
-    otpPlaceholder: "000000",
-    verifyBtn: "Verify Code",
-    resendBtn: "Resend Code",
-    resendCooldown: "Resend in {{seconds}}s",
-    spamHint: "💡 Can't find the code? Check your spam or junk folder.",
-    alreadyVerified: "Already confirmed via link? Sign In",
-    backToLogin: "Back to Login",
-    alertInvalidOtp: "Invalid verification code. Please check and try again.",
-    alertSuccessTitle: "Verified!",
-    alertSuccessMsg: "Email verified successfully! You are now logged in.",
-    alertSuccessGo: "Continue",
-    alertErrorTitle: "Verification Failed",
-    alertResendSuccess: "A new verification code has been sent to your email.",
-    alertResendError: "Failed to send code. Please try again.",
+  "verify": {
+    "alertErrorTitle": "Verification Failed",
+    "alertInvalidOtp": "Invalid verification code. Please check and try again.",
+    "alertResendError": "Failed to send code. Please try again.",
+    "alertResendSuccess": "A new verification code has been sent to your email.",
+    "alertSuccessGo": "Continue",
+    "alertSuccessMsg": "Email verified successfully! You are now logged in.",
+    "alertSuccessTitle": "Verified!",
+    "alreadyVerified": "Already confirmed via link? Sign In",
+    "backToLogin": "Back to Login",
+    "cardTitle": "Enter the 8-digit code",
+    "otpPlaceholder": "000000",
+    "resendBtn": "Resend Code",
+    "resendCooldown": "Resend in {{seconds}}s",
+    "spamHint": "💡 Can't find the code? Check your spam or junk folder.",
+    "subtitle": "We sent an 8-digit code to",
+    "subtitleHint": "Check your inbox (and spam folder) for an 8-digit code — NOT a link.",
+    "title": "Verify Your Email",
+    "verifyBtn": "Verify Code"
   },
-  jobss: {
-    errors: {
-      login_required: "You must be logged in",
-      already_applied: "You already applied for this job",
-      apply_failed: "Failed to apply for the job",
-    },
-  },
-  companiesSectorPick: {
-    v2: {
-      headerTitle: "Select Sector (Companies)",
-      availableSectors: "Available Sectors",
-      subtitle: {
-        all: "Choose a sector to view all applicants",
-        extra: "Choose a sector to view applicants for extra/part-time jobs",
-        outside:
-          "Choose a sector to view applicants from outside {{country}} to work in {{country}}",
-        inside: "Choose a sector to view applicants inside {{country}}",
-      },
-      sector: {
-        construction: "Construction Sector",
-        delivery: "Delivery & Drivers Sector",
-        medical: "Medical Services Sector",
-        food: "Restaurants & Hotels Sector",
-        education: "Education Sector",
-        engineering: "Engineering Sector",
-        accounting: "Accounting Sector",
-        legal: "Legal Sector",
-        beauty: "Beauty & Salon Sector",
-        technicians: "Auto & Bike Technicians Sector",
-        social_media: "Social Media & Digital Marketing Sector",
-        other: "Other Sectors",
-      },
-    },
-  },
-
-  logout: {
-    title: "Log out",
-    card: {
-      title: "Do you want to log out?",
-      subtitle:
-        "Your current session will end and you will return to the login screen.",
-      button: "Log out",
-      cancel: "Cancel",
-    },
-    confirm: {
-      title: "Confirm Log Out",
-      message: "Are you sure you want to log out?",
-      cancel: "Cancel",
-      ok: "Log out",
-    },
-  },
-};
-
-const sectorBrowse = {
-  common: {
-    invalidSector: "Invalid sector",
-    unknownSector: "Unknown sector",
-    otherProfession: "Other profession",
-  },
-
-  header: {
-    subtitle: "Choose the right profession to view jobs / apply",
-  },
-
-  search: {
-    placeholder: "Search for a profession…",
-  },
-
-  sectors: {
-    construction: {
-      title: "Construction Sector",
-      groups: {
-        concrete_structure: "Concrete & Structure",
-        rebar_steel: "Rebar & Steel Works",
-        masonry_plaster: "Masonry & Plastering",
-        interior_finishing: "Interior Finishing",
-        mep_plumbing_electrical_ac: "Plumbing, Electrical & AC",
-        facades_aluminum_glass: "Facades, Aluminum & Glass",
-        safety_site_management: "Safety & Site Management",
-        warehouses_site_support: "Warehouses & Site Support",
-      },
-      professions: {
-        concrete_pourer: "Concrete Pouring Worker",
-        formwork_carpenter_columns_slabs: "Formwork Carpenter (Columns/Slabs)",
-        concrete_structure_carpenter: "Concrete Structure Carpenter",
-        concrete_formwork_worker: "Concrete Formwork Worker",
-        concrete_foreman: "Concrete Foreman",
-        foundations_worker: "Foundations Worker",
-        foundation_excavator_operator: "Foundation Excavator Operator",
-
-        rebar_foundations: "Rebar Fixer (Foundations)",
-        rebar_columns_slabs: "Rebar Fixer (Columns/Slabs)",
-        steel_foreman: "Steel Foreman",
-        rebar_tying_worker: "Rebar Tying Worker",
-
-        block_mason: "Block Mason",
-        insulated_brick_mason: "Insulated Brick Mason",
-        interior_plasterer: "Interior Plasterer",
-        exterior_plasterer: "Exterior Plasterer",
-        facade_stone_installer: "Facade Stone Installer",
-        plasterer_qassar: "Plasterer",
-
-        interior_painter: "Interior Painter",
-        exterior_painter: "Exterior Painter",
-        wallpaper_technician: "Wallpaper Technician",
-        gypsum_board_technician: "Gypsum Board Technician",
-        gypsum_decor_technician: "Gypsum Decor Technician",
-        doors_finish_carpenter: "Doors Finishing Carpenter",
-        cabinets_carpenter: "Kitchen/Room Cabinets Carpenter",
-        tiles_floor_technician: "Floor Tiles Technician",
-        tiles_bathroom_technician: "Bathroom Tiles Technician",
-        marble_granite_technician: "Marble & Granite Technician",
-
-        plumber_rough_in: "Rough-in Plumber",
-        plumber_final_install: "Final Installation Plumber",
-        building_electrician_rough_in: "Building Electrician (Rough-in)",
-        switchboard_electrician: "Switchboard Electrician",
-        fire_alarm_technician: "Fire Alarm Technician",
-        central_ac_technician: "Central AC Technician",
-        split_ac_technician: "Split AC Technician",
-        elevator_installer: "Elevator Installer",
-        elevator_maintenance: "Elevator Maintenance Technician",
-
-        aluminum_windows_doors: "Aluminum Windows & Doors Technician",
-        sliding_glass_doors: "Sliding Glass Doors Technician",
-        glass_facade_technician: "Glass Facade Technician",
-        cladding_facade_technician: "Cladding Facade Technician",
-        stainless_handrail_technician: "Stainless Handrail Technician",
-
-        osh_safety_officer: "Occupational Safety Officer",
-        site_cleanliness_supervisor: "Site Cleanliness Supervisor",
-        construction_site_guard: "Construction Site Guard",
-        debris_removal_supervisor: "Debris Removal Supervisor",
-
-        construction_material_storekeeper: "Construction Materials Storekeeper",
-        site_material_receiver: "Site Material Receiver",
-        custody_controller: "Custody Controller",
-        site_clerk: "Site Clerk",
-        assistant_site_supervisor: "Assistant Site Supervisor",
-      },
-    },
-
-    medical: {
-      title: "Medical Services Sector",
-      groups: {
-        doctors: "Doctors",
-        nursing: "Nursing",
-        labs_imaging: "Labs & Imaging",
-        pharmacy: "Pharmacy",
-        rehab_support: "Rehabilitation & Support",
-        medical_admin: "Medical Administration",
-      },
-      professions: {
-        internal_medicine_doctor: "Internal Medicine Doctor",
-        pediatric_doctor: "Pediatric Doctor",
-        obgyn_doctor: "OB/GYN Doctor",
-        dentist: "Dentist",
-        dermatologist: "Dermatologist",
-        emergency_doctor: "Emergency Doctor",
-        icu_doctor: "ICU Doctor",
-        anesthesiologist: "Anesthesiologist",
-        radiologist: "Radiologist",
-
-        general_nurse: "General Nurse",
-        icu_nurse: "ICU Nurse",
-        er_nurse: "ER Nurse",
-        or_nurse: "OR Nurse",
-        pediatric_nurse: "Pediatric Nurse",
-        nursing_assistant: "Nursing Assistant",
-
-        lab_technician: "Lab Technician",
-        blood_bank_specialist: "Blood Bank Specialist",
-        radiology_technician: "Radiology Technician",
-        mri_technician: "MRI Technician",
-        ultrasound_technician: "Ultrasound Technician",
-        medical_sterilization_technician: "Medical Sterilization Technician",
-
-        pharmacist: "Pharmacist",
-        pharmacy_assistant: "Pharmacy Assistant",
-        pharmacy_warehouse_technician: "Pharmacy Warehouse Technician",
-
-        physiotherapist: "Physiotherapist",
-        physiotherapy_assistant: "Physiotherapy Assistant",
-        clinical_dietitian: "Clinical Dietitian",
-        speech_therapist: "Speech Therapist",
-        audiologist: "Audiologist",
-
-        clinic_receptionist: "Clinic Receptionist",
-        appointment_coordinator: "Appointment Coordinator",
-        medical_records_clerk: "Medical Records Clerk",
-        medical_secretary: "Medical Secretary",
-        medical_center_manager: "Medical Center Manager",
-      },
-    },
-
-    delivery: {
-      title: "Delivery & Drivers Sector",
-      groups: {
-        drivers_delivery: "Drivers & Delivery",
-        fleet_ops: "Fleet & Operations",
-        warehouse_sorting: "Warehouse & Sorting",
-        heavy_transport: "Heavy Transport",
-      },
-      professions: {
-        delivery_driver_bike: "Delivery Driver (Bike)",
-        delivery_driver_car: "Delivery Driver (Car)",
-        courier_van_driver: "Courier Van Driver",
-        staff_bus_driver: "Staff Bus Driver",
-        school_bus_driver: "School Bus Driver",
-        private_driver: "Private Driver",
-
-        dispatcher: "Dispatcher",
-        fleet_supervisor: "Fleet Supervisor",
-        vehicle_tracking_officer: "Vehicle Tracking Officer",
-        delivery_data_entry: "Delivery Data Entry",
-        delivery_customer_service: "Delivery Customer Service",
-
-        parcel_sorter: "Parcel Sorter",
-        loader_unloader: "Loader/Unloader",
-        shipping_storekeeper: "Shipping Storekeeper",
-        forklift_operator: "Forklift Operator",
-        returns_officer: "Returns Officer",
-
-        tower_crane_operator: "Tower Crane Operator",
-        mobile_crane_operator: "Mobile Crane Operator",
-        water_tanker_driver: "Water Tanker Driver",
-        concrete_mixer_driver: "Concrete Mixer Driver",
-        truck_dump_driver: "Truck/Dump Driver",
-      },
-    },
-
-    food: {
-      title: "Restaurants & Hotels Sector",
-      groups: {
-        kitchen_prep: "Kitchen & Prep",
-        coffee_drinks: "Coffee & Drinks",
-        dining_service: "Dining & Guest Service",
-        hotel_frontdesk: "Hotel Front Desk",
-        housekeeping_cleaning: "Housekeeping & Cleaning",
-        management_ops: "Management & Operations",
-      },
-      professions: {
-        head_chef: "Head Chef",
-        sous_chef: "Sous Chef",
-        pastry_chef: "Pastry Chef",
-        dessert_chef: "Dessert Chef",
-        grill_chef: "Grill Chef",
-        assistant_chef: "Assistant Chef",
-        prep_worker: "Prep Worker",
-
-        barista: "Barista",
-        juice_maker: "Juice Maker",
-        drinks_preparer: "Cold/Hot Drinks Preparer",
-
-        waiter: "Waiter",
-        floor_captain: "Floor Captain",
-        floor_supervisor: "Floor Supervisor",
-        hostess: "Host/Hostess",
-        hotel_room_service: "Hotel Room Service Staff",
-
-        hotel_receptionist: "Hotel Receptionist",
-        reservations_agent: "Reservations Agent",
-        concierge: "Concierge",
-        bellboy: "Bellboy",
-
-        hotel_room_cleaner: "Hotel Room Cleaner",
-        housekeeping_supervisor: "Housekeeping Supervisor",
-        dishwasher: "Dishwasher",
-        kitchen_cleaner: "Kitchen Cleaner",
-
-        restaurant_manager: "Restaurant Manager",
-        assistant_restaurant_manager: "Assistant Restaurant Manager",
-        branch_manager: "Branch Manager",
-        restaurant_accountant: "Restaurant Accountant",
-        social_media_officer_restaurant:
-          "Restaurant/Hotel Social Media Officer",
-      },
-    },
-
-    education: {
-      title: "Education Sector",
-      groups: {
-        teaching: "Teaching",
-        student_support: "Student Support",
-        school_admin: "School Administration",
-      },
-      professions: {
-        kindergarten_teacher: "Kindergarten Teacher",
-        primary_teacher: "Primary Teacher",
-        arabic_teacher: "Arabic Teacher",
-        english_teacher: "English Teacher",
-        math_teacher: "Math Teacher",
-        science_teacher: "Science Teacher",
-        computer_teacher: "Computer Teacher",
-        private_tutor: "Private Tutor",
-
-        student_counselor: "Student Counselor",
-        school_psychologist: "School Psychologist",
-        special_education_specialist: "Special Education Specialist",
-        librarian: "Librarian",
-        activities_supervisor: "Activities Supervisor",
-
-        school_principal: "School Principal",
-        vice_principal: "Vice Principal",
-        school_secretary: "School Secretary",
-        admissions_officer: "Admissions Officer",
-        school_accountant: "School Accountant",
-      },
-    },
-
-    beauty: {
-      title: "Beauty & Salons Sector",
-      groups: {
-        women_beauty: "Women Salon Institute",
-        men_salon: "Men Salon Institute",
-        reception_ops: "Reception & Operations",
-      },
-      professions: {
-        womens_hairdresser: "Women Hairdresser",
-        hairstylist: "Hairstylist",
-        makeup_artist: "Makeup Artist",
-        nail_technician: "Nail Technician",
-        brow_lash_specialist: "Brows & Lashes Specialist",
-        henna_artist: "Henna Artist",
-        skincare_specialist: "Skincare Specialist",
-
-        barber: "Barber",
-        beard_stylist: "Beard Stylist",
-        kids_barber: "Kids Barber",
-
-        salon_receptionist: "Salon Receptionist",
-        salon_cashier: "Salon Cashier",
-        social_media_officer_salon: "Salon Social Media Officer",
-        salon_cleaner: "Salon Cleaner",
-      },
-    },
-
-    accounting: {
-      title: "Accounting Sector",
-      groups: {
-        general_accounting: "General Accounting",
-        audit_compliance: "Audit & Compliance",
-        finance_analysis: "Finance & Analysis",
-      },
-      professions: {
-        general_accountant: "General Accountant",
-        assistant_accountant: "Assistant Accountant",
-        payroll_accountant: "Payroll Accountant",
-        cost_accountant: "Cost Accountant",
-        inventory_accountant: "Inventory Accountant",
-        sales_accountant: "Sales Accountant",
-        procurement_accountant: "Procurement Accountant",
-
-        internal_auditor: "Internal Auditor",
-        external_auditor: "External Auditor",
-        compliance_officer: "Compliance Officer",
-
-        financial_analyst: "Financial Analyst",
-        finance_manager: "Finance Manager",
-        chief_accountant: "Chief Accountant",
-      },
-    },
-
-    legal: {
-      title: "Legal Sector",
-      groups: {
-        law: "Law Practice",
-        legal_support: "Legal Support",
-        government_relations: "Government Relations",
-      },
-      professions: {
-        civil_lawyer: "Civil Lawyer",
-        commercial_lawyer: "Commercial Lawyer",
-        labor_lawyer: "Labor Lawyer",
-        corporate_lawyer: "Corporate Lawyer",
-        legal_consultant: "Legal Consultant",
-
-        legal_assistant: "Legal Assistant",
-        law_office_secretary: "Law Office Secretary",
-        court_runner: "Court Runner",
-        case_archive_clerk: "Case Archive Clerk",
-
-        government_liaison: "Government Liaison",
-        licensing_officer: "Licensing Officer",
-        residency_permit_runner: "Residency/Permit Runner",
-      },
-    },
-
-    engineering: {
-      title: "Engineering Sector",
-      groups: {
-        civil_engineering: "Civil Engineering",
-        architecture: "Architecture",
-        mep: "Mechanical / Electrical / HVAC",
-        software_networks: "Software & Networks",
-        engineering_management: "Engineering Management",
-      },
-      professions: {
-        civil_structural_engineer: "Civil Structural Engineer",
-        civil_infrastructure_engineer: "Civil Infrastructure Engineer",
-        qa_engineer_projects: "QA Engineer (Projects)",
-        land_surveyor: "Land Surveyor",
-        quantity_surveyor: "Quantity Surveyor",
-
-        architect: "Architect",
-        interior_designer: "Interior Designer",
-        facade_engineer: "Facade Engineer",
-        decor_engineer: "Decor Engineer",
-
-        hvac_mechanical_engineer: "HVAC Mechanical Engineer",
-        plumbing_engineer: "Plumbing Engineer",
-        electrical_building_engineer: "Electrical Building Engineer",
-        fire_engineer: "Fire Engineer",
-        elevator_engineer: "Elevator Engineer",
-
-        software_engineer: "Software Engineer",
-        network_engineer: "Network Engineer",
-        systems_engineer: "Systems Engineer",
-        information_security_engineer: "Information Security Engineer",
-        data_engineer: "Data Engineer",
-        devops_engineer: "DevOps Engineer",
-
-        engineering_project_manager: "Engineering Project Manager",
-        engineering_documents_coordinator: "Engineering Documents Coordinator",
-      },
-    },
-
-    technicians: {
-      title: "Car & Bike Technicians Sector",
-      groups: {
-        auto_technicians: "Car Technicians",
-        bike_technicians: "Motorbike & E-Bike Technicians",
-        electromechanical: "Electro-Mechanical Technicians",
-      },
-      professions: {
-        auto_mechanic: "Auto Mechanic",
-        auto_electrician: "Auto Electrician",
-        car_diagnostics_technician: "Car Diagnostics Technician",
-        engine_gearbox_technician: "Engine & Gearbox Technician",
-        car_ac_technician: "Car AC Technician",
-        tire_puncture_technician: "Tires & Puncture Technician",
-
-        motorcycle_mechanic: "Motorcycle Mechanic",
-        e_scooter_technician: "E-Scooter Technician",
-        bike_tire_technician: "Bike Tires Technician",
-
-        light_industrial_electrician: "Light Industrial Electrician",
-        light_equipment_mechanic: "Light Equipment Mechanic",
-        heavy_equipment_mechanic: "Heavy Equipment Mechanic",
-      },
-    },
-
-    social_media: {
-      title: "Social Media & Digital Marketing Sector",
-      groups: {
-        accounts_content: "Accounts & Content",
-        design_graphics: "Design & Graphics",
-        paid_ads_analytics: "Paid Ads & Analytics",
-        photo_video_production: "Photo & Video Production",
-      },
-      professions: {
-        social_media_manager: "Social Media Manager",
-        social_accounts_manager: "Social Accounts Manager",
-        content_creator: "Content Creator",
-        arabic_copywriter: "Arabic Copywriter",
-        bilingual_copywriter: "Arabic/English Copywriter",
-        community_responder: "Comments & Messages Responder",
-        campaign_coordinator: "Social Media Campaign Coordinator",
-
-        graphic_designer: "Graphic Designer",
-        social_posts_designer: "Social Posts Designer",
-        motion_graphics_designer: "Motion Graphics Designer",
-        social_video_editor: "Social Media Video Editor",
-        digital_ads_designer: "Digital Ads Designer",
-
-        paid_ads_fb_ig_specialist: "Facebook/Instagram Ads Specialist",
-        paid_ads_snap_tiktok_specialist: "Snapchat/TikTok Ads Specialist",
-        digital_marketing_generalist: "Digital Marketing Specialist",
-        ads_data_analyst: "Ads Data Analyst",
-        campaign_optimization_specialist: "Campaign Optimization Specialist",
-
-        product_photographer: "Product Photographer",
-        social_videographer: "Social Media Videographer",
-        events_photographer: "Events Photographer",
-        short_content_director: "Short-Form Content Director",
-        lighting_assistant: "Lighting/Filming Assistant",
-      },
-    },
-
-    other: {
-      title: "Other Sectors",
-      groups: {
-        retail: "Retail",
-        office_admin: "Office & Administration",
-        maintenance_services: "Maintenance & Services",
-      },
-      professions: {
-        showroom_sales: "Showroom Sales",
-        cashier: "Cashier",
-        shelf_stocker: "Shelf Stocker",
-        sales_representative: "Sales Representative",
-
-        receptionist: "Receptionist",
-        secretary: "Secretary",
-        admin_assistant: "Administrative Assistant",
-        hr_officer: "HR Officer",
-        customer_service: "Customer Service",
-        data_entry: "Data Entry",
-        graphic_designer_office: "Graphic Designer",
-
-        ac_technician: "AC Technician",
-        building_electrician: "Building Electrician",
-        plumber: "Plumber",
-        maintenance_carpenter: "Maintenance Carpenter",
-        building_cleaner: "Building Cleaner",
-        security_guard: "Security Guard",
-      },
-    },
-  },
-};
-
-// ثم داخل كائن en الأساسي:
-(en as any).sectorBrowse = sectorBrowse;
-
-(en as any).commercialAds = {
-  title: "Commercial Ads",
-  subtitle: "Browse or post commercial banners",
-  browse: "Browse Ads",
-  postAd: "Post Ad",
-  myAds: "My Commercial Ads",
-  allCategories: "All",
-  searchPlaceholder: "Search ads...",
-  noAds: "No ads found",
-  loading: "Loading...",
-  create: {
-    title: "Post Commercial Ad",
-    selectCategory: "Select Category",
-    description: "Description (hidden, for search only)",
-    descriptionHint: "Keywords to help users find your ad",
-    externalUrl: "External Link (optional)",
-    externalUrlHint: "Website, app link, or social media page",
-    whatsappNumber: "WhatsApp Number",
-    callNumber: "Direct Call Number",
-    duration: "Duration",
-    durationWeeks: "{{count}} week(s) — {{price}} KD",
-    uploadBanner: "Upload Banner (3:4)",
-    changeBanner: "Change Banner",
-    continuePayment: "Continue to Payment",
-    notice: "Notice",
-    fillRequired: "Please complete all required fields",
-    invalidImage: "Please upload a banner image",
-    waRequired: "WhatsApp number is required",
-    callRequired: "Direct call number is required",
-    invalidNumber: "Phone number must contain digits only",
-    numberTooShort:
-      "The number seems too short for the selected country. Continue anyway?",
-    jobVacancyRejectedTitle: "Unauthorized Job Vacancy Ad",
-    jobVacancyRejectedMsg:
-      "Job vacancy and hiring announcements are not permitted as commercial banners. To post a job, please use the Job Postings section.",
-    error: "Error",
-  },
-  manage: {
-    title: "My Commercial Ads",
-    detail: "Ad Details",
-    edit: "Edit",
-    renew: "Renew",
-    delete: "Delete",
-    continuePayment: "Continue Payment",
-    confirmDelete: "Delete Ad",
-    confirmDeleteMsg: "Are you sure you want to delete this ad?",
-    cancel: "Cancel",
-    status: "Status",
-    pending: "Pending",
-    active: "Active",
-    expired: "Expired",
-    weeks: "{{count}} week(s)",
-    price: "{{amount}} KD",
-    noAds: "No commercial ads yet",
-    editTitle: "Edit Commercial Ad",
-    save: "Save Changes",
-  },
-  filters: {
-    all: "All",
-    active: "Active",
-    pending: "Pending",
-    expired: "Expired",
-  },
-};
-
-(en as any).chat = {
-  navLabel: "Chats",
-  title: "Chats",
-  emptyTitle: "No conversations yet",
-  emptySubtitle:
-    "Start chatting with job applicants from their ad details page.",
-  newMessage: "New message",
-  typeMessage: "Type a message...",
-  send: "Send",
-  today: "Today",
-  yesterday: "Yesterday",
-  attachment: "Attachment",
-  attachmentPickImage: "Image / Video",
-  attachmentPickDocument: "Document",
-  attachmentPickCancel: "Cancel",
-  attachmentTooLarge: "File is too large (max 10 MB).",
-  attachmentError: "Could not attach the file. Try again.",
-  uploading: "Sending...",
-  messageFailed: "Message failed to send. Tap to retry.",
-  roomCreating: "Starting chat...",
-  roomError: "Could not start a chat. Please try again.",
-  you: "You",
-  openChat: "Chat",
-  notificationTitle: "New message from {{name}}",
-  searchPlaceholder: "Search conversations...",
-  noResults: "No conversations match your search.",
-  lastMessage: "Last message",
-  loading: "Loading...",
-  pleaseLogin: "Please log in to view your chats.",
-  loginTitle: "Login Required",
-  fallbackCompany: "Company",
-  fallbackUser: "User",
-  daysAgo_one: "{{count}} day ago",
-  daysAgo_other: "{{count}} days ago",
-  weeksAgo_one: "{{count}} week ago",
-  weeksAgo_other: "{{count}} weeks ago",
-  monthsAgo_one: "{{count}} month ago",
-  monthsAgo_other: "{{count}} months ago",
-  viewDetails: "View",
-  notificationFallback: "New Notification",
-  loginRequired: "Please log in to start a chat.",
-  cannotStart: "Cannot start a chat right now.",
-  noCompany:
-    "Could not find your company profile. Please ensure you are logged in with a company account.",
+  "view": {
+    "browseGcc": "Browse GCC citizens applications",
+    "browseNoNationality": "Browse No-Nationality applications",
+    "browseNow": "Browse Applications",
+    "browseSaudi": "Browse Saudi citizens applications",
+    "employmentPill": "Employment",
+    "partTime": "Part-Time",
+    "saudizationPill": "Saudization",
+    "t1": "View job seeker ads within {{country}}",
+    "t2": "View job seeker ads within {{country}} by sector and profession",
+    "t3": "View job seeker ads from abroad",
+    "t4": "For employment within {{country}}",
+    "t5": "View part-time job ads within {{country}}",
+    "t6": "View part-time/part-time job ads within {{country}}",
+    "viewAds": "View Ads",
+    "viewOverseas": "View Overseas"
+  }
 };
 
 export default en;

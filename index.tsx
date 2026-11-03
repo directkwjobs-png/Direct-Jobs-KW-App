@@ -259,7 +259,6 @@ export default function HomeScreen() {
         keyExtractor={(i) => i.key}
         renderItem={() => (
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, dirStyles.textAlign]}>{t("home.chooseAccountType")}</Text>
 
             {ENABLE_SERVICES_MARKETPLACE && (
               <TouchableOpacity style={styles.actionCardCompany} activeOpacity={0.9} onPress={goServicesMarketplace}>

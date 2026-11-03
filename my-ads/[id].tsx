@@ -187,12 +187,16 @@ export default function MyAdDetailsScreen() {
           .limit(1)
           .single();
 
-        if (error) throw error;
-        if (!cancelled && data) {
-          setActivePlan(data as DbPlan);
+        let resolvedPlan = data as DbPlan | null;
+
+        if (!cancelled && resolvedPlan) {
+          setActivePlan(resolvedPlan);
         }
       } catch (e) {
         console.log("[my-ads/[id]] fetch plan error:", e);
+        if (!cancelled) {
+          setActivePlan(null);
+        }
       } finally {
         if (!cancelled) setLoadingPlan(false);
       }

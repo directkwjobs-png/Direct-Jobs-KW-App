@@ -25,9 +25,9 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Buffer } from "buffer";
 import * as ImageManipulator from "expo-image-manipulator";
 
-import { useAuth, isGccNationality, getUserRole } from "@/contexts/AuthContext";
+import { useAuth, isGccNationality, isSaudiNationality, isNoNationality, getUserRole } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
-import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useI18n, useT, getLocalizedProfessionName, getLocalizedGroupName, getLocalizedSectorName } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import { isOtherProfession } from "@/constants/types";
 import {
@@ -65,6 +65,14 @@ type DbProfessionRow = {
   name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
 };
 
 function toEnglishDigits(input: string) {
@@ -88,9 +96,12 @@ function buildPhone(country: { dial?: string; dialCode?: string }, phoneLocal: s
 
 export default function UploadCategoryCvScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ category?: string; mode?: string }>();
+  const params = useLocalSearchParams<{ category?: string; mode?: string; sector?: string; professionId?: string; groupId?: string }>();
   const category = params.category || params.mode || "gcc";
   const isGcc = category === "gcc" || category === "gcc_citizen";
+  const isSaudi = category === "saudi" || category === "saudi_citizen";
+  const isNoNationalityCategory = category === "no_nationality";
+  const sectorCode = params.sector || "";
 
   const t = useT();
   const { dir, lang } = useI18n();
@@ -98,6 +109,44 @@ export default function UploadCategoryCvScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { activeCountry } = useMarket();
+
+  // If no sector was passed, redirect back to sectors/select
+  useEffect(() => {
+    if (!sectorCode) {
+      router.replace({
+        pathname: "/sectors/select",
+        params: { mode: category },
+      } as any);
+    }
+  }, [sectorCode, category, router]);
+
+  // Sector info
+  type DbSectorDetails = {
+    code: string;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
+  };
+  const [sectorDetails, setSectorDetails] = useState<DbSectorDetails | null>(null);
+
+  useEffect(() => {
+    if (!sectorCode) return;
+    (async () => {
+      const { data } = await supabase
+        .from("app_sectors")
+        .select("code, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta")
+        .eq("code", sectorCode)
+        .maybeSingle();
+      if (data) setSectorDetails(data);
+    })();
+  }, [sectorCode]);
 
   // Form State
   const [fullName, setFullName] = useState(user?.fullName || (user as any)?.user_metadata?.full_name || "");
@@ -118,7 +167,32 @@ export default function UploadCategoryCvScreen() {
   const [cvFile, setCvFile] = useState<PickedFile | null>(null);
   const [certFile, setCertFile] = useState<PickedFile | null>(null);
 
-  // All Professions Search Dropdown State
+  // Group (Sub-sector) state
+  type DbGroupRow = {
+    id: number;
+    sector_code: string;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
+    sort_order?: number;
+  };
+  const [groupsList, setGroupsList] = useState<DbGroupRow[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState<DbGroupRow | null>(null);
+  const [showGroupModal, setShowGroupModal] = useState(false);
+  const [loadingGroups, setLoadingGroups] = useState(false);
+
+  // Maps linking professions and groups
+  const [profToGroupMap, setProfToGroupMap] = useState<Map<number, number>>(new Map());
+  const [groupToProfsMap, setGroupToProfsMap] = useState<Map<number, Set<number>>>(new Map());
+
+  // Professions Search Dropdown State
   const [professionsList, setProfessionsList] = useState<DbProfessionRow[]>([]);
   const [professionSearch, setProfessionSearch] = useState("");
   const [selectedProfession, setSelectedProfession] = useState<DbProfessionRow | null>(null);
@@ -128,12 +202,12 @@ export default function UploadCategoryCvScreen() {
 
   const OTHER_PROFESSION_ITEM: DbProfessionRow = useMemo(() => ({
     id: -1,
-    sector_code: "general",
+    sector_code: sectorCode || "other",
     profession_code: "other",
     name_key: "other",
     name_ar: isRTL ? "مهنة أخرى (إدخال يدوي)" : "Other profession (Custom Entry)",
     name_en: "Other profession (Custom Entry)",
-  }), [isRTL]);
+  }), [isRTL, sectorCode]);
 
   const isCustomProfession = useMemo(() => {
     if (!selectedProfession) return false;
@@ -210,7 +284,7 @@ export default function UploadCategoryCvScreen() {
     }
   }, [isAdvertiser, isRTL, router]);
 
-  // 1. Restriction Guard: GCC section requires logged-in user with GCC nationality
+  // 1. Restriction Guard: GCC section requires logged-in user with GCC nationality, Saudi section requires Saudi, No-Nationality requires BN
   useEffect(() => {
     if (isGcc) {
       const hasGccNat = user && isGccNationality(user.nationality);
@@ -223,8 +297,30 @@ export default function UploadCategoryCvScreen() {
           [{ text: isRTL ? "حسناً" : "OK", onPress: () => router.replace("/" as any) }]
         );
       }
+    } else if (isSaudi) {
+      const hasSaudiNat = user && isSaudiNationality(user.nationality);
+      if (!hasSaudiNat) {
+        Alert.alert(
+          isRTL ? "تنبيه" : "Access Restricted",
+          isRTL
+            ? "عذراً، قسم رفع السيرة الذاتية مخصص فقط للمواطنين السعوديين."
+            : "Sorry, this CV upload section is reserved for Saudi citizens only.",
+          [{ text: isRTL ? "حسناً" : "OK", onPress: () => router.replace("/" as any) }]
+        );
+      }
+    } else if (isNoNationalityCategory) {
+      const hasNoNat = user && isNoNationality(user.nationality);
+      if (!hasNoNat) {
+        Alert.alert(
+          isRTL ? "تنبيه" : "Access Restricted",
+          isRTL
+            ? "عذراً، قسم رفع السيرة الذاتية مخصص فقط لفئة غير محددي الجنسية."
+            : "Sorry, this CV upload section is reserved for No-Nationality applicants only.",
+          [{ text: isRTL ? "حسناً" : "OK", onPress: () => router.replace("/" as any) }]
+        );
+      }
     }
-  }, [isGcc, user, isRTL, router]);
+  }, [isGcc, isSaudi, isNoNationalityCategory, user, isRTL, router]);
 
   // 2. Fetch Active Plan from app_plans table dynamically based on user ad history
   useEffect(() => {
@@ -233,23 +329,22 @@ export default function UploadCategoryCvScreen() {
       setLoadingPlan(true);
       try {
         let firstAdEligible = false;
-        // if (user?.id) {
-        //   const { count } = await supabase
-        //     .from("app_applications")
-        //     .select("id", { count: "exact", head: true })
-        //     .eq("applicant_user_id", user.id);
-        //   firstAdEligible = (count ?? 0) === 0;
-        // }
-        if (mounted) setIsFirstAd(firstAdEligible);
+        const isOutside = category.startsWith("outside_");
+
+        if (user?.id) {
+          const { count } = await supabase
+            .from("app_applications")
+            .select("id", { count: "exact", head: true })
+            .eq("applicant_user_id", user.id);
+          firstAdEligible = (count ?? 0) === 0 && !isOutside;
+        }
 
         let planData: AppPlan | null = null;
-
-        const isOutside = category.startsWith("outside_");
 
         if (isOutside) {
           const { data: outsidePlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
             .eq("plan_key", "outside_application")
             .limit(1)
@@ -258,29 +353,23 @@ export default function UploadCategoryCvScreen() {
         } else if (firstAdEligible) {
           const { data: firstAdPlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
-            .eq("name_en", "First Ad")
+            .or("plan_key.eq.first_ad,name_en.ilike.First Ad,name_ar.ilike.%الأول%,price.eq.0")
+            .order("sort_order", { ascending: true })
             .limit(1)
             .maybeSingle();
           planData = firstAdPlan as AppPlan;
+        }
 
-          if (!planData) {
-            const { data: zeroPlan } = await supabase
-              .from("app_plans")
-              .select("id, name_ar, name_en, duration_days, price")
-              .eq("is_active", true)
-              .eq("price", 0)
-              .limit(1)
-              .maybeSingle();
-            planData = zeroPlan as AppPlan;
-          }
-        } else {
+        // Fallback: If free plan or outside plan was not found in app_plans, fall back to dynamic active plan
+        if (!planData) {
           const { data: publishPlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
-            .eq("name_en", "Publish")
+            .or("plan_key.eq.direct_ad_publish,name_en.ilike.Publish,name_ar.ilike.%نشر%")
+            .order("sort_order", { ascending: true })
             .limit(1)
             .maybeSingle();
           planData = publishPlan as AppPlan;
@@ -288,7 +377,7 @@ export default function UploadCategoryCvScreen() {
           if (!planData) {
             const { data: fallbackPlan } = await supabase
               .from("app_plans")
-              .select("id, name_ar, name_en, duration_days, price")
+              .select("id, name_ar, name_en, duration_days, price, plan_key")
               .eq("is_active", true)
               .order("sort_order", { ascending: true })
               .limit(1)
@@ -297,11 +386,18 @@ export default function UploadCategoryCvScreen() {
           }
         }
 
-        if (planData && mounted) {
+        // Truly free ONLY if user was eligible AND the resolved plan is actually free
+        const isFree = Boolean(firstAdEligible && planData && (Number(planData.price) === 0 || planData.name_en === "First Ad" || (planData as any).plan_key === "first_ad" || (planData.name_ar && planData.name_ar.includes("الأول"))));
+        if (mounted) {
+          setIsFirstAd(isFree);
           setActivePlan(planData);
         }
       } catch (err) {
         console.log("[UploadCategoryCv] Error fetching active plan:", err);
+        if (mounted) {
+          setActivePlan(null);
+          setIsFirstAd(false);
+        }
       } finally {
         if (mounted) setLoadingPlan(false);
       }
@@ -309,20 +405,91 @@ export default function UploadCategoryCvScreen() {
     return () => { mounted = false; };
   }, [user]);
 
-  // Fetch ALL Professions from Database
+  // Fetch Groups for Sector
+  useEffect(() => {
+    let mounted = true;
+    if (!sectorCode) return;
+
+    (async () => {
+      setLoadingGroups(true);
+      try {
+        const [groupsRes, groupProfsRes] = await Promise.all([
+          supabase
+            .from("app_sector_groups")
+            .select("id, sector_code, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta, sort_order")
+            .eq("sector_code", sectorCode)
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true }),
+          supabase
+            .from("app_group_professions")
+            .select("group_id, profession_id, sort_order"),
+        ]);
+
+        if (!mounted) return;
+
+        const p2g = new Map<number, number>();
+        const g2p = new Map<number, Set<number>>();
+
+        if (groupProfsRes.data) {
+          for (const item of groupProfsRes.data) {
+            const gId = Number(item.group_id);
+            const pId = Number(item.profession_id);
+            p2g.set(pId, gId);
+            if (!g2p.has(gId)) g2p.set(gId, new Set());
+            g2p.get(gId)!.add(pId);
+          }
+        }
+        setProfToGroupMap(p2g);
+        setGroupToProfsMap(g2p);
+
+        if (groupsRes.data) {
+          setGroupsList(groupsRes.data as DbGroupRow[]);
+          if (params.groupId) {
+            const g = groupsRes.data.find((x) => String(x.id) === String(params.groupId));
+            if (g) setSelectedGroup(g);
+          }
+        }
+      } catch (e) {
+        console.log("[UploadCategoryCv] Error fetching groups:", e);
+      } finally {
+        if (mounted) setLoadingGroups(false);
+      }
+    })();
+
+    return () => { mounted = false; };
+  }, [sectorCode, params.groupId]);
+
+  // Fetch Professions for Sector
   useEffect(() => {
     let mounted = true;
     (async () => {
       setLoadingProfessions(true);
       try {
-        const { data, error } = await supabase
+        let query = supabase
           .from("app_professions")
-          .select("id, sector_code, profession_code, name_key, name_ar, name_en, is_active")
+          .select("id, sector_code, profession_code, name_key, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta, is_active")
           .eq("is_active", true)
           .order("name_ar", { ascending: true });
 
+        if (sectorCode) {
+          query = query.eq("sector_code", sectorCode);
+        }
+
+        const { data, error } = await query;
+
         if (!error && data && mounted) {
           setProfessionsList(data as DbProfessionRow[]);
+          if (params.professionId) {
+            const p = data.find((x) => String(x.id) === String(params.professionId));
+            if (p) {
+              setSelectedProfession(p as DbProfessionRow);
+              const gid = profToGroupMap.get(p.id);
+              if (gid) {
+                const g = groupsList.find((item) => item.id === gid);
+                if (g) setSelectedGroup(g);
+              }
+            }
+          }
         }
       } catch (err) {
         console.log("[UploadCategoryCv] Error fetching professions:", err);
@@ -331,26 +498,67 @@ export default function UploadCategoryCvScreen() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [sectorCode, params.professionId, profToGroupMap, groupsList]);
 
   const filteredProfessions = useMemo(() => {
-    const listWithoutOther = professionsList.filter((p) => !isOtherProfession(p));
-    const baseList = [OTHER_PROFESSION_ITEM, ...listWithoutOther];
+    let list = professionsList.filter((p) => !isOtherProfession(p));
+
+    if (selectedGroup && groupToProfsMap.has(selectedGroup.id)) {
+      const allowedIds = groupToProfsMap.get(selectedGroup.id)!;
+      list = list.filter((p) => allowedIds.has(p.id));
+    }
+
+    const baseList = [OTHER_PROFESSION_ITEM, ...list];
     if (!professionSearch.trim()) return baseList;
     const q = professionSearch.trim().toLowerCase();
     return baseList.filter((p) => {
+      const localized = (getLocalizedProfessionName(p, lang) || "").toLowerCase();
       const ar = (p.name_ar || "").toLowerCase();
       const en = (p.name_en || "").toLowerCase();
       const key = (p.name_key || "").toLowerCase();
-      return ar.includes(q) || en.includes(q) || key.includes(q);
+      return localized.includes(q) || ar.includes(q) || en.includes(q) || key.includes(q);
     });
-  }, [professionsList, professionSearch, OTHER_PROFESSION_ITEM]);
+  }, [professionsList, selectedGroup, groupToProfsMap, professionSearch, OTHER_PROFESSION_ITEM, lang]);
+
+  const handleSelectProfession = (p: DbProfessionRow) => {
+    setSelectedProfession(p);
+    setShowProfessionModal(false);
+    setProfessionSearch("");
+    setFieldErrors((prev) => ({ ...prev, profession: "" }));
+
+    // SMART AUTO-FILL:
+    // If profession selected before the group profession, automatically fill group profession directly with parent sub-sector
+    if (p.id !== -1) {
+      const parentGroupId = profToGroupMap.get(p.id);
+      if (parentGroupId) {
+        const matchedGroup = groupsList.find((g) => g.id === parentGroupId);
+        if (matchedGroup && selectedGroup?.id !== matchedGroup.id) {
+          setSelectedGroup(matchedGroup);
+        }
+      }
+    }
+  };
+
+  const handleSelectGroup = (g: DbGroupRow | null) => {
+    setSelectedGroup(g);
+    setShowGroupModal(false);
+
+    // If current profession does not belong to the newly selected group, reset it (unless it's 'other')
+    if (g && selectedProfession && selectedProfession.id !== -1) {
+      const allowedIds = groupToProfsMap.get(g.id);
+      if (allowedIds && !allowedIds.has(selectedProfession.id)) {
+        setSelectedProfession(null);
+      }
+    }
+  };
 
   const pickPhoto = async () => {
     try {
       const res = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        quality: 0.8,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.9,
       });
       if (!res.canceled && res.assets?.[0]) {
         const asset = res.assets[0];
@@ -422,15 +630,26 @@ export default function UploadCategoryCvScreen() {
         isRTL
       );
     }
+    if (!photo) {
+      errs.photo = requiredFieldMessage(isRTL ? "الصورة الشخصية" : "Personal Photo", isRTL);
+    }
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const handleSubmit = async () => {
     if (!validate()) {
+      const errList: string[] = [];
+      if (!photo) errList.push(isRTL ? "الصورة الشخصية" : "Personal Photo");
+      if (!fullName.trim()) errList.push(isRTL ? "الاسم الكامل" : "Full Name");
+      if (!selectedProfession) errList.push(isRTL ? "المسمى الوظيفي" : "Job Title");
+      const fullPhone = buildPhone(selectedCountry, phoneLocal);
+      if (!fullPhone) errList.push(isRTL ? "رقم الهاتف" : "Phone Number");
+      if (!selectedGovernorate) errList.push(activeCountry?.market_code === 'AE' ? t("forms.emirate") : t("forms.governorate"));
+
       Alert.alert(
         isRTL ? "تنبيه" : "Validation Error",
-        missingFieldsMessage([isRTL ? "الاسم والمهنة ورقم الهاتف" : "Name, profession and phone"], isRTL)
+        missingFieldsMessage(errList.length ? errList : [isRTL ? "الصورة الشخصية والاسم والمهنة ورقم الهاتف" : "Photo, name, profession and phone"], isRTL)
       );
       return;
     }
@@ -446,21 +665,26 @@ export default function UploadCategoryCvScreen() {
       const customTitleClean = customProfession.trim();
       const defaultTitle = isCustomProfession
         ? customTitleClean
-        : (isRTL ? (selectedProfession?.name_ar || selectedProfession?.name_en || "سيرة ذاتية") : (selectedProfession?.name_en || selectedProfession?.name_ar || "CV"));
+        : (getLocalizedProfessionName(selectedProfession, lang) || (isRTL ? "سيرة ذاتية" : "CV"));
+
+      const finalSectorCode = sectorCode || selectedProfession?.sector_code || "other";
+      const finalProfessionId = isCustomProfession || (selectedProfession?.id ?? -1) < 0 ? null : selectedProfession?.id;
+      const finalGroupId = selectedGroup?.id || (selectedProfession?.id ? profToGroupMap.get(selectedProfession.id) : null) || null;
 
       const payload = {
-        mode: isGcc ? "gcc" : "no_nationality",
-        apply_case: isGcc ? "gcc" : "no_nationality",
-        applicant_category: isGcc ? "gcc_citizen" : "no_nationality",
-        sector_code: selectedProfession?.sector_code || "general",
-        profession_id: (selectedProfession?.id && selectedProfession.id > 0) ? selectedProfession.id : null,
+        mode: isGcc ? "gcc" : isSaudi ? "saudi" : "no_nationality",
+        apply_case: isGcc ? "gcc" : isSaudi ? "saudi" : "no_nationality",
+        applicant_category: isGcc ? "gcc_citizen" : isSaudi ? "saudi_citizen" : "no_nationality",
+        sector_code: finalSectorCode,
+        group_id: finalGroupId,
+        profession_id: finalProfessionId,
         profession_other_title: isCustomProfession ? customTitleClean : null,
         ad_title: defaultTitle,
         ad_duration: planDaysToAdDuration(activePlan?.duration_days),
         full_name: fullName.trim(),
         phone: fullPhone,
         age: age.trim() || null,
-        nationality_code: isGcc ? ((selectedCountry.iso2 || "GCC").slice(0, 5)) : "BDN",
+        nationality_code: isGcc ? (((selectedCountry as any).iso2 || (selectedCountry as any).code || "GCC").slice(0, 5)) : isSaudi ? "SA" : "BN",
         experience_years: experienceYears ? String(experienceYears) : null,
         bio: bio.trim() || null,
         attachments,
@@ -479,8 +703,8 @@ export default function UploadCategoryCvScreen() {
       } else {
         console.log("[UploadCategoryCv] Edge function unavailable/failed, executing direct DB insert...");
         const cleanPhone = (fullPhone || "").replace(/\D/g, "");
-        const finalApplyCase = isGcc ? "inside" : "outside";
-        const applicantCategory = isGcc ? "gcc_citizen" : "no_nationality";
+        const finalApplyCase = isSaudi ? "saudi" : (isGcc || isNoNationalityCategory) ? "inside" : "outside";
+        const applicantCategory = isGcc ? "gcc_citizen" : isSaudi ? "saudi_citizen" : "no_nationality";
 
         const isFree = isFirstAd;
         const price = isFree ? 0 : Number(activePlan?.price || 0);
@@ -497,8 +721,9 @@ export default function UploadCategoryCvScreen() {
             mode: "direct_ad",
             status,
             applicant_user_id: user?.id,
-            sector_code: selectedProfession?.sector_code || "general",
-            profession_id: (selectedProfession?.id && selectedProfession.id > 0) ? selectedProfession.id : null,
+            sector_code: finalSectorCode,
+            group_id: finalGroupId,
+            profession_id: finalProfessionId,
             profession_other_title: isCustomProfession ? customTitleClean : null,
             apply_case: finalApplyCase,
             applicant_category: applicantCategory,
@@ -509,7 +734,7 @@ export default function UploadCategoryCvScreen() {
             phone: cleanPhone,
             email: user?.email || null,
             age: age.trim() || null,
-            nationality_code: isGcc ? (((selectedCountry as any).iso2 || (selectedCountry as any).code || "GCC").slice(0, 5)) : "BDN",
+            nationality_code: isGcc ? (((selectedCountry as any).iso2 || (selectedCountry as any).code || "GCC").slice(0, 5)) : isSaudi ? "SA" : "BN",
             experience_years: experienceYears ? String(experienceYears) : null,
             bio: bio.trim() || null,
             payment_status: paymentStatus,
@@ -550,9 +775,54 @@ export default function UploadCategoryCvScreen() {
               headers: { "Content-Type": u.mime_type || "application/octet-stream" },
               body: buffer,
             });
+
+            if (u.kind === "photo" && u.storage_bucket && u.storage_path) {
+              try {
+                let photoUrl: string | null = null;
+                const { data: signed } = await supabase.storage.from(u.storage_bucket).createSignedUrl(u.storage_path, 86400 * 30);
+                if (signed?.signedUrl) photoUrl = signed.signedUrl;
+                else photoUrl = supabase.storage.from(u.storage_bucket).getPublicUrl(u.storage_path).data?.publicUrl || null;
+                if (photoUrl) {
+                  await supabase.auth.updateUser({ data: { avatar_url: photoUrl, avatar: photoUrl } });
+                }
+              } catch (e) {
+                console.log("[UploadCategoryCv] update avatar err:", e);
+              }
+            }
           } catch (upErr) {
             console.log(`Failed to upload ${u.kind} file:`, upErr);
           }
+        }
+      }
+
+      // If direct DB insert fallback (uploads was empty) and photo was picked:
+      if ((!uploads || uploads.length === 0) && photo?.uri && applicationId) {
+        try {
+          const ext = photo.name.split(".").pop() || "jpg";
+          const safeName = `photo_${Date.now()}.${ext}`;
+          const storagePath = `applications/${applicationId}/${safeName}`;
+          const base64 = await FileSystem.readAsStringAsync(photo.uri, { encoding: FileSystem.EncodingType.Base64 });
+          const buffer = Buffer.from(base64, "base64");
+          await supabase.storage.from("applications").upload(storagePath, buffer, {
+            contentType: photo.mime || "image/jpeg",
+            upsert: true,
+          });
+          const { data: signed } = await supabase.storage.from("applications").createSignedUrl(storagePath, 86400 * 30);
+          const photoUrl = signed?.signedUrl || supabase.storage.from("applications").getPublicUrl(storagePath).data?.publicUrl;
+          if (photoUrl) {
+            await supabase.auth.updateUser({ data: { avatar_url: photoUrl, avatar: photoUrl } });
+          }
+          await supabase.from("app_application_attachments").insert({
+            application_id: applicationId,
+            kind: "photo",
+            storage_bucket: "applications",
+            storage_path: storagePath,
+            original_name: photo.name,
+            mime_type: photo.mime || "image/jpeg",
+            size_bytes: photo.size || null,
+          });
+        } catch (e) {
+          console.log("[UploadCategoryCv] direct photo upload error:", e);
         }
       }
 
@@ -561,7 +831,7 @@ export default function UploadCategoryCvScreen() {
       }
 
       const planPrice = Number(activePlan?.price || 0);
-      if (applicationId && planPrice > 0 && !data?.is_free && !isFirstAd) {
+      if (applicationId && planPrice > 0 && !data?.is_free) {
         router.replace({
           pathname: "/jobs/payment" as any,
           params: { applicationId },
@@ -586,6 +856,8 @@ export default function UploadCategoryCvScreen() {
 
   const titleText = isGcc
     ? isRTL ? "ارفع سيرتك الذاتية - مواطني دول مجلس التعاون" : "Upload CV - GCC Citizen"
+    : isSaudi
+    ? isRTL ? "ارفع سيرتك الذاتية - الكوادر السعودية" : "Upload CV - Saudi Citizen"
     : isRTL ? "ارفع سيرتك الذاتية - غير محددي الجنسية" : "Upload CV - No Nationality";
 
   return (
@@ -605,6 +877,29 @@ export default function UploadCategoryCvScreen() {
       </LinearGradient>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {/* Selected Sector Banner Card */}
+        {sectorCode ? (
+          <View style={[styles.sectorCard, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.sectorCardLabel, { textAlign: isRTL ? "right" : "left" }]}>
+                {isRTL ? "القطاع المختار" : "Selected Sector"}
+              </Text>
+              <Text style={[styles.sectorCardTitle, { textAlign: isRTL ? "right" : "left" }]} numberOfLines={1}>
+                {getLocalizedSectorName(sectorDetails, lang) || (isRTL ? sectorDetails?.name_ar || sectorCode : sectorDetails?.name_en || sectorCode)}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.changeSectorBtn}
+              onPress={() => router.replace({ pathname: "/sectors/select", params: { mode: category } } as any)}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.changeSectorBtnTxt}>
+                {isRTL ? "تغيير القطاع" : "Change Sector"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
         {/* Full Name Input */}
         <View style={styles.fieldBlock}>
           <Text style={[styles.label, { textAlign: isRTL ? "right" : "left" }]}>
@@ -649,6 +944,32 @@ export default function UploadCategoryCvScreen() {
           {fieldErrors.governorate ? <Text style={styles.errTxt}>{fieldErrors.governorate}</Text> : null}
         </View>
 
+        {/* Group Profession (Sub-sector) Picker */}
+        {groupsList.length > 0 && (
+          <View style={styles.fieldBlock}>
+            <Text style={[styles.label, { textAlign: isRTL ? "right" : "left" }]}>
+              {isRTL ? "المجموعة المهنية (القسم الفرعي)" : "Profession Group (Sub-sector)"}
+            </Text>
+            <TouchableOpacity
+              style={[styles.input, styles.pickerTrigger, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+              onPress={() => setShowGroupModal(true)}
+              activeOpacity={0.8}
+              disabled={loadingGroups}
+            >
+              {loadingGroups ? (
+                <ActivityIndicator size="small" color={ORANGE} />
+              ) : (
+                <Text style={[styles.pickerTriggerTxt, !selectedGroup && { color: "#9ca3af" }]}>
+                  {selectedGroup
+                    ? getLocalizedGroupName(selectedGroup, lang)
+                    : (isRTL ? "اختر المجموعة أو اختر المهنة مباشرة لتحديدها..." : "Select group or pick profession directly...")}
+                </Text>
+              )}
+              <Feather name="chevron-down" size={18} color="#6b7280" />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Job Title / Profession Picker (All Professions DB Dropdown) */}
         <View style={styles.fieldBlock}>
           <Text style={[styles.label, { textAlign: isRTL ? "right" : "left" }]}>
@@ -661,7 +982,7 @@ export default function UploadCategoryCvScreen() {
           >
             <Text style={[styles.pickerTriggerTxt, !selectedProfession && { color: "#9ca3af" }]}>
               {selectedProfession
-                ? (isRTL ? selectedProfession.name_ar || selectedProfession.name_en : selectedProfession.name_en || selectedProfession.name_ar)
+                ? (getLocalizedProfessionName(selectedProfession, lang) || (isRTL ? selectedProfession.name_ar || selectedProfession.name_en : selectedProfession.name_en || selectedProfession.name_ar))
                 : (isRTL ? "اختر مسمى وظيفي من جميع المهن..." : "Select profession from all jobs...")}
             </Text>
             <Feather name="chevron-down" size={18} color="#6b7280" />
@@ -762,14 +1083,30 @@ export default function UploadCategoryCvScreen() {
         {/* Attachments Section */}
         <View style={styles.fieldBlock}>
           <Text style={[styles.label, { textAlign: isRTL ? "right" : "left" }]}>
-            {isRTL ? "المرفقات (السيرة الذاتية والصورة)" : "Attachments (CV & Photo)"}
+            {isRTL ? "الصورة الشخصية والمرفقات" : "Personal Photo & Attachments"}{" "}
+            <Text style={{ color: "#EF4444" }}>*</Text>
           </Text>
 
           <View style={styles.attachGrid}>
-            <TouchableOpacity style={styles.attachCard} onPress={pickPhoto} activeOpacity={0.8}>
-              <Feather name="image" size={24} color={photo ? ORANGE : "#6b7280"} />
-              <Text style={styles.attachTxt} numberOfLines={1}>
-                {photo ? photo.name : (isRTL ? "+ إضافة صورة" : "+ Photo")}
+            <TouchableOpacity
+              style={[
+                styles.attachCard,
+                photo && { borderColor: ORANGE, borderWidth: 1.5, backgroundColor: "#FFF7ED" },
+                !photo && fieldErrors.photo && { borderColor: "#EF4444", borderWidth: 1.5, backgroundColor: "#FEF2F2" },
+              ]}
+              onPress={pickPhoto}
+              activeOpacity={0.8}
+            >
+              <Feather name="image" size={24} color={photo ? ORANGE : (!photo && fieldErrors.photo ? "#EF4444" : "#6b7280")} />
+              <Text
+                style={[
+                  styles.attachTxt,
+                  photo && { color: ORANGE, fontWeight: "bold" },
+                  !photo && fieldErrors.photo && { color: "#EF4444", fontWeight: "bold" },
+                ]}
+                numberOfLines={1}
+              >
+                {photo ? photo.name : (isRTL ? "+ إضافة صورة *" : "+ Add Photo *")}
               </Text>
             </TouchableOpacity>
 
@@ -911,13 +1248,10 @@ export default function UploadCategoryCvScreen() {
                 renderItem={({ item }) => (
                   <TouchableOpacity
                     style={[styles.profItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}
-                    onPress={() => {
-                      setSelectedProfession(item);
-                      setShowProfessionModal(false);
-                    }}
+                    onPress={() => handleSelectProfession(item)}
                   >
                     <Text style={styles.profName}>
-                      {isRTL ? item.name_ar || item.name_en : item.name_en || item.name_ar}
+                      {getLocalizedProfessionName(item, lang) || (isRTL ? item.name_ar || item.name_en : item.name_en || item.name_ar)}
                     </Text>
                     {selectedProfession?.id === item.id && <Feather name="check" size={18} color={ORANGE} />}
                   </TouchableOpacity>
@@ -944,6 +1278,46 @@ export default function UploadCategoryCvScreen() {
                 }
               />
             )}
+          </View>
+        </SafeAreaView>
+      </Modal>
+
+      {/* Group Modal */}
+      <Modal visible={showGroupModal} animationType="slide" transparent>
+        <SafeAreaView style={styles.modalBg} onTouchStart={() => setShowGroupModal(false)}>
+          <View style={styles.modalContent} onTouchStart={(e) => e.stopPropagation()}>
+            <View style={[styles.modalHeader, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+              <Text style={styles.modalTitle}>
+                {isRTL ? "اختر المجموعة المهنية (القسم الفرعي)" : "Select Profession Group"}
+              </Text>
+              <TouchableOpacity onPress={() => setShowGroupModal(false)}>
+                <Feather name="x" size={24} color="#6b7280" />
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={[null, ...groupsList]}
+              keyExtractor={(item, idx) => (item ? String(item.id) : "all")}
+              renderItem={({ item }) => {
+                const isAll = item === null;
+                const isSelected = isAll ? !selectedGroup : selectedGroup?.id === item.id;
+                const label = isAll
+                  ? (isRTL ? "جميع المجموعات في هذا القطاع" : "All Groups in this Sector")
+                  : getLocalizedGroupName(item, lang);
+
+                return (
+                  <TouchableOpacity
+                    style={[styles.profItem, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+                    onPress={() => handleSelectGroup(item)}
+                  >
+                    <Text style={[styles.profName, isSelected && { color: ORANGE, fontWeight: "800" }, { textAlign: isRTL ? "right" : "left" }]}>
+                      {label}
+                    </Text>
+                    {isSelected && <Feather name="check" size={18} color={ORANGE} />}
+                  </TouchableOpacity>
+                );
+              }}
+            />
           </View>
         </SafeAreaView>
       </Modal>
@@ -1124,5 +1498,39 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#9A4B00",
     fontWeight: "500",
+  },
+  sectorCard: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#FFEDC7",
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 16,
+    gap: 12,
+  },
+  sectorCardLabel: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  sectorCardTitle: {
+    fontSize: 16,
+    color: "#1F2937",
+    fontWeight: "800",
+  },
+  changeSectorBtn: {
+    backgroundColor: "#FFF7ED",
+    borderWidth: 1,
+    borderColor: "#FDBA74",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  changeSectorBtnTxt: {
+    color: ORANGE,
+    fontSize: 12,
+    fontWeight: "700",
   },
 });

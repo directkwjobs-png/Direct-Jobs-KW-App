@@ -16,12 +16,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, getLocalizedProfessionName, getLocalizedSectorName } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
@@ -105,16 +104,37 @@ type DbApp = {
   pin_status: string | null;
   pinned_at: string | null;
   pin_expires_at: string | null;
+  views_count?: number | null;
 
   sector?: {
     code: string;
     jobseeker_name_key: string | null;
     company_name_key: string | null;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
   } | null;
 
   profession?: {
     id: number;
     name_key: string | null;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
   } | null;
 };
 
@@ -149,6 +169,8 @@ type UiItem = {
   _pinSortMs: number;
   pinStatus: string | null;
   pinExpiresAt: string | null;
+
+  viewsCount: number;
 
   attachmentsCount: number;
   photosCount: number;
@@ -315,6 +337,13 @@ const AdCard = React.memo(function AdCard({
             </View>
 
             <View style={[styles.footerRow, dirRow]}>
+              <View style={[styles.viewsContainer, dirRow]}>
+                <Feather name="eye" size={14} color="#4B5563" />
+                <Text style={[styles.viewsText, dirText]}>
+                  {item.viewsCount} {isRTL ? "مشاهدة" : "views"}
+                </Text>
+              </View>
+
               <View style={[styles.openRow, dirRow]}>
                 <Text style={styles.openText}>
                   {t("myAds.details.actions.view", { defaultValue: "View" } as any)}
@@ -338,6 +367,7 @@ const AdCard = React.memo(function AdCard({
     a.photosCount === b.photosCount &&
     a.cvCount === b.cvCount &&
     a.certsCount === b.certsCount &&
+    a.viewsCount === b.viewsCount &&
     a.title === b.title &&
     a._sortMs === b._sortMs
   );
@@ -347,7 +377,7 @@ export default function MyAdsListScreen() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const dirText = useMemo(
@@ -425,6 +455,7 @@ export default function MyAdsListScreen() {
         pinStatus: "none",
         pinExpiresAt: null,
 
+        viewsCount: 0,
         attachmentsCount: 0,
         photosCount: 0,
         cvCount: 0,
@@ -490,8 +521,9 @@ export default function MyAdsListScreen() {
           pin_status,
           pinned_at,
           pin_expires_at,
-          sector:app_sectors(code,jobseeker_name_key,company_name_key),
-          profession:app_professions(id,name_key)
+          views_count,
+          sector:app_sectors(code,jobseeker_name_key,company_name_key,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta),
+          profession:app_professions(id,name_key,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta)
         `
         )
         .eq("applicant_user_id", user.id)
@@ -534,12 +566,15 @@ export default function MyAdsListScreen() {
 
         const sectorKey = r.sector?.jobseeker_name_key || r.sector?.company_name_key || "";
         const professionKey = r.profession?.name_key || "";
+        const profName = getLocalizedProfessionName(r.profession, lang);
+        const secName = getLocalizedSectorName(r.sector, lang);
 
-        const sectorLabel = sectorKey ? t(sectorKey) : r.sector_code || "-";
-        const professionLabel = professionKey ? t(professionKey) : "-";
+        const sectorLabel = secName || (sectorKey ? t(sectorKey) : r.sector_code || "-");
+        const professionLabel = profName || (professionKey ? t(professionKey) : "-");
 
         const title =
           r.ad_title ||
+          profName ||
           (professionKey ? t(professionKey) : "") ||
           t("myAds.details.fields.jobTitleLabel", { defaultValue: "Job Title" } as any);
 
@@ -576,6 +611,7 @@ export default function MyAdsListScreen() {
           pinStatus: r.pin_status || "none",
           pinExpiresAt: r.pin_expires_at || null,
 
+          viewsCount: Number(r.views_count || 0),
           attachmentsCount,
           photosCount: photos,
           cvCount: cvs,
@@ -626,7 +662,7 @@ export default function MyAdsListScreen() {
       setFetchingMore(false);
       inFlightRef.current = false;
     }
-  }, [mergePendingIntoList, setHasMoreStable, t, user?.id]);
+  }, [mergePendingIntoList, setHasMoreStable, t, user?.id, lang]);
 
   // ✅ pending + initial fetch
   const hasMountedRef = useRef(false);
@@ -656,7 +692,8 @@ export default function MyAdsListScreen() {
         pinStatus: "none",
         pinExpiresAt: null,
 
-          attachmentsCount: 0,
+        viewsCount: 0,
+        attachmentsCount: 0,
           photosCount: 0,
           cvCount: 0,
           certsCount: 0,
@@ -723,40 +760,6 @@ export default function MyAdsListScreen() {
     );
   }, [dirRow, filter, t]);
 
-  if (!isAuthenticated) {
-    return (
-      <View style={styles.container}>
-        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
-          <View style={[styles.headerRow, dirRow]}>
-            <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-              <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
-            </TouchableOpacity>
-
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.headerTitle, dirText]}>
-                {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
-              </Text>
-              <Text style={[styles.headerSub, dirText]}>
-                {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
-              </Text>
-            </View>
-          </View>
-        </SafeAreaView>
-
-        <View style={{ padding: 16 }}>
-          <View style={styles.card}>
-            <Text style={[styles.title, dirText]}>
-              {t("jobs.application.auth.loginToContinue", { defaultValue: "Login to continue" } as any)}
-            </Text>
-            <TouchableOpacity style={[styles.primaryBtn, { marginTop: 12 }]} onPress={() => router.push("/auth/login" as any)}>
-              <Text style={styles.primaryBtnText}>{t("jobs.application.auth.loginBtn", { defaultValue: "Login" } as any)}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
@@ -764,7 +767,7 @@ export default function MyAdsListScreen() {
       <SafeAreaView edges={["top"]} style={styles.headerContainer}>
         <View style={[styles.headerRow, dirRow]}>
           <TouchableOpacity onPress={goBack} activeOpacity={0.8} style={styles.backBtn}>
-            <Feather name="arrow-left" size={20} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
+            <Feather name="arrow-left" size={16} color="#333333" style={{ transform: [{ scaleX: isRTL ? -1 : 1 }] }} />
           </TouchableOpacity>
 
           <View style={{ flex: 1 }}>
@@ -778,55 +781,67 @@ export default function MyAdsListScreen() {
         </View>
       </SafeAreaView>
 
-      <FlatList
-        data={visibleItems}
-        keyExtractor={(x) => x.id}
-        renderItem={renderItem}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchPage({ topRefresh: true })} />}
-
-        ListHeaderComponent={<View style={{ marginBottom: 12 }}>{FilterBar}</View>}
-
-        onMomentumScrollBegin={() => { onMomentumRef.current = true; }}
-        onEndReachedThreshold={0.35}
-        onEndReached={() => {
-          // ✅ يمنع ضربتين على طول
-          if (!onMomentumRef.current) return;
-          onMomentumRef.current = false;
-          if (!fetchingMore && hasMoreRef.current) fetchPage({ reset: false });
-        }}
-
-        ListFooterComponent={
-          <View style={{ paddingVertical: 14 }}>
-            {fetchingMore ? (
-              <View style={{ alignItems: "center", gap: 10 }}>
-                <ActivityIndicator />
-                <Text style={{ fontWeight: "800", color: "#6B7280" }}>{isRTL ? "جار التحميل..." : "Loading..."}</Text>
-              </View>
-            ) : !hasMore ? (
-              <Text style={{ textAlign: "center", fontWeight: "800", color: "#6B7280" }}>
-                {isRTL ? "انتهت النتائج" : "No more results"}
-              </Text>
-            ) : null}
-          </View>
-        }
-
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        updateCellsBatchingPeriod={50}
-        windowSize={7}
-        removeClippedSubviews={true}
-
-        showsVerticalScrollIndicator={false}
-
-        ListEmptyComponent={
-          <View style={styles.emptyBox}>
-            <Text style={[styles.emptyTitle, dirText]}>
-              {t("profile.applications.none", { defaultValue: "No ads yet." } as any)}
+      {!isAuthenticated ? (
+        <View style={{ padding: 16 }}>
+          <View style={styles.card}>
+            <Text style={[styles.title, dirText]}>
+              {t("jobs.application.auth.loginToContinue", { defaultValue: "Login to continue" } as any)}
             </Text>
+            <TouchableOpacity style={[styles.primaryBtn, { marginTop: 12 }]} onPress={() => router.push("/auth/login" as any)}>
+              <Text style={styles.primaryBtnText}>{t("jobs.application.auth.loginBtn", { defaultValue: "Login" } as any)}</Text>
+            </TouchableOpacity>
           </View>
-        }
-      />
+        </View>
+      ) : (
+        <FlatList
+          data={visibleItems}
+          keyExtractor={(x) => x.id}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 0 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchPage({ topRefresh: true })} />}
+
+          ListHeaderComponent={<View style={{ marginBottom: 12 }}>{FilterBar}</View>}
+
+          onMomentumScrollBegin={() => { onMomentumRef.current = true; }}
+          onEndReachedThreshold={0.35}
+          onEndReached={() => {
+            if (!onMomentumRef.current) return;
+            onMomentumRef.current = false;
+            if (!fetchingMore && hasMoreRef.current) fetchPage({ reset: false });
+          }}
+
+          ListFooterComponent={
+            <View style={{ paddingVertical: 14 }}>
+              {fetchingMore ? (
+                <View style={{ alignItems: "center", gap: 10 }}>
+                  <ActivityIndicator />
+                  <Text style={{ fontWeight: "800", color: "#6B7280" }}>{isRTL ? "جار التحميل..." : "Loading..."}</Text>
+                </View>
+              ) : !hasMore ? (
+                <Text style={{ textAlign: "center", fontWeight: "800", color: "#6B7280" }}>
+                  {isRTL ? "انتهت النتائج" : "No more results"}
+                </Text>
+              ) : null}
+            </View>
+          }
+
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          updateCellsBatchingPeriod={50}
+          windowSize={7}
+          removeClippedSubviews={true}
+
+          showsVerticalScrollIndicator={false}
+
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Text style={[styles.emptyTitle, dirText]}>
+                {t("profile.applications.none", { defaultValue: "No ads yet." } as any)}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -849,9 +864,9 @@ const styles = StyleSheet.create({
   },
   headerRow: { paddingHorizontal: 16, paddingTop: 10, alignItems: "center", gap: 10 },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: "#F5F5F5",
     alignItems: "center",
     justifyContent: "center",
@@ -859,6 +874,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 20, fontFamily: "Cairo-Bold", color: "#111111" },
   headerSub: { marginTop: 2, fontSize: 12, fontFamily: "Cairo-Regular", color: "#6F747A" },
 
+  filterBar: { flex: 1 },
   filterRow: { gap: 10, alignItems: "center", justifyContent: "space-between" },
   filterBtn: {
     flex: 1,
@@ -940,7 +956,16 @@ const styles = StyleSheet.create({
   },
   chipText: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#111827" },
 
-  footerRow: { marginTop: 12, justifyContent: "flex-end", alignItems: "center" },
+  footerRow: { marginTop: 12, justifyContent: "space-between", alignItems: "center" },
+  viewsContainer: {
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(17,24,39,0.05)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  viewsText: { fontSize: 12, fontFamily: "Cairo-Medium", color: "#4B5563" },
   openRow: { alignItems: "center", gap: 6 },
   openText: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#111827" },
 

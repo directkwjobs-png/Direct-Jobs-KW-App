@@ -55,6 +55,7 @@ type DbApplication = {
   id: string;
   status: string | null;
   mode: string | null;
+  apply_case: string | null;
   ad_title: string | null;
   created_at: string | null;
   expires_at: string | null;
@@ -273,7 +274,7 @@ export default function EditMyAdScreen() {
     try {
       const res = await supabase
         .from("app_applications")
-        .select(`id, status, mode, ad_title, created_at, expires_at, full_name, phone, email, age, nationality_code, experience_years, bio, profession_id, applicant_user_id, profession:app_professions(id,name_key,profession_code)`)
+        .select(`id, status, mode, apply_case, ad_title, created_at, expires_at, full_name, phone, email, age, nationality_code, experience_years, bio, profession_id, applicant_user_id, profession:app_professions(id,name_key,profession_code)`)
         .eq("id", adId)
         .eq("applicant_user_id", userId)
         .maybeSingle();
@@ -399,9 +400,9 @@ export default function EditMyAdScreen() {
 
   const pickAvatar = useCallback(async () => {
     const r = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: false,
+      allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.9,
       mediaTypes,
     });
 

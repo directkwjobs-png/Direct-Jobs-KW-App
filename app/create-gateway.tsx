@@ -169,7 +169,11 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   comingSoonOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: "rgba(255,255,255,0.5)",
     zIndex: 1,
     borderRadius: 24,

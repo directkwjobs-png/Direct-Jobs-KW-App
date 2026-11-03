@@ -19,7 +19,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, getLocalizedProfessionName, getLocalizedSectorName } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
@@ -93,6 +93,14 @@ type SectorRow = {
   image_url?: string | null;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
 };
 
 type ProfessionRow = {
@@ -102,6 +110,14 @@ type ProfessionRow = {
   name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order?: number | null;
   is_active?: boolean | null;
 };
@@ -146,19 +162,34 @@ export default function SearchScreen() {
     let cancelled = false;
 
     (async () => {
-      const intentSeeker = searchModeParam === "job_seeker";
-
-      if (intentSeeker && user?.id) {
+      // 1. Strict role enforcement: job_seeker role is locked to job_seeker search
+      if (user?.role === "job_seeker") {
         if (!cancelled) {
           setCatalogMode("job_seeker");
-          setQuery("");
           await persistCatalogMode("job_seeker");
-          router.replace("/search" as any);
         }
         return;
       }
 
-      if (intentSeeker && !user?.id) {
+      // 2. Strict role enforcement: company role is locked to company search
+      if (user?.role === "company") {
+        if (!cancelled) {
+          setCatalogMode("company");
+          await persistCatalogMode("company");
+        }
+        return;
+      }
+
+      // 3. For guests / other roles, respect searchModeParam if provided
+      const intentSeeker = searchModeParam === "job_seeker";
+      const intentCompany = searchModeParam === "company";
+
+      if (intentSeeker) {
+        if (!cancelled) setCatalogMode("job_seeker");
+        return;
+      }
+      if (intentCompany) {
+        if (!cancelled) setCatalogMode("company");
         return;
       }
 
@@ -166,40 +197,38 @@ export default function SearchScreen() {
         const raw = await AsyncStorage.getItem(SEARCH_CATALOG_MODE_KEY);
         let next: CatalogMode = "company";
         if (raw === "job_seeker" || raw === "company") {
-          if (raw === "job_seeker" && !user?.id) {
-            next = "company";
-            await persistCatalogMode("company");
-          } else {
-            next = raw;
-          }
-        } else {
-          next = user?.id ? "job_seeker" : "company";
+          next = raw;
         }
         if (!cancelled) setCatalogMode(next);
       } catch {
-        if (!cancelled) setCatalogMode(user?.id ? "job_seeker" : "company");
+        if (!cancelled) setCatalogMode("company");
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [user?.id, searchModeParam, router]);
+  }, [user?.role, searchModeParam]);
 
   const onSelectCompanyMode = useCallback(() => {
+    if (user?.role !== "company") {
+      const next = encodeURIComponent("/search?searchMode=company");
+      router.push(`/auth/login?next=${next}` as any);
+      return;
+    }
     setCatalogMode("company");
     void persistCatalogMode("company");
-  }, []);
+  }, [user?.role, router]);
 
   const onSelectJobSeekerMode = useCallback(() => {
-    if (!user?.id) {
+    if (user?.role !== "job_seeker") {
       const next = encodeURIComponent("/search?searchMode=job_seeker");
       router.push(`/auth/login?next=${next}` as any);
       return;
     }
     setCatalogMode("job_seeker");
     void persistCatalogMode("job_seeker");
-  }, [user?.id, router]);
+  }, [user?.role, router]);
 
   // ✅ لإلغاء البحث السابق ومنع الرقص
   const searchIdRef = useRef(0);
@@ -290,11 +319,16 @@ export default function SearchScreen() {
   /** ===================== البحث في القطاعات ===================== */
   const searchSectors = useCallback(async (q: string): Promise<SectorRow[]> => {
     try {
+      const colKey = "name_" + (lang === "id" ? "in" : lang);
+      const orFilter = colKey !== "name_ar" && colKey !== "name_en"
+        ? `name_ar.ilike.%${q}%,name_en.ilike.%${q}%,${colKey}.ilike.%${q}%`
+        : `name_ar.ilike.%${q}%,name_en.ilike.%${q}%`;
+
       const { data, error } = await supabase
         .from(T.sectors)
-        .select("code, jobseeker_name_key, sort_order, is_active, image_url, name_ar, name_en")
+        .select("code, jobseeker_name_key, sort_order, is_active, image_url, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta")
         .eq("is_active", true)
-        .or(`name_ar.ilike.%${q}%,name_en.ilike.%${q}%`)
+        .or(orFilter)
         .order("sort_order", { ascending: true })
         .limit(5);
 
@@ -312,16 +346,21 @@ export default function SearchScreen() {
     } catch {
       return [];
     }
-  }, []);
+  }, [lang]);
 
   /** ===================== البحث في المهن ===================== */
   const searchProfessions = useCallback(async (q: string, sectorCode: string | null): Promise<ProfessionRow[]> => {
     try {
+      const colKey = "name_" + (lang === "id" ? "in" : lang);
+      const orFilter = colKey !== "name_ar" && colKey !== "name_en"
+        ? `name_ar.ilike.%${q}%,name_en.ilike.%${q}%,${colKey}.ilike.%${q}%`
+        : `name_ar.ilike.%${q}%,name_en.ilike.%${q}%`;
+
       let qb = supabase
         .from(T.professions)
-        .select("id, sector_code, profession_code, name_key, name_ar, name_en, sort_order, is_active")
+        .select("id, sector_code, profession_code, name_key, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta, sort_order, is_active")
         .eq("is_active", true)
-        .or(`name_ar.ilike.%${q}%,name_en.ilike.%${q}%`)
+        .or(orFilter)
         .order("sort_order", { ascending: true })
         .limit(10);
 
@@ -345,7 +384,7 @@ export default function SearchScreen() {
     } catch {
       return [];
     }
-  }, []);
+  }, [lang]);
 
   /** ===================== البحث في الوظائف ===================== */
   const searchJobs = useCallback(
@@ -502,6 +541,11 @@ export default function SearchScreen() {
 
     if (selectedProfessionDbId) {
       if (isCompanyView) {
+        if (user?.role !== "company") {
+          const next = encodeURIComponent("/search?searchMode=company");
+          router.push(`/auth/login?next=${next}` as any);
+          return;
+        }
         router.push({
           pathname: "/companies/sectors/[sector]/applicants",
           params: {
@@ -513,6 +557,11 @@ export default function SearchScreen() {
         return;
       }
       if (selectedProfessionCode) {
+        if (user?.role !== "job_seeker") {
+          const next = encodeURIComponent("/search?searchMode=job_seeker");
+          router.push(`/auth/login?next=${next}` as any);
+          return;
+        }
         router.push({
           pathname: "/jobs/[id]",
           params: {
@@ -536,6 +585,7 @@ export default function SearchScreen() {
     selectedProfessionLabel,
     selectedSector,
     selectedSectorCode,
+    user?.role,
   ]);
 
   const applySmartFilterRef = useRef(applySmartFilter);
@@ -552,10 +602,8 @@ export default function SearchScreen() {
 
   const sectorLabel = useCallback(
     (s: SectorRow) => {
-      if (lang === "ar" && s.name_ar) return s.name_ar;
-      if (lang === "en" && s.name_en) return s.name_en;
-      if (s.name_ar) return s.name_ar;
-      if (s.name_en) return s.name_en;
+      const loc = getLocalizedSectorName(s, lang);
+      if (loc) return loc;
       const key = s.jobseeker_name_key;
       if (key) return t(key) as any;
       return s.code;
@@ -565,10 +613,8 @@ export default function SearchScreen() {
 
   const professionLabel = useCallback(
     (p: ProfessionRow) => {
-      if (lang === "ar" && p.name_ar) return p.name_ar;
-      if (lang === "en" && p.name_en) return p.name_en;
-      if (p.name_ar) return p.name_ar;
-      if (p.name_en) return p.name_en;
+      const loc = getLocalizedProfessionName(p, lang);
+      if (loc) return loc;
       if (p.name_key) return t(p.name_key) as any;
       return p.profession_code;
     },
@@ -594,7 +640,12 @@ export default function SearchScreen() {
         const profName = professionLabel(profession);
 
         if (isCompanyView) {
-          // ✅ غير مسجل (شركة) → صفحة المتقدمين
+          if (user?.role !== "company") {
+            const next = encodeURIComponent("/search?searchMode=company");
+            router.push(`/auth/login?next=${next}` as any);
+            return;
+          }
+          // ✅ مسجل شركة → صفحة المتقدمين
           router.push({
             pathname: "/companies/sectors/[sector]/applicants",
             params: {
@@ -603,10 +654,12 @@ export default function SearchScreen() {
               professionName: profName,
             },
           } as any);
-        } else if (!user?.id) {
-          const next = encodeURIComponent("/search?searchMode=job_seeker");
-          router.push(`/auth/login?next=${next}` as any);
         } else {
+          if (user?.role !== "job_seeker") {
+            const next = encodeURIComponent("/search?searchMode=job_seeker");
+            router.push(`/auth/login?next=${next}` as any);
+            return;
+          }
           // ✅ مسجل دخول (باحث عن عمل) → صفحة التقديم على الوظيفة
           router.push({
             pathname: "/jobs/apply",
@@ -620,17 +673,22 @@ export default function SearchScreen() {
         }
       });
     },
-    [singlePress, isCompanyView, router, professionLabel, user?.id]
+    [singlePress, isCompanyView, router, professionLabel, user?.role]
   );
 
   /** ✅ عند الضغط على وظيفة */
   const onPressJob = useCallback(
     (job: JobRow & { companyName?: string }) => {
       singlePress(() => {
+        if (user?.role !== "job_seeker") {
+          const next = encodeURIComponent("/search?searchMode=job_seeker");
+          router.push(`/auth/login?next=${next}` as any);
+          return;
+        }
         router.push(`/jobs/${job.id}` as any);
       });
     },
-    [singlePress, router]
+    [singlePress, router, user?.role]
   );
 
   /** ===================== Render Functions ===================== */
@@ -683,14 +741,14 @@ export default function SearchScreen() {
       style={[
         styles.resultCard,
         styles.professionCard,
-        { borderLeftColor: isCompanyView ? ORANGE : "#3b82f6" },
+        { borderLeftColor: ORANGE },
       ]}
       activeOpacity={0.85}
       onPress={() => onPressProfession(item)}
     >
       <View style={[styles.resultTop, dirRow]}>
-        <View style={[styles.resultIconBox, { backgroundColor: isCompanyView ? "rgba(245,124,0,0.12)" : "rgba(59,130,246,0.12)" }]}>
-          <Feather name={isCompanyView ? "users" : "briefcase"} size={18} color={isCompanyView ? ORANGE : "#3b82f6"} />
+        <View style={[styles.resultIconBox, { backgroundColor: "rgba(245,124,0,0.12)" }]}>
+          <Feather name={isCompanyView ? "users" : "briefcase"} size={18} color={ORANGE} />
         </View>
         <View style={styles.resultContent}>
           <Text style={[styles.resultType, dirText]}>
@@ -700,7 +758,7 @@ export default function SearchScreen() {
             {professionLabel(item)}
           </Text>
           {/* ✅ توضيح للمستخدم حسب حالة تسجيل الدخول */}
-          <Text style={[styles.resultHint, dirText, { color: isCompanyView ? ORANGE : "#3b82f6" }]}>
+          <Text style={[styles.resultHint, dirText, { color: ORANGE }]}>
             {isCompanyView
               ? (lang === "ar" ? "👥 عرض المتقدمين" : "👥 View applicants")
               : (lang === "ar" ? "📝 تقديم طلب" : "📝 Apply now")}
@@ -804,24 +862,28 @@ export default function SearchScreen() {
           </View>
 
           <View style={[styles.modeChipsRow, dirRow]}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => singlePress(async () => onSelectCompanyMode())}
-              style={[styles.modeChip, isCompanyView && styles.modeChipActive]}
-            >
-              <Text style={[styles.modeChipText, isCompanyView && styles.modeChipTextActive]}>
-                {t("search.mode.company")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => singlePress(async () => onSelectJobSeekerMode())}
-              style={[styles.modeChip, isJobSeeker && styles.modeChipActive]}
-            >
-              <Text style={[styles.modeChipText, isJobSeeker && styles.modeChipTextActive]}>
-                {t("search.mode.jobSeeker")}
-              </Text>
-            </TouchableOpacity>
+            {user?.role !== "job_seeker" && (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => singlePress(async () => onSelectCompanyMode())}
+                style={[styles.modeChip, isCompanyView && styles.modeChipActive]}
+              >
+                <Text style={[styles.modeChipText, isCompanyView && styles.modeChipTextActive]}>
+                  {t("search.mode.company")}
+                </Text>
+              </TouchableOpacity>
+            )}
+            {user?.role !== "company" && (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => singlePress(async () => onSelectJobSeekerMode())}
+                style={[styles.modeChip, isJobSeeker && styles.modeChipActive]}
+              >
+                <Text style={[styles.modeChipText, isJobSeeker && styles.modeChipTextActive]}>
+                  {t("search.mode.jobSeeker")}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={[styles.searchBar, dirRow]}>
@@ -893,7 +955,7 @@ export default function SearchScreen() {
                   (t("search.sections.professionsResults") as any) || (lang === "ar" ? "المهن" : "Professions"),
                   professionResults.length,
                   isCompanyView ? "users" : "briefcase",
-                  isCompanyView ? ORANGE : "#3b82f6"
+                  ORANGE
                 )}
                 <FlatList
                   data={professionResults}
@@ -999,8 +1061,8 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   modeChipActive: {
-    backgroundColor: "#111111",
-    borderColor: "#111111",
+    backgroundColor: ORANGE,
+    borderColor: ORANGE,
   },
   modeChipText: {
     fontSize: 13,
@@ -1112,7 +1174,7 @@ const styles = StyleSheet.create({
   },
   professionCard: {
     borderLeftWidth: 3,
-    borderLeftColor: "#3b82f6",
+    borderLeftColor: ORANGE,
   },
   resultTop: {
     alignItems: "center",

@@ -43,9 +43,8 @@ ${companyName}`;
  * Constructs the wa.me URL with encoded pre-filled text.
  */
 export function buildApplicationWhatsAppUrl(params: BuildWhatsAppUrlParams): string {
-  const digits = params.phone.replace(/[^\d+]/g, "");
-  if (!digits) return "";
-  const normalized = digits.startsWith("+") ? digits.replace("+", "") : `965${digits}`;
+  const normalized = params.phone.replace(/[^\d]/g, "");
+  if (!normalized) return "";
   const text = buildApplicationWhatsAppMessage(params);
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }

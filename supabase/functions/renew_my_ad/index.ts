@@ -110,7 +110,6 @@ Deno.serve(async (req) => {
 
     // ✅ استخدام المدة والسعر من الخطة
     const days = activePlan.duration_days;
-    const amount = activePlan.price;
 
     if (!days || days <= 0) {
       return new Response(JSON.stringify({ error: "Invalid plan duration" }), {
@@ -142,7 +141,7 @@ Deno.serve(async (req) => {
     }
 
     // Lookup market exchange rate and currency
-    const marketCode = (current as any)?.market_code || "KW";
+    const marketCode = (current as Record<string, unknown>)?.market_code as string || "KW";
     const { data: marketRow } = await supabaseAdmin
       .from("app_markets")
       .select("currency_code, exchange_rate")
@@ -157,9 +156,9 @@ Deno.serve(async (req) => {
     const now = Date.now();
     const currentExp = current.expires_at ? new Date(current.expires_at).getTime() : 0;
     const baseMs = currentExp && currentExp > now ? currentExp : now;
-    const newExp = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
+    const _newExp = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
 
-    const patch: any = {
+    const patch: Record<string, unknown> = {
       // Do NOT set expires_at here — myfatoorah_callback will set it after confirmed payment,
       // extending from the current expires_at if still in the future.
       // Do NOT set status: "active" before payment — use pending_renewal instead.

@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
+import { Settings } from 'react-native-fbsdk-next';
 import { prefetchCatalogData } from "@/src/lib/catalogPrefetch";
 import {
   I18nManager,
@@ -119,6 +121,7 @@ function pathnameOmitsGlobalBottomNav(pathname: string | undefined) {
   if (!pathname) return false;
   if (pathname === "/onboarding" || pathname === "/payment-result") return true;
   if (pathname.endsWith("/payment")) return true;
+  if (pathname.startsWith("/auth")) return true;
   return false;
 }
 
@@ -231,6 +234,21 @@ export default function RootLayout() {
     if (catalogPrefetchStartedRef.current) return;
     catalogPrefetchStartedRef.current = true;
     prefetchCatalogData().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const initializeFacebookSDK = async () => {
+      try {
+        const { status } = await requestTrackingPermissionsAsync();
+        Settings.initializeSDK();
+        if (status === 'granted') {
+          Settings.setAdvertiserTrackingEnabled(true);
+        }
+      } catch (err) {
+        console.warn('Facebook SDK initialization error:', err);
+      }
+    };
+    initializeFacebookSDK();
   }, []);
 
   if (!fontsLoaded) {

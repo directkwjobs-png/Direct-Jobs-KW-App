@@ -26,6 +26,7 @@ const SILENT_NOTIFICATION_TYPES = [
 
 const MODAL_EXCLUDED_TYPES = [
   ...SILENT_NOTIFICATION_TYPES,
+  "chat_message",
 ];
 
 // Configure how notifications are handled when the app is in the foreground.
@@ -42,6 +43,16 @@ if (Notifications) {
           shouldSetBadge: false,
           shouldShowBanner: false,
           shouldShowList: false,
+        };
+      }
+      
+      if (notificationType === "chat_message") {
+        return {
+          shouldShowAlert: true,
+          shouldPlaySound: true,
+          shouldSetBadge: true,
+          shouldShowBanner: true,
+          shouldShowList: true,
         };
       }
 
@@ -131,7 +142,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
             if (newNotif && newNotif.notification_id) {
               const { data: adminNotif } = await supabase
                 .from("app_notifications")
-                .select("title, description")
+                .select("id, title, description")
                 .eq("id", newNotif.notification_id)
                 .maybeSingle();
 

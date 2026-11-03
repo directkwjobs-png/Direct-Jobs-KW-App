@@ -35,7 +35,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
-import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useI18n, useT, getLocalizedProfessionName } from "@/i18n/I18nProvider";
 import { GLOBAL_DIAL_CODES, getDialCodeForMarket } from "@/src/constants/middleEastDialCodes";
 import { supabase } from "@/src/lib/supabase";
 import {
@@ -43,6 +43,7 @@ import {
   missingFieldsMessage,
   requiredFieldMessage,
 } from "@/src/lib/errors/fieldMessages";
+import { checkInsideMarketEligibility, showInsideMarketRestrictedAlert } from "@/src/utils/marketEligibility";
 
 /* ========================= EDGE FUNCTIONS NAMES ========================= */
 const FN_CREATE_DIRECT_AD = "create_direct_ad";
@@ -154,6 +155,14 @@ type DbProfessionRow = {
   name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   is_active: boolean;
 };
 
@@ -260,8 +269,9 @@ async function imageUriToModerationDataUrl(uri: string) {
 }
 
 /* ========================= APPLY_CASE MAPPING ========================= */
-function mapApplyCase(appMode?: Mode): "inside" | "outside" | "extra" {
-  if (appMode === "inside_kw" || appMode === "gcc" || appMode === "no_nationality" || appMode === "saudi") return "inside";
+function mapApplyCase(appMode?: Mode): "inside" | "outside" | "extra" | "saudi" {
+  if (appMode === "saudi") return "saudi";
+  if (appMode === "inside_kw" || appMode === "gcc" || appMode === "no_nationality") return "inside";
   if (appMode === "part_time_kw") return "extra";
   return "outside";
 }
@@ -367,7 +377,7 @@ async function invokeEdge<T>(fn: string, body: any) {
 /* ========================= Edge Types ========================= */
 type CreateDirectAdReq = {
   mode: "inside_kw" | "outside_kw" | "part_time_kw" | "gcc" | "no_nationality" | "saudi" | "direct_ad";
-  apply_case: "inside" | "outside" | "extra";
+  apply_case: "inside" | "outside" | "extra" | "saudi";
   part_time_type: "morning" | "evening" | null;
   sector_code: string | null;
   group_id: number | null;
@@ -482,6 +492,29 @@ async function uploadAndFinalizeInBackground(opts: {
       mime_type: contentType,
       size_bytes: file.size || u.size_bytes || null,
     });
+
+    if (u.kind === "photo") {
+      try {
+        let photoUrl: string | null = null;
+        const { data: signed } = await supabase.storage.from(u.storage_bucket).createSignedUrl(u.storage_path, 86400 * 30);
+        if (signed?.signedUrl) {
+          photoUrl = signed.signedUrl;
+        } else {
+          const { data: pub } = supabase.storage.from(u.storage_bucket).getPublicUrl(u.storage_path);
+          photoUrl = pub?.publicUrl || null;
+        }
+        if (photoUrl) {
+          await supabase.auth.updateUser({
+            data: {
+              avatar_url: photoUrl,
+              avatar: photoUrl,
+            },
+          });
+        }
+      } catch (authErr) {
+        console.log("[BG] sync photo to user metadata error:", authErr);
+      }
+    }
   });
 
   if (rowsForDb.length) {
@@ -584,13 +617,20 @@ async function runPendingItem(item: PendingSubmitItem) {
           mode: "direct_ad",
           status,
           applicant_user_id: (await supabase.auth.getUser()).data.user?.id,
-          sector_code: item.payload.sector_code || "general",
+          sector_code: item.payload.sector_code || "other",
           group_id: item.payload.group_id ?? null,
           profession_id: item.payload.profession_id ?? null,
           governorate_id: item.payload.governorate_id ?? null,
           profession_other_title: item.payload.profession_other_title || null,
           apply_case: item.payload.mode === "saudi" ? "saudi" : item.payload.apply_case,
-          applicant_category: item.payload.mode === "saudi" ? "saudi_citizen" : "standard",
+          applicant_category:
+            item.payload.mode === "saudi"
+              ? "saudi_citizen"
+              : item.payload.mode === "gcc"
+              ? "gcc_citizen"
+              : item.payload.mode === "no_nationality"
+              ? "no_nationality"
+              : "standard",
           ad_title: item.payload.ad_title,
           ad_duration: item.payload.ad_duration,
           expires_at: expiresAt,
@@ -668,7 +708,7 @@ export default function JobApplicationScreen() {
   const router = useRouter();
   const single = useSinglePress();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
   const rowDir = isRTL ? "row-reverse" : "row";
   const align = isRTL ? "right" : "left";
@@ -783,12 +823,12 @@ export default function JobApplicationScreen() {
 
   const baseJobTitle = useMemo(() => {
     if (dbProfession) {
-      // ✅ أولوية: name_ar / name_en من DB مباشرة
-      const dbName = dir === "rtl" ? dbProfession.name_ar : (dbProfession.name_en || dbProfession.name_ar);
+      // ✅ أولوية: الاسم المترجم من DB مباشرة
+      const dbName = getLocalizedProfessionName(dbProfession, lang);
       if (dbName) return dbName;
     }
     return baseTitleFast;
-  }, [dbProfession, baseTitleFast, dir]);
+  }, [dbProfession, baseTitleFast, lang]);
 
   const effectiveJobTitle = isOtherJob && customJobTitle.trim() ? customJobTitle.trim() : baseJobTitle;
 
@@ -897,10 +937,11 @@ export default function JobApplicationScreen() {
             .from("app_applications")
             .select("id", { count: "exact", head: true })
             .eq("applicant_user_id", user.id);
-          firstAdEligible = (count ?? 0) === 0 && appMode === "inside_kw";
+          const isPartTime = appMode === "part_time_kw" || mapApplyCase(appMode) === "extra";
+          const isInside = mapApplyCase(appMode) === "inside";
+          const isSaudi = appMode === "saudi" || mapApplyCase(appMode) === "saudi";
+          firstAdEligible = (count ?? 0) === 0 && (isInside || isPartTime || isSaudi);
         }
-        if (!cancelled) setIsFirstAd(firstAdEligible);
-
         let planData = null;
 
         const isOutside = appMode?.startsWith("outside_");
@@ -908,7 +949,7 @@ export default function JobApplicationScreen() {
         if (isOutside) {
           const { data: outsidePlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
             .eq("plan_key", "outside_application")
             .limit(1)
@@ -917,29 +958,23 @@ export default function JobApplicationScreen() {
         } else if (firstAdEligible) {
           const { data: firstAdPlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
-            .eq("name_en", "First Ad")
+            .or("plan_key.eq.first_ad,name_en.ilike.First Ad,name_ar.ilike.%الأول%,price.eq.0")
+            .order("sort_order", { ascending: true })
             .limit(1)
             .maybeSingle();
           planData = firstAdPlan;
+        }
 
-          if (!planData) {
-            const { data: zeroPlan } = await supabase
-              .from("app_plans")
-              .select("id, name_ar, name_en, duration_days, price")
-              .eq("is_active", true)
-              .eq("price", 0)
-              .limit(1)
-              .maybeSingle();
-            planData = zeroPlan;
-          }
-        } else {
+        // Fallback: If free plan or outside plan was not found in app_plans, fall back to dynamic active plan
+        if (!planData) {
           const { data: publishPlan } = await supabase
             .from("app_plans")
-            .select("id, name_ar, name_en, duration_days, price")
+            .select("id, name_ar, name_en, duration_days, price, plan_key")
             .eq("is_active", true)
-            .eq("name_en", "Publish")
+            .or("plan_key.eq.direct_ad_publish,name_en.ilike.Publish,name_ar.ilike.%نشر%")
+            .order("sort_order", { ascending: true })
             .limit(1)
             .maybeSingle();
           planData = publishPlan;
@@ -947,7 +982,7 @@ export default function JobApplicationScreen() {
           if (!planData) {
             const { data: fallbackPlan } = await supabase
               .from("app_plans")
-              .select("id, name_ar, name_en, duration_days, price")
+              .select("id, name_ar, name_en, duration_days, price, plan_key")
               .eq("is_active", true)
               .order("sort_order", { ascending: true })
               .limit(1)
@@ -956,9 +991,18 @@ export default function JobApplicationScreen() {
           }
         }
 
-        if (!cancelled && planData) setActivePlan(planData as any);
+        // Truly free ONLY if user was eligible AND the resolved plan is actually free
+        const isFree = Boolean(firstAdEligible && planData && (Number(planData.price) === 0 || planData.name_en === "First Ad" || (planData as any).plan_key === "first_ad" || (planData.name_ar && planData.name_ar.includes("الأول"))));
+        if (!cancelled) {
+          setIsFirstAd(isFree);
+          setActivePlan(planData as any);
+        }
       } catch (e) {
         console.log("[jobs/[id]] fetch plan error:", e);
+        if (!cancelled) {
+          setActivePlan(null);
+          setIsFirstAd(false);
+        }
       } finally {
         if (!cancelled) setLoadingPlan(false);
       }
@@ -967,6 +1011,7 @@ export default function JobApplicationScreen() {
       cancelled = true;
     };
   }, [user]);
+
 
   const goBack = useCallback(() => {
     single(() => {
@@ -1128,7 +1173,7 @@ export default function JobApplicationScreen() {
       try {
         const pRes = await supabase
           .from("app_professions")
-          .select("id, sector_code, profession_code, name_key, name_ar, name_en, is_active")
+          .select("id, sector_code, profession_code, name_key, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta, is_active")
           .eq("profession_code", idParam)
           .eq("is_active", true)
           .maybeSingle();
@@ -1176,9 +1221,9 @@ export default function JobApplicationScreen() {
 
   const pickAvatar = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: false,
+      allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.9,
       mediaTypes,
     });
 
@@ -1308,6 +1353,9 @@ export default function JobApplicationScreen() {
 
   const missingRequiredFields = useMemo(() => {
     const missing: string[] = [];
+    if (!avatar) {
+      missing.push(t("jobs.application.attachments.avatarLabel") || (isRTL ? "الصورة الشخصية" : "Personal Photo"));
+    }
     if (!fullName.trim()) missing.push(t("jobs.application.fields.fullName"));
     if (!phoneLocal.trim()) missing.push(t("jobs.application.fields.phone"));
     if (!email.trim()) missing.push(t("jobs.application.fields.email"));
@@ -1328,7 +1376,7 @@ export default function JobApplicationScreen() {
       );
     }
     return missing;
-  }, [fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle, selectedGovernorate, t, activeCountry?.market_code]);
+  }, [avatar, fullName, phoneLocal, email, nationalityCode, nationalityText, age, yearsExp, appMode, partTimeType, isOtherJob, customJobTitle, selectedGovernorate, t, activeCountry?.market_code, isRTL]);
 
   const handleLogin = () =>
     single(() => {
@@ -1347,6 +1395,14 @@ export default function JobApplicationScreen() {
     if (!isAuthenticated) {
       Alert.alert(t("common.error"), t("jobs.application.auth.loginToContinue"));
       return;
+    }
+
+    if (appMode === "inside_kw" || appMode === "part_time_kw" || mapApplyCase(appMode) === "inside") {
+      const eligibility = checkInsideMarketEligibility(user, activeCountry);
+      if (!eligibility.eligible) {
+        showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+        return;
+      }
     }
 
     if (missingRequiredFields.length > 0) {
@@ -1708,32 +1764,31 @@ export default function JobApplicationScreen() {
               <View style={{ flex: 1, marginTop: 10 }}>
                 <Text style={[styles.label, { textAlign: align }]}>{t("jobs.application.fields.nationality")}</Text>
 
-                <View style={[styles.nationalityCombo, { flexDirection: rowDir, opacity: isSaudiMode ? 0.9 : 1, backgroundColor: isSaudiMode ? "#F1F5F9" : "#FFFFFF", borderRadius: 12 }]}>
-                  <TextInput
-                    value={nationalityText}
-                    editable={!isSaudiMode}
-                    onChangeText={(txt) => {
-                      if (isSaudiMode) return;
-                      setNationalityText(txt);
-                      // if user types manually, clear code so we use raw text
-                      if (nationalityCode) {
-                        const translatedName = countryName(nationalityCode);
-                        if (txt !== translatedName) setNationalityCode("");
-                      }
-                    }}
-                    placeholder={t("jobs.application.fields.nationalityPlaceholder")}
-                    placeholderTextColor="#9aa0b4"
-                    style={[styles.input, { textAlign: align, flex: 1, color: isSaudiMode ? "#334155" : "#1E293B" }]}
-                  />
-                  <TouchableOpacity
-                    onPress={() => !isSaudiMode && setNationalityModalVisible(true)}
-                    disabled={isSaudiMode}
-                    style={[styles.nationalityListBtn, isSaudiMode && { opacity: 0.5 }]}
-                    activeOpacity={0.8}
-                  >
-                    <Feather name={isSaudiMode ? "lock" : "chevron-down"} size={18} color="#f57c00" />
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity
+                  onPress={() => !isSaudiMode && setNationalityModalVisible(true)}
+                  disabled={isSaudiMode}
+                  activeOpacity={0.8}
+                  style={[
+                    styles.nationalityCombo,
+                    {
+                      flexDirection: rowDir,
+                      opacity: isSaudiMode ? 0.9 : 1,
+                      backgroundColor: isSaudiMode ? "#F1F5F9" : "#FFFFFF",
+                      borderRadius: 12,
+                      alignItems: "center",
+                      paddingHorizontal: 16,
+                      minHeight: 52,
+                      justifyContent: "space-between",
+                      borderWidth: 1,
+                      borderColor: "#E2E8F0"
+                    }
+                  ]}
+                >
+                  <Text style={{ fontSize: 14.5, color: nationalityText ? (isSaudiMode ? "#334155" : "#0F172A") : "#9aa0b4", flex: 1, textAlign: align }}>
+                    {nationalityText || t("jobs.application.fields.nationalityPlaceholder")}
+                  </Text>
+                  <Feather name={isSaudiMode ? "lock" : "chevron-down"} size={18} color="#f57c00" />
+                </TouchableOpacity>
               </View>
             </View>
           </View>
@@ -1803,11 +1858,13 @@ export default function JobApplicationScreen() {
               <Feather name="upload" size={20} color="#f57c00" />
             </View>
 
-            <Text style={[styles.label, { textAlign: align }]}>{t("jobs.application.attachments.avatarLabel")}</Text>
+            <Text style={[styles.label, { textAlign: align }]}>
+              {t("jobs.application.attachments.avatarLabel")} <Text style={{ color: "#EF4444" }}>*</Text>
+            </Text>
 
             <View style={{ flexDirection: rowDir, alignItems: "center", gap: 12 }}>
               {avatar && <Image source={{ uri: avatar.uri }} style={styles.avatarPreview} />}
-              <TouchableOpacity onPress={pickAvatar} style={styles.pickBtn}>
+              <TouchableOpacity onPress={pickAvatar} style={[styles.pickBtn, !avatar && { borderColor: "#f57c00", borderWidth: 1.5 }]}>
                 <Text style={styles.pickBtnText}>
                   {avatar ? t("jobs.application.attachments.changeAvatar") : t("jobs.application.attachments.chooseAvatar")}
                 </Text>

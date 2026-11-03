@@ -179,6 +179,7 @@ async function fetchServiceAds(filters: ServiceListFilters) {
     q = q.eq("status", filters.status);
   } else if (!filters.myOnly) {
     q = q.eq("status", "active");
+    q = q.eq("payment_status", "paid");
     q = q.gt("expires_at", nowIso);
   }
   if (filters.countryCode) {

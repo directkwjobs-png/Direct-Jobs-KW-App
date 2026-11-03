@@ -1,0 +1,232 @@
+{
+  "Accounting Sector": {
+    "name_hi": "लेखांकन क्षेत्र",
+    "name_ur": "اکاؤنٹنگ سیکٹر",
+    "name_bn": "অ্যাকাউন্টিং সেক্টর",
+    "name_tl": "Sektor ng Accounting",
+    "name_in": "Sektor Akuntansi",
+    "name_ml": "അക്കൗണ്ടിംഗ് മേഖല",
+    "name_te": "అకౌంటింగ్ రంగం",
+    "name_ta": "கணக்கியல் துறை"
+  },
+  "Aviation sector": {
+    "name_hi": "विमानन क्षेत्र",
+    "name_ur": "ایوی ایشن سیکٹر",
+    "name_bn": "এভিয়েশন সেক্টর",
+    "name_tl": "Sektor ng aviation",
+    "name_in": "Sektor penerbangan",
+    "name_ml": "വ്യോമയാന മേഖല",
+    "name_te": "విమానయాన రంగం",
+    "name_ta": "விமானத் துறை"
+  },
+  "Banking & money exchange sector": {
+    "name_hi": "बैंकिंग एवं मुद्रा विनिमय क्षेत्र",
+    "name_ur": "بینکنگ اور منی ایکسچینج سیکٹر",
+    "name_bn": "ব্যাংকিং এবং মানি এক্সচেঞ্জ সেক্টর",
+    "name_tl": "Sektor ng pagbabangko at pagpapalitan ng pera",
+    "name_in": "Sektor perbankan & penukaran uang",
+    "name_ml": "ബാങ്കിംഗ് & മണി എക്സ്ചേഞ്ച് മേഖല",
+    "name_te": "బ్యాంకింగ్ & డబ్బు మార్పిడి రంగం",
+    "name_ta": "வங்கி மற்றும் பணப் பரிமாற்றத் துறை"
+  },
+  "Beauty & Salons Sector": {
+    "name_hi": "सौंदर्य एवं सैलून क्षेत्र",
+    "name_ur": "بیوٹی اینڈ سیلون سیکٹر",
+    "name_bn": "সৌন্দর্য এবং সেলুন সেক্টর",
+    "name_tl": "Sektor ng Pagpapaganda at Mga Salon",
+    "name_in": "Sektor Kecantikan & Salon",
+    "name_ml": "ബ്യൂട്ടി & സലൂൺ സെക്ടർ",
+    "name_te": "బ్యూటీ & సెలూన్ల రంగం",
+    "name_ta": "அழகு மற்றும் நிலையங்கள் துறை"
+  },
+  "Car & Bike Technicians Sector": {
+    "name_hi": "कार एवं बाइक तकनीशियन क्षेत्र",
+    "name_ur": "کار اور بائیک ٹیکنیشن سیکٹر",
+    "name_bn": "গাড়ি ও বাইক টেকনিশিয়ান সেক্টর",
+    "name_tl": "Sektor ng Mga Technician ng Sasakyan at Bisikleta",
+    "name_in": "Sektor Teknisi Mobil & Sepeda",
+    "name_ml": "കാർ & ബൈക്ക് ടെക്നീഷ്യൻസ് സെക്ടർ",
+    "name_te": "కార్ & బైక్ టెక్నీషియన్స్ సెక్టార్",
+    "name_ta": "கார் & பைக் தொழில்நுட்ப வல்லுநர்கள் துறை"
+  },
+  "Car Showrooms & Rental Sector": {
+    "name_hi": "कार शोरूम और किराये का क्षेत्र",
+    "name_ur": "کار شو رومز اور رینٹل سیکٹر",
+    "name_bn": "গাড়ির শোরুম এবং ভাড়া সেক্টর",
+    "name_tl": "Mga Showroom ng Sasakyan at Sektor ng Pagrenta",
+    "name_in": "Ruang Pamer & Sektor Penyewaan Mobil",
+    "name_ml": "കാർ ഷോറൂമുകൾ & വാടക മേഖല",
+    "name_te": "కార్ షోరూమ్‌లు & అద్దె రంగం",
+    "name_ta": "கார் ஷோரூம்கள் & வாடகைத் துறை"
+  },
+  "Construction Sector": {
+    "name_hi": "निर्माण क्षेत्र",
+    "name_ur": "تعمیراتی شعبہ",
+    "name_bn": "নির্মাণ খাত",
+    "name_tl": "Sektor ng Konstruksyon",
+    "name_in": "Sektor Konstruksi",
+    "name_ml": "നിർമ്മാണ മേഖല",
+    "name_te": "నిర్మాణ రంగం",
+    "name_ta": "கட்டுமானத் துறை"
+  },
+  "Content Creating & Digital Marketing Sector": {
+    "name_hi": "सामग्री निर्माण और डिजिटल मार्केटिंग क्षेत्र",
+    "name_ur": "مواد کی تخلیق اور ڈیجیٹل مارکیٹنگ کا شعبہ",
+    "name_bn": "কন্টেন্ট তৈরি এবং ডিজিটাল মার্কেটিং সেক্টর",
+    "name_tl": "Sektor ng Paggawa ng Nilalaman at Digital Marketing",
+    "name_in": "Sektor Pembuatan Konten & Pemasaran Digital",
+    "name_ml": "ഉള്ളടക്കം സൃഷ്ടിക്കൽ & ഡിജിറ്റൽ മാർക്കറ്റിംഗ് മേഖല",
+    "name_te": "కంటెంట్ క్రియేటింగ్ & డిజిటల్ మార్కెటింగ్ సెక్టార్",
+    "name_ta": "உள்ளடக்க உருவாக்கம் & டிஜிட்டல் மார்க்கெட்டிங் துறை"
+  },
+  "Education Sector": {
+    "name_hi": "शिक्षा क्षेत्र",
+    "name_ur": "تعلیم کا شعبہ",
+    "name_bn": "শিক্ষা খাত",
+    "name_tl": "Sektor ng Edukasyon",
+    "name_in": "Sektor Pendidikan",
+    "name_ml": "വിദ്യാഭ്യാസ മേഖല",
+    "name_te": "విద్యా రంగం",
+    "name_ta": "கல்வித் துறை"
+  },
+  "Engineering Sector": {
+    "name_hi": "इंजीनियरिंग क्षेत्र",
+    "name_ur": "انجینئرنگ سیکٹر",
+    "name_bn": "ইঞ্জিনিয়ারিং সেক্টর",
+    "name_tl": "Sektor ng Engineering",
+    "name_in": "Sektor Teknik",
+    "name_ml": "എഞ്ചിനീയറിംഗ് മേഖല",
+    "name_te": "ఇంజినీరింగ్ రంగం",
+    "name_ta": "பொறியியல் துறை"
+  },
+  "Industrials and Farms Sector": {
+    "name_hi": "औद्योगिक और फार्म क्षेत्र",
+    "name_ur": "صنعتی اور فارمز سیکٹر",
+    "name_bn": "শিল্প ও খামার খাত",
+    "name_tl": "Sektor ng Industriya at Bukid",
+    "name_in": "Sektor Industri dan Peternakan",
+    "name_ml": "വ്യവസായ, കൃഷി മേഖല",
+    "name_te": "పరిశ్రమలు మరియు పొలాల రంగం",
+    "name_ta": "தொழிற்சாலைகள் மற்றும் பண்ணைகள் துறை"
+  },
+  "Insurance sector": {
+    "name_hi": "बीमा क्षेत्र",
+    "name_ur": "انشورنس سیکٹر",
+    "name_bn": "বীমা খাত",
+    "name_tl": "Sektor ng seguro",
+    "name_in": "Sektor asuransi",
+    "name_ml": "ഇൻഷുറൻസ് മേഖല",
+    "name_te": "బీమా రంగం",
+    "name_ta": "காப்பீட்டுத் துறை"
+  },
+  "Legal Sector": {
+    "name_hi": "कानूनी क्षेत्र",
+    "name_ur": "قانونی شعبہ",
+    "name_bn": "আইনি খাত",
+    "name_tl": "Legal na Sektor",
+    "name_in": "Sektor Hukum",
+    "name_ml": "നിയമ മേഖല",
+    "name_te": "చట్టపరమైన రంగం",
+    "name_ta": "சட்டத் துறை"
+  },
+  "Medical Engineering Sector": {
+    "name_hi": "मेडिकल इंजीनियरिंग क्षेत्र",
+    "name_ur": "میڈیکل انجینئرنگ سیکٹر",
+    "name_bn": "মেডিকেল ইঞ্জিনিয়ারিং সেক্টর",
+    "name_tl": "Sektor ng Medical Engineering",
+    "name_in": "Bidang Teknik Medis",
+    "name_ml": "മെഡിക്കൽ എഞ്ചിനീയറിംഗ് മേഖല",
+    "name_te": "మెడికల్ ఇంజనీరింగ్ రంగం",
+    "name_ta": "மருத்துவ பொறியியல் துறை"
+  },
+  "Medical and Healthcare Sector": {
+    "name_hi": "चिकित्सा एवं स्वास्थ्य सेवा क्षेत्र",
+    "name_ur": "میڈیکل اور ہیلتھ کیئر سیکٹر",
+    "name_bn": "চিকিৎসা ও স্বাস্থ্যসেবা খাত",
+    "name_tl": "Sektor ng Medikal at Pangangalagang Pangkalusugan",
+    "name_in": "Sektor Medis dan Kesehatan",
+    "name_ml": "മെഡിക്കൽ, ഹെൽത്ത് കെയർ മേഖല",
+    "name_te": "వైద్య మరియు ఆరోగ్య సంరక్షణ రంగం",
+    "name_ta": "மருத்துவம் மற்றும் சுகாதாரத் துறை"
+  },
+  "Oil,Gas & Petrochemicals": {
+    "name_hi": "तेल, गैस और पेट्रोकेमिकल्स",
+    "name_ur": "تیل، گیس اور پیٹرو کیمیکل",
+    "name_bn": "তেল, গ্যাস ও পেট্রোকেমিক্যাল",
+    "name_tl": "Langis, Gas at Petrochemicals",
+    "name_in": "Minyak, Gas & Petrokimia",
+    "name_ml": "എണ്ണ, വാതകം, പെട്രോകെമിക്കൽസ്",
+    "name_te": "చమురు, గ్యాస్ & పెట్రోకెమికల్స్",
+    "name_ta": "எண்ணெய், எரிவாயு மற்றும் பெட்ரோ கெமிக்கல்கள்"
+  },
+  "Representative and Secretaries sector": {
+    "name_hi": "प्रतिनिधि एवं सचिव क्षेत्र",
+    "name_ur": "نمائندہ اور سیکرٹریز سیکٹر",
+    "name_bn": "প্রতিনিধি ও সচিব সেক্টর",
+    "name_tl": "Sektor ng Kinatawan at Kalihim",
+    "name_in": "Bidang Perwakilan dan Sekretaris",
+    "name_ml": "പ്രതിനിധി, സെക്രട്ടറി വിഭാഗം",
+    "name_te": "ప్రతినిధి మరియు కార్యదర్శుల రంగం",
+    "name_ta": "பிரதிநிதிகள் மற்றும் செயலாளர்கள் துறை"
+  },
+  "Restaurants, Hotels & Cafes sector": {
+    "name_hi": "रेस्तरां, होटल और कैफे क्षेत्र",
+    "name_ur": "ریستوراں، ہوٹل اور کیفے سیکٹر",
+    "name_bn": "রেস্তোরাঁ, হোটেল এবং ক্যাফে সেক্টর",
+    "name_tl": "Sektor ng Mga Restaurant, Hotel at Cafe",
+    "name_in": "Sektor Restoran, Hotel & Kafe",
+    "name_ml": "റെസ്റ്റോറൻ്റുകൾ, ഹോട്ടലുകൾ & കഫേകൾ മേഖല",
+    "name_te": "రెస్టారెంట్లు, హోటల్స్ & కేఫ్‌ల రంగం",
+    "name_ta": "உணவகங்கள், ஹோட்டல்கள் & கஃபேக்கள் துறை"
+  },
+  "Sales Sector": {
+    "name_hi": "बिक्री क्षेत्र",
+    "name_ur": "سیلز سیکٹر",
+    "name_bn": "বিক্রয় খাত",
+    "name_tl": "Sektor ng Pagbebenta",
+    "name_in": "Sektor Penjualan",
+    "name_ml": "വിൽപ്പന മേഖല",
+    "name_te": "సేల్స్ సెక్టార్",
+    "name_ta": "விற்பனைத் துறை"
+  },
+  "Security & guarding sector": {
+    "name_hi": "सुरक्षा एवं रखवाली क्षेत्र",
+    "name_ur": "سیکورٹی اور گارڈنگ سیکٹر",
+    "name_bn": "নিরাপত্তা ও প্রহরী খাত",
+    "name_tl": "Sektor ng seguridad at pagbabantay",
+    "name_in": "Sektor keamanan & penjagaan",
+    "name_ml": "സെക്യൂരിറ്റി & ഗാർഡിംഗ് സെക്ടർ",
+    "name_te": "భద్రత & రక్షణ రంగం",
+    "name_ta": "பாதுகாப்பு மற்றும் பாதுகாப்பு துறை"
+  },
+  "Sports and Health Institutes Sector": {
+    "name_hi": "खेल और स्वास्थ्य संस्थान क्षेत्र",
+    "name_ur": "کھیل اور صحت کے اداروں کا شعبہ",
+    "name_bn": "ক্রীড়া ও স্বাস্থ্য ইনস্টিটিউট সেক্টর",
+    "name_tl": "Sektor ng Sports and Health Institutes",
+    "name_in": "Sektor Institut Olahraga dan Kesehatan",
+    "name_ml": "സ്പോർട്സ് ആൻഡ് ഹെൽത്ത് ഇൻസ്റ്റിറ്റ്യൂട്ട് സെക്ടർ",
+    "name_te": "క్రీడలు మరియు ఆరోగ్య సంస్థల రంగం",
+    "name_ta": "விளையாட்டு மற்றும் சுகாதார நிறுவனங்கள் துறை"
+  },
+  "Tailoring & Sewing Sector": {
+    "name_hi": "सिलाई एवं सिलाई क्षेत्र",
+    "name_ur": "سلائی اور سلائی کا شعبہ",
+    "name_bn": "সেলাই ও সেলাই সেক্টর",
+    "name_tl": "Sektor ng Pananahi at Pananahi",
+    "name_in": "Sektor Penjahitan & Jahit",
+    "name_ml": "തയ്യൽ & തയ്യൽ മേഖല",
+    "name_te": "టైలరింగ్ & కుట్టు రంగం",
+    "name_ta": "தையல் & தையல் துறை"
+  },
+  "Transport, Delivery & Drivers Sector": {
+    "name_hi": "परिवहन, वितरण एवं ड्राइवर क्षेत्र",
+    "name_ur": "ٹرانسپورٹ، ڈیلیوری اور ڈرائیور سیکٹر",
+    "name_bn": "পরিবহন, ডেলিভারি এবং ড্রাইভার সেক্টর",
+    "name_tl": "Sektor ng Transportasyon, Paghahatid at Pagmamaneho",
+    "name_in": "Sektor Transportasi, Pengiriman & Pengemudi",
+    "name_ml": "ഗതാഗതം, ഡെലിവറി, ഡ്രൈവർ മേഖല",
+    "name_te": "రవాణా, డెలివరీ & డ్రైవర్ల రంగం",
+    "name_ta": "போக்குவரத்து, டெலிவரி & டிரைவர்கள் துறை"
+  }
+}

@@ -22,9 +22,10 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
-import { useI18n, useT } from "@/i18n/I18nProvider";
+import { useI18n, useT, SUPPORTED_LANGUAGES } from "@/i18n/I18nProvider";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import VideoSplash from "@/src/components/VideoSplash";
+import { LanguagePickerModal } from "@/src/components/LanguagePickerModal";
 import { BlurView } from "expo-blur";
 
 const ONBOARDING_KEY = "@onboarding_done_v2";
@@ -251,6 +252,11 @@ export default function OnboardingScreen() {
   const isRTL = dir === "rtl";
   const isArabic = lang === "ar";
   const singlePress = useSinglePress();
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const currentLanguage = useMemo(
+    () => SUPPORTED_LANGUAGES.find((l) => l.code === lang),
+    [lang]
+  );
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(width, insets), [width, insets]);
@@ -375,11 +381,11 @@ export default function OnboardingScreen() {
     });
   }, [index, singlePress, toOffsetX]);
 
-  const toggleLanguage = useCallback(() => {
+  const openLanguagePicker = useCallback(() => {
     singlePress(() => {
-      setLanguage(lang === "ar" ? "en" : "ar");
+      setShowLanguageModal(true);
     });
-  }, [lang, setLanguage, singlePress]);
+  }, [singlePress]);
 
   const F = useMemo(
     () => ({
@@ -426,8 +432,10 @@ export default function OnboardingScreen() {
 
       <View style={styles.safeArea}>
             <View style={[styles.topRow, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
-              <TouchableOpacity onPress={toggleLanguage} activeOpacity={0.7} style={styles.skipBtn}>
-                <Text style={[styles.skipText, F.medium]}>{lang === 'ar' ? 'English' : 'عربي'}</Text>
+              <TouchableOpacity onPress={openLanguagePicker} activeOpacity={0.7} style={styles.skipBtn}>
+                <Text style={[styles.skipText, F.medium]}>
+                  {currentLanguage ? `${currentLanguage.flag}  ${currentLanguage.name}` : 'Language'}
+                </Text>
               </TouchableOpacity>
               
               {index < SLIDES.length - 1 ? (
@@ -565,6 +573,11 @@ export default function OnboardingScreen() {
               })}
             </ScrollView>
           </View>
+
+      <LanguagePickerModal
+        visible={showLanguageModal}
+        onClose={() => setShowLanguageModal(false)}
+      />
     </ImageBackground>
   );
 }

@@ -24,9 +24,10 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, getLocalizedProfessionName } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMarket } from "@/contexts/MarketContext";
 import { openApplicationWhatsApp, fetchEmployerCompanyName } from "@/src/utils/whatsapp";
 
 const { width } = Dimensions.get("window");
@@ -46,59 +47,20 @@ try {
 } catch {}
 
 /* ===================== View Logging (Non-blocking) ===================== */
-// مرّة واحدة / 24 ساعة لكل مستخدم/جهاز
-const VIEW_TTL_MS = 1000 * 60 * 60 * 24;
-const viewedKey = (uid: string, appId: string) => `@viewed_details:${uid}:${appId}`;
-
-// نمنع تكرار النداء داخل نفس الجلسة/الرندر
-function useOncePerId() {
-  const seen = useRef(new Set<string>());
-  return useCallback((id: string, fn: () => void) => {
-    if (!id) return;
-    if (seen.current.has(id)) return;
-    seen.current.add(id);
-    fn();
-  }, []);
-}
-
-async function bumpViewOnceNonBlocking(applicationId: string) {
+// كل فتحة / ضغطة تُحسب كمشاهدة فورية بدون قيود الـ 24 ساعة
+async function bumpViewNonBlocking(applicationId: string) {
+  if (!applicationId) return;
   try {
     const { data } = await supabase.auth.getSession();
-    const session = data.session;
+    const uid = data?.session?.user?.id;
 
-    // ✅ إذا ما في تسجيل دخول (anon) ما منعدّ view (لأن جدول views بدو viewer_user_id حقيقي)
-    const uid = session?.user?.id;
-    if (!uid) return;
-
-    // TTL محلي (مرة/24 ساعة)
-    try {
-      const raw = await AsyncStorage.getItem(viewedKey(uid, applicationId));
-      if (raw) {
-        const parsed = JSON.parse(raw) as { exp: number };
-        if (parsed?.exp && Date.now() < parsed.exp) return;
-      }
-    } catch {}
-
-    // ✅ بدل rpc: ننادي Edge Function
-    const { error } = await supabase.functions.invoke("track_application_view", {
+    // استدعاء دالة التتبع بالخلفية بدون تعطيل أو تأخير
+    await supabase.functions.invoke("track_application_view", {
       body: {
         application_id: applicationId,
-        viewer_role: "company", // اختياري
-        // viewer_company_id: "...", // اختياري إذا عندك companyId جاهز
+        viewer_role: uid ? "company" : "visitor",
       },
     });
-
-    if (error) {
-      console.log("[views] function error:", error);
-      return;
-    }
-
-    try {
-      await AsyncStorage.setItem(
-        viewedKey(uid, applicationId),
-        JSON.stringify({ exp: Date.now() + VIEW_TTL_MS })
-      );
-    } catch {}
   } catch (e) {
     console.log("[views] bump error:", e);
   }
@@ -119,9 +81,8 @@ function openPhone(phone?: string) {
 
 function openWhatsApp(phone?: string) {
   if (!phone) return;
-  const digits = phone.replace(/[^\d+]/g, "");
-  const normalized = digits.startsWith("+") ? digits : `+965${digits}`;
-  Linking.openURL(`https://wa.me/${normalized.replace("+", "")}`).catch(() => {});
+  const normalized = phone.replace(/[^\d]/g, "");
+  Linking.openURL(`https://wa.me/${normalized}`).catch(() => {});
 }
 
 function getSafeFileName(name: string | undefined | null, fallback: string) {
@@ -316,9 +277,10 @@ export default function AdDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { t, dir } = useI18n();
+  const { t, dir, lang } = useI18n();
   const isRTL = dir === "rtl";
   const { user } = useAuth();
+  const { activeCountry } = useMarket();
 
   // ✅ Chat state
   const [chatLoading, setChatLoading] = useState(false);
@@ -362,14 +324,13 @@ export default function AdDetailsScreen() {
     else router.replace("/companies/sectors/construction" as any);
   }, [router, sectorParam]);
 
-  // ✅ view (مرة/24h)
-  const oncePerId = useOncePerId();
+  // ✅ view: كل فتحة للإعلان تُسجل كمشاهدة فوراً
+  const hasTrackedRef = useRef(false);
   useEffect(() => {
-    if (!applicationId) return;
-    oncePerId(applicationId, () => {
-      setTimeout(() => bumpViewOnceNonBlocking(applicationId), 120);
-    });
-  }, [applicationId, oncePerId]);
+    if (!applicationId || hasTrackedRef.current) return;
+    hasTrackedRef.current = true;
+    bumpViewNonBlocking(applicationId);
+  }, [applicationId]);
 
   // ========= personal data =========
   const [appRow, setAppRow] = useState<ApplicationRow | null>(null);
@@ -401,7 +362,7 @@ export default function AdDetailsScreen() {
           part_time_type,
           ad_title,
           job:app_jobs(title),
-          profession:app_professions!app_applications_profession_id_fkey(name_key, name_ar, name_en)
+          profession:app_professions!app_applications_profession_id_fkey(name_key, name_ar, name_en, name_hi, name_ur, name_bn, name_tl, name_in, name_ml, name_te, name_ta)
         `
         )
         .eq("id", applicationId)
@@ -427,20 +388,20 @@ export default function AdDetailsScreen() {
     return (
       appRow.job?.title ||
       appRow.ad_title ||
-      (isRTL ? appRow.profession?.name_ar : appRow.profession?.name_en) ||
-      appRow.profession?.name_key ||
+      getLocalizedProfessionName(appRow.profession, lang) ||
+      (appRow.profession?.name_key ? t(appRow.profession.name_key) : "") ||
       appRow.apply_case ||
       "Job Position"
     );
-  }, [appRow, isRTL]);
+  }, [appRow, lang, t]);
 
   // ========= Avatar from Storage =========
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>("https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png");
   const [avatarLoading, setAvatarLoading] = useState(false);
 
   const fetchAvatar = useCallback(async () => {
     if (!applicationId) {
-      setAvatarUrl(null);
+      setAvatarUrl("https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png");
       return;
     }
 
@@ -457,15 +418,18 @@ export default function AdDetailsScreen() {
       if (error) throw error;
 
       const rows = Array.isArray(data) ? (data as any[]) : [];
-      const pick = rows.find((r) => {
-        const kind = String(r?.kind ?? "").toLowerCase();
-        const path = String(r?.storage_path ?? "").toLowerCase();
-        const mime = String(r?.mime_type ?? "").toLowerCase();
-        return kind.includes("photo") || kind.includes("avatar") || path.includes("/photo/") || mime.startsWith("image/");
-      });
+      // In Ad Details, display the applicant's REAL original uploaded photo
+      const pick =
+        rows.find((r) => String(r?.kind ?? "").toLowerCase() === "photo") ||
+        rows.find((r) => {
+          const kind = String(r?.kind ?? "").toLowerCase();
+          const path = String(r?.storage_path ?? "").toLowerCase();
+          const mime = String(r?.mime_type ?? "").toLowerCase();
+          return kind.includes("photo") || kind.includes("avatar") || path.includes("/photo/") || mime.startsWith("image/");
+        });
 
       if (!pick?.storage_bucket || !pick?.storage_path) {
-        setAvatarUrl(null);
+        setAvatarUrl("https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png");
         return;
       }
 
@@ -475,10 +439,10 @@ export default function AdDetailsScreen() {
 
       if (signErr) throw signErr;
 
-      setAvatarUrl(signed?.signedUrl ?? null);
+      setAvatarUrl(signed?.signedUrl ?? "https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png");
     } catch (e) {
       console.log("fetchAvatar error:", e);
-      setAvatarUrl(null);
+      setAvatarUrl("https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png");
     } finally {
       setAvatarLoading(false);
     }
@@ -529,7 +493,9 @@ export default function AdDetailsScreen() {
   const yearsExp = appRow?.experience_years?.trim() || t("adDetails.defaultYearsExp");
   const shortCvText = appRow?.bio?.trim() || t("adDetails.defaultShortCv");
 
-  const jobRole = appRow?.profession?.name_key ? t(appRow.profession.name_key) : t("adDetails.defaultJobRole");
+  const jobRole =
+    getLocalizedProfessionName(appRow?.profession, lang) ||
+    (appRow?.profession?.name_key ? t(appRow.profession.name_key) : t("adDetails.defaultJobRole"));
 
   const applyCase = (appRow?.apply_case || "").toString().toLowerCase();
   const isExtra = applyCase.includes("extra") || applyCase.includes("part");
@@ -806,9 +772,11 @@ export default function AdDetailsScreen() {
         </View>
       </Modal>
 
-      <View style={styles.headerWrapper}>
+      <View style={[styles.headerWrapper, { paddingTop: insets.top + 10 }]}>
         {avatarSource ? (
-          <Image source={{ uri: avatarSource }} style={styles.bigImage} resizeMode="cover" />
+          <TouchableOpacity activeOpacity={0.9} onPress={() => handlePreview(avatarSource, "image/jpeg")}>
+            <Image source={{ uri: avatarSource }} style={styles.bigImage} resizeMode="cover" />
+          </TouchableOpacity>
         ) : (
           <View style={[styles.bigImage, styles.avatarFallback]}>
             {avatarLoading || profileLoading ? <ActivityIndicator color="#fff" /> : <Feather name="user" size={44} color="#fff" />}
@@ -861,7 +829,7 @@ export default function AdDetailsScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={{ paddingBottom: 0 }}
+        contentContainerStyle={{ paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
       >
@@ -869,14 +837,14 @@ export default function AdDetailsScreen() {
           <Text style={[styles.sectionHeader, dirText]}>{t("adDetails.basicInfoTitle")}</Text>
 
           <View style={[styles.infoGrid, dirRow]}>
-            <InfoItem label={t("adDetails.fullNameLabel")} value={personName} dirText={dirText} />
+            <InfoItem label={t("adDetails.fullNameLabel")} value={personName} dirText={dirText} fullWidth />
             <InfoItem label={t("adDetails.phoneLabel")} value={phoneNumber || "-"} dirText={dirText} />
-            <InfoItem label={t("adDetails.emailLabel")} value={emailAddr || "-"} dirText={dirText} />
+            <InfoItem label={t("adDetails.emailLabel")} value={emailAddr || "-"} dirText={dirText} fullWidth />
             <InfoItem label={t("adDetails.ageLabel")} value={age} dirText={dirText} />
             <InfoItem label={t("adDetails.nationalityLabel")} value={nationality} dirText={dirText} />
             <InfoItem label={t("adDetails.yearsExpLabel")} value={yearsExp} dirText={dirText} />
-            <InfoItem label={t("adDetails.jobTitleLabel")} value={jobRole} dirText={dirText} />
-            {isExtra ? <InfoItem label={isRTL ? "نوع الدوام" : "Shift type"} value={partTimeLabel} dirText={dirText} /> : null}
+            <InfoItem label={t("adDetails.jobTitleLabel")} value={jobRole} dirText={dirText} fullWidth />
+            {isExtra ? <InfoItem label={isRTL ? "نوع الدوام" : "Shift type"} value={partTimeLabel} dirText={dirText} fullWidth /> : null}
           </View>
         </View>
 
@@ -940,8 +908,8 @@ export default function AdDetailsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.attachTitle, dirText]}>{t("adDetails.cvTitle")}</Text>
 
-                  {/* ✅ اخفاء اسم الملف */}
-                  <Text style={[styles.attachFileName, dirText, cvAttachment ? styles.hiddenFileName : null]} numberOfLines={1}>
+                  {/* ✅ اخفاء اسم الملف مسبقاً، الآن تم إظهاره */}
+                  <Text style={[styles.attachFileName, dirText]} numberOfLines={1}>
                     {cvAttachment?.name ?? t("adDetails.noAttachments")}
                   </Text>
 
@@ -985,8 +953,8 @@ export default function AdDetailsScreen() {
                     </View>
 
                     <View style={{ flex: 1 }}>
-                      {/* ✅ اخفاء اسم الملف */}
-                      <Text style={[styles.certText, dirText, styles.hiddenFileName]} numberOfLines={1}>
+                      {/* ✅ اخفاء اسم الملف مسبقاً، الآن تم إظهاره */}
+                      <Text style={[styles.certText, dirText]} numberOfLines={1}>
                         {c.display || c.name || `${t("adDetails.certAttached")} ${idx + 1}`}
                       </Text>
 
@@ -1058,7 +1026,7 @@ export default function AdDetailsScreen() {
   );
 }
 
-function InfoItem({ label, value, dirText }: { label: string; value: string; dirText: any }) {
+function InfoItem({ label, value, dirText, fullWidth }: { label: string; value: string; dirText: any; fullWidth?: boolean }) {
   const isDefault = !value ||
                     value.trim() === "-" ||
                     value === "Unknown" ||
@@ -1067,7 +1035,7 @@ function InfoItem({ label, value, dirText }: { label: string; value: string; dir
                     value === "لا توجد نبذة.";
 
   return (
-    <View style={styles.infoItem}>
+    <View style={[styles.infoItem, fullWidth && { width: "100%" }]}>
       <Text style={[styles.infoLabel, dirText]}>{label}</Text>
       <Text style={[styles.infoValue, isDefault && styles.emptyValue, dirText]} numberOfLines={2}>
         {value}
@@ -1281,7 +1249,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   phoneBtn: { backgroundColor: ORANGE },
-  whatsappBtn: { backgroundColor: "#ffffff", borderWidth: 2, borderColor: ORANGE },
+  whatsappBtn: { backgroundColor: "#25D366" },
   whatsappIcon: { width: 30, height: 30 },
   chatBtn: { backgroundColor: "#0284c7" }, // Blue chat button
 

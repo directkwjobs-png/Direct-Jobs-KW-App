@@ -1,0 +1,1362 @@
+{
+  "Accounts & Content": {
+    "name_hi": "खाते और सामग्री",
+    "name_ur": "اکاؤنٹس اور مواد",
+    "name_bn": "অ্যাকাউন্ট এবং বিষয়বস্তু",
+    "name_tl": "Mga Account at Nilalaman",
+    "name_in": "Akun & Konten",
+    "name_ml": "അക്കൗണ്ടുകളും ഉള്ളടക്കവും",
+    "name_te": "ఖాతాలు & కంటెంట్",
+    "name_ta": "கணக்குகள் & உள்ளடக்கம்"
+  },
+  "Administrative Support": {
+    "name_hi": "प्रशासनिक सहायता",
+    "name_ur": "انتظامی معاونت",
+    "name_bn": "প্রশাসনিক সহায়তা",
+    "name_tl": "Administrative Support",
+    "name_in": "Dukungan Administratif",
+    "name_ml": "ഭരണപരമായ പിന്തുണ",
+    "name_te": "అడ్మినిస్ట్రేటివ్ మద్దతు",
+    "name_ta": "நிர்வாக ஆதரவு"
+  },
+  "Agriculture & Crop Farming": {
+    "name_hi": "कृषि एवं फसल खेती",
+    "name_ur": "زراعت اور فصل کاشتکاری",
+    "name_bn": "কৃষি ও ফসল চাষ",
+    "name_tl": "Agrikultura at Pagsasaka ng Pananim",
+    "name_in": "Pertanian & Pertanian Tanaman",
+    "name_ml": "കൃഷിയും വിള കൃഷിയും",
+    "name_te": "వ్యవసాయం & పంటల సాగు",
+    "name_ta": "விவசாயம் & பயிர் விவசாயம்"
+  },
+  "Airport Services": {
+    "name_hi": "हवाई अड्डा सेवाएँ",
+    "name_ur": "ہوائی اڈے کی خدمات",
+    "name_bn": "বিমানবন্দর পরিষেবা",
+    "name_tl": "Mga Serbisyo sa Paliparan",
+    "name_in": "Layanan Bandara",
+    "name_ml": "എയർപോർട്ട് സേവനങ്ങൾ",
+    "name_te": "విమానాశ్రయ సేవలు",
+    "name_ta": "விமான நிலைய சேவைகள்"
+  },
+  "Alterations & Repairs": {
+    "name_hi": "परिवर्तन एवं मरम्मत",
+    "name_ur": "تبدیلی اور مرمت",
+    "name_bn": "পরিবর্তন এবং মেরামত",
+    "name_tl": "Mga Pagbabago at Pag-aayos",
+    "name_in": "Perubahan & Perbaikan",
+    "name_ml": "മാറ്റങ്ങളും അറ്റകുറ്റപ്പണികളും",
+    "name_te": "మార్పులు & మరమ్మతులు",
+    "name_ta": "மாற்றங்கள் மற்றும் பழுது"
+  },
+  "Animal Husbandry & Livestock": {
+    "name_hi": "पशुपालन एवं पशुधन",
+    "name_ur": "حیوانات اور لائیو سٹاک",
+    "name_bn": "পশুপালন ও পশুসম্পদ",
+    "name_tl": "Pag-aalaga ng Hayop at Pag-aalaga ng Hayop",
+    "name_in": "Peternakan & Peternakan",
+    "name_ml": "മൃഗസംരക്ഷണവും കന്നുകാലികളും",
+    "name_te": "పశు సంవర్ధక & పశువుల",
+    "name_ta": "கால்நடை பராமரிப்பு & கால்நடைகள்"
+  },
+  "Architecture": {
+    "name_hi": "वास्तुकला",
+    "name_ur": "فن تعمیر",
+    "name_bn": "স্থাপত্য",
+    "name_tl": "Arkitektura",
+    "name_in": "Arsitektur",
+    "name_ml": "വാസ്തുവിദ്യ",
+    "name_te": "ఆర్కిటెక్చర్",
+    "name_ta": "கட்டிடக்கலை"
+  },
+  "Audit & Compliance": {
+    "name_hi": "लेखापरीक्षा एवं अनुपालन",
+    "name_ur": "آڈٹ اور تعمیل",
+    "name_bn": "অডিট ও কমপ্লায়েন্স",
+    "name_tl": "Pag-audit at Pagsunod",
+    "name_in": "Audit & Kepatuhan",
+    "name_ml": "ഓഡിറ്റും അനുസരണവും",
+    "name_te": "ఆడిట్ & వర్తింపు",
+    "name_ta": "தணிக்கை & இணக்கம்"
+  },
+  "Auto Technicians": {
+    "name_hi": "ऑटो तकनीशियन",
+    "name_ur": "آٹو ٹیکنیشن",
+    "name_bn": "অটো টেকনিশিয়ান",
+    "name_tl": "Mga Auto Technician",
+    "name_in": "Teknisi Otomotif",
+    "name_ml": "ഓട്ടോ ടെക്നീഷ്യൻമാർ",
+    "name_te": "ఆటో టెక్నీషియన్లు",
+    "name_ta": "ஆட்டோ டெக்னீஷியன்கள்"
+  },
+  "Aviation Engineering": {
+    "name_hi": "एविएशन इंजीनियरिंग",
+    "name_ur": "ایوی ایشن انجینئرنگ",
+    "name_bn": "এভিয়েশন ইঞ্জিনিয়ারিং",
+    "name_tl": "Aviation Engineering",
+    "name_in": "Teknik Penerbangan",
+    "name_ml": "ഏവിയേഷൻ എഞ്ചിനീയറിംഗ്",
+    "name_te": "ఏవియేషన్ ఇంజనీరింగ్",
+    "name_ta": "விமானப் பொறியியல்"
+  },
+  "Banking & Debt Collection": {
+    "name_hi": "बैंकिंग एवं ऋण संग्रहण",
+    "name_ur": "بینکنگ اور قرض جمع کرنا",
+    "name_bn": "ব্যাংকিং ও ঋণ সংগ্রহ",
+    "name_tl": "Pagbabangko at Pagkolekta ng Utang",
+    "name_in": "Perbankan & Penagihan Hutang",
+    "name_ml": "ബാങ്കിംഗ് & കടം ശേഖരണം",
+    "name_te": "బ్యాంకింగ్ & రుణ సేకరణ",
+    "name_ta": "வங்கி & கடன் வசூல்"
+  },
+  "Bike Technicians (Motor & Electric)": {
+    "name_hi": "बाइक तकनीशियन (मोटर और इलेक्ट्रिक)",
+    "name_ur": "بائیک ٹیکنیشن (موٹر اور الیکٹرک)",
+    "name_bn": "বাইক টেকনিশিয়ান (মোটর ও ইলেকট্রিক)",
+    "name_tl": "Mga Technician ng Bike (Motor at Electric)",
+    "name_in": "Teknisi Sepeda (Motor & Listrik)",
+    "name_ml": "ബൈക്ക് ടെക്നീഷ്യൻസ് (മോട്ടോർ & ഇലക്ട്രിക്)",
+    "name_te": "బైక్ టెక్నీషియన్స్ (మోటార్ & ఎలక్ట్రిక్)",
+    "name_ta": "பைக் தொழில்நுட்ப வல்லுநர்கள் (மோட்டார் மற்றும் மின்சாரம்)"
+  },
+  "Cabin Crew": {
+    "name_hi": "केबिन क्रू",
+    "name_ur": "کیبن کریو",
+    "name_bn": "কেবিন ক্রু",
+    "name_tl": "Cabin Crew",
+    "name_in": "Awak Kabin",
+    "name_ml": "ക്യാബിൻ ക്രൂ",
+    "name_te": "క్యాబిన్ క్రూ",
+    "name_ta": "கேபின் க்ரூ"
+  },
+  "Cafes": {
+    "name_hi": "कैफ़े",
+    "name_ur": "کیفے",
+    "name_bn": "ক্যাফে",
+    "name_tl": "Mga cafe",
+    "name_in": "Kafe",
+    "name_ml": "കഫേകൾ",
+    "name_te": "కేఫ్‌లు",
+    "name_ta": "கஃபேக்கள்"
+  },
+  "Cash-in-transit & valuables custody": {
+    "name_hi": "पारगमन में नकदी और क़ीमती सामान की अभिरक्षा",
+    "name_ur": "کیش ان ٹرانزٹ اور قیمتی سامان کی تحویل",
+    "name_bn": "নগদ-ইন-ট্রানজিট এবং মূল্যবান জিনিসপত্রের হেফাজত",
+    "name_tl": "Cash-in-transit at pag-iingat ng mga mahahalagang bagay",
+    "name_in": "Penitipan uang tunai dalam perjalanan & barang berharga",
+    "name_ml": "ക്യാഷ്-ഇൻ-ട്രാൻസിറ്റും വിലപിടിപ്പുള്ള സാധനങ്ങളും കസ്റ്റഡിയിൽ",
+    "name_te": "క్యాష్-ఇన్-ట్రాన్సిట్ & విలువైన వస్తువుల అదుపు",
+    "name_ta": "பணப் பரிமாற்றம் மற்றும் மதிப்புமிக்க பொருட்கள் காவல்"
+  },
+  "Civil Engineering": {
+    "name_hi": "सिविल इंजीनियरिंग",
+    "name_ur": "سول انجینئرنگ",
+    "name_bn": "সিভিল ইঞ্জিনিয়ারিং",
+    "name_tl": "Civil Engineering",
+    "name_in": "Teknik Sipil",
+    "name_ml": "സിവിൽ എഞ്ചിനീയറിംഗ്",
+    "name_te": "సివిల్ ఇంజనీరింగ్",
+    "name_ta": "சிவில் இன்ஜினியரிங்"
+  },
+  "Claims Management": {
+    "name_hi": "दावा प्रबंधन",
+    "name_ur": "کلیمز مینجمنٹ",
+    "name_bn": "দাবি ব্যবস্থাপনা",
+    "name_tl": "Pamamahala ng Claims",
+    "name_in": "Manajemen Klaim",
+    "name_ml": "ക്ലെയിം മാനേജ്മെൻ്റ്",
+    "name_te": "దావాల నిర్వహణ",
+    "name_ta": "உரிமைகோரல் மேலாண்மை"
+  },
+  "Clinical Engineering & Hospital Equipment": {
+    "name_hi": "क्लिनिकल इंजीनियरिंग एवं अस्पताल उपकरण",
+    "name_ur": "کلینیکل انجینئرنگ اور ہسپتال کا سامان",
+    "name_bn": "ক্লিনিক্যাল ইঞ্জিনিয়ারিং এবং হাসপাতালের সরঞ্জাম",
+    "name_tl": "Clinical Engineering at Kagamitan sa Ospital",
+    "name_in": "Teknik Klinis & Peralatan Rumah Sakit",
+    "name_ml": "ക്ലിനിക്കൽ എഞ്ചിനീയറിംഗ് & ആശുപത്രി ഉപകരണങ്ങൾ",
+    "name_te": "క్లినికల్ ఇంజనీరింగ్ & హాస్పిటల్ పరికరాలు",
+    "name_ta": "மருத்துவ பொறியியல் & மருத்துவமனை உபகரணங்கள்"
+  },
+  "Concrete & Structure": {
+    "name_hi": "कंक्रीट और संरचना",
+    "name_ur": "کنکریٹ اور ساخت",
+    "name_bn": "কংক্রিট এবং গঠন",
+    "name_tl": "Kongkreto at Istraktura",
+    "name_in": "Beton & Struktur",
+    "name_ml": "കോൺക്രീറ്റും ഘടനയും",
+    "name_te": "కాంక్రీట్ & నిర్మాణం",
+    "name_ta": "கான்கிரீட் மற்றும் கட்டமைப்பு"
+  },
+  "Cooperative Societies": {
+    "name_hi": "सहकारी समितियाँ",
+    "name_ur": "کوآپریٹو سوسائٹیز",
+    "name_bn": "সমবায় সমিতি",
+    "name_tl": "Mga Samahang Kooperatiba",
+    "name_in": "Masyarakat Koperasi",
+    "name_ml": "സഹകരണ സംഘങ്ങൾ",
+    "name_te": "సహకార సంఘాలు",
+    "name_ta": "கூட்டுறவு சங்கங்கள்"
+  },
+  "Corporate & B2B Sales": {
+    "name_hi": "कॉर्पोरेट और B2B बिक्री",
+    "name_ur": "کارپوریٹ اور B2B سیلز",
+    "name_bn": "কর্পোরেট এবং B2B বিক্রয়",
+    "name_tl": "Mga Benta ng Kumpanya at B2B",
+    "name_in": "Penjualan Korporat & B2B",
+    "name_ml": "കോർപ്പറേറ്റ് & B2B വിൽപ്പന",
+    "name_te": "కార్పొరేట్ & B2B అమ్మకాలు",
+    "name_ta": "கார்ப்பரேட் & B2B விற்பனை"
+  },
+  "Credit, operations & administrative support": {
+    "name_hi": "क्रेडिट, संचालन और प्रशासनिक सहायता",
+    "name_ur": "کریڈٹ، آپریشنز اور انتظامی تعاون",
+    "name_bn": "ক্রেডিট, অপারেশন এবং প্রশাসনিক সহায়তা",
+    "name_tl": "Credit, operasyon at suportang pang-administratibo",
+    "name_in": "Kredit, operasi & dukungan administratif",
+    "name_ml": "ക്രെഡിറ്റ്, പ്രവർത്തനങ്ങൾ & അഡ്മിനിസ്ട്രേറ്റീവ് പിന്തുണ",
+    "name_te": "క్రెడిట్, ఆపరేషన్స్ & అడ్మినిస్ట్రేటివ్ సపోర్ట్",
+    "name_ta": "கடன், செயல்பாடுகள் & நிர்வாக ஆதரவு"
+  },
+  "Customer Service": {
+    "name_hi": "ग्राहक सेवा",
+    "name_ur": "کسٹمر سروس",
+    "name_bn": "গ্রাহক সেবা",
+    "name_tl": "Serbisyo sa Customer",
+    "name_in": "Layanan Pelanggan",
+    "name_ml": "ഉപഭോക്തൃ സേവനം",
+    "name_te": "కస్టమర్ సేవ",
+    "name_ta": "வாடிக்கையாளர் சேவை"
+  },
+  "Customs Clearance & Freight": {
+    "name_hi": "सीमा शुल्क निकासी एवं माल ढुलाई",
+    "name_ur": "کسٹم کلیئرنس اور فریٹ",
+    "name_bn": "কাস্টমস ক্লিয়ারেন্স এবং মালবাহী",
+    "name_tl": "Customs Clearance at Freight",
+    "name_in": "Perizinan & Pengangkutan Bea Cukai",
+    "name_ml": "കസ്റ്റംസ് ക്ലിയറൻസ് & ചരക്ക്",
+    "name_te": "కస్టమ్స్ క్లియరెన్స్ & సరుకు రవాణా",
+    "name_ta": "சுங்க அனுமதி & சரக்கு"
+  },
+  "Design & Graphics": {
+    "name_hi": "डिज़ाइन एवं ग्राफ़िक्स",
+    "name_ur": "ڈیزائن اور گرافکس",
+    "name_bn": "ডিজাইন এবং গ্রাফিক্স",
+    "name_tl": "Disenyo at Graphics",
+    "name_in": "Desain & Grafis",
+    "name_ml": "ഡിസൈനും ഗ്രാഫിക്സും",
+    "name_te": "డిజైన్ & గ్రాఫిక్స్",
+    "name_ta": "வடிவமைப்பு & கிராபிக்ஸ்"
+  },
+  "Digital & Telesales": {
+    "name_hi": "डिजिटल और टेलीसेल्स",
+    "name_ur": "ڈیجیٹل اور ٹیلی سیلز",
+    "name_bn": "ডিজিটাল ও টেলিসেলস",
+    "name_tl": "Digital at Telesales",
+    "name_in": "Digital & Telepenjualan",
+    "name_ml": "ഡിജിറ്റൽ & ടെലിസെയിൽസ്",
+    "name_te": "డిజిటల్ & టెలిసేల్స్",
+    "name_ta": "டிஜிட்டல் & டெலிசேல்ஸ்"
+  },
+  "Doctors": {
+    "name_hi": "डॉक्टरों",
+    "name_ur": "ڈاکٹروں",
+    "name_bn": "ডাক্তাররা",
+    "name_tl": "Mga doktor",
+    "name_in": "Dokter",
+    "name_ml": "ഡോക്ടർമാർ",
+    "name_te": "వైద్యులు",
+    "name_ta": "மருத்துவர்கள்"
+  },
+  "Downstream: Refining & Petrochemicals": {
+    "name_hi": "डाउनस्ट्रीम: रिफाइनिंग और पेट्रोकेमिकल्स",
+    "name_ur": "ڈاؤن اسٹریم: ریفائننگ اور پیٹرو کیمیکل",
+    "name_bn": "ডাউনস্ট্রিম: পরিশোধন এবং পেট্রোকেমিক্যালস",
+    "name_tl": "Downstream: Pagpino at Petrochemicals",
+    "name_in": "Hilir: Pengilangan & Petrokimia",
+    "name_ml": "താഴേക്ക്: റിഫൈനിംഗ് & പെട്രോകെമിക്കൽസ്",
+    "name_te": "దిగువ: రిఫైనింగ్ & పెట్రోకెమికల్స్",
+    "name_ta": "கீழ்நிலை: சுத்திகரிப்பு மற்றும் பெட்ரோ கெமிக்கல்ஸ்"
+  },
+  "Drivers & Delivery": {
+    "name_hi": "ड्राइवर और डिलिवरी",
+    "name_ur": "ڈرائیور اور ترسیل",
+    "name_bn": "ড্রাইভার এবং ডেলিভারি",
+    "name_tl": "Mga Driver at Paghahatid",
+    "name_in": "Pengemudi & Pengiriman",
+    "name_ml": "ഡ്രൈവറുകളും ഡെലിവറിയും",
+    "name_te": "డ్రైవర్లు & డెలివరీ",
+    "name_ta": "ஓட்டுநர்கள் மற்றும் விநியோகம்"
+  },
+  "Educational Administration": {
+    "name_hi": "शैक्षिक प्रशासन",
+    "name_ur": "تعلیمی انتظامیہ",
+    "name_bn": "শিক্ষা প্রশাসন",
+    "name_tl": "Pangangasiwa sa Edukasyon",
+    "name_in": "Administrasi Pendidikan",
+    "name_ml": "വിദ്യാഭ്യാസ ഭരണം",
+    "name_te": "ఎడ్యుకేషనల్ అడ్మినిస్ట్రేషన్",
+    "name_ta": "கல்வி நிர்வாகம்"
+  },
+  "Electronic security & control rooms": {
+    "name_hi": "इलेक्ट्रॉनिक सुरक्षा एवं नियंत्रण कक्ष",
+    "name_ur": "الیکٹرانک سیکیورٹی اور کنٹرول روم",
+    "name_bn": "ইলেকট্রনিক নিরাপত্তা ও নিয়ন্ত্রণ কক্ষ",
+    "name_tl": "Mga electronic na silid ng seguridad at kontrol",
+    "name_in": "Ruang keamanan & kontrol elektronik",
+    "name_ml": "ഇലക്ട്രോണിക് സുരക്ഷാ & കൺട്രോൾ റൂമുകൾ",
+    "name_te": "ఎలక్ట్రానిక్ సెక్యూరిటీ & కంట్రోల్ రూమ్‌లు",
+    "name_ta": "மின்னணு பாதுகாப்பு மற்றும் கட்டுப்பாட்டு அறைகள்"
+  },
+  "Embroidery & Decoration": {
+    "name_hi": "कढ़ाई एवं सजावट",
+    "name_ur": "کڑھائی اور سجاوٹ",
+    "name_bn": "এমব্রয়ডারি ও ডেকোরেশন",
+    "name_tl": "Pagbuburda at Dekorasyon",
+    "name_in": "Sulaman & Dekorasi",
+    "name_ml": "എംബ്രോയ്ഡറി & അലങ്കാരം",
+    "name_te": "ఎంబ్రాయిడరీ & డెకరేషన్",
+    "name_ta": "எம்பிராய்டரி & அலங்காரம்"
+  },
+  "Engineering & EPC Projects": {
+    "name_hi": "इंजीनियरिंग एवं ईपीसी परियोजनाएं",
+    "name_ur": "انجینئرنگ اور ای پی سی پروجیکٹس",
+    "name_bn": "ইঞ্জিনিয়ারিং এবং ইপিসি প্রকল্প",
+    "name_tl": "Mga Proyekto sa Engineering at EPC",
+    "name_in": "Proyek Rekayasa & EPC",
+    "name_ml": "എഞ്ചിനീയറിംഗ് & ഇപിസി പ്രോജക്ടുകൾ",
+    "name_te": "ఇంజనీరింగ్ & EPC ప్రాజెక్ట్‌లు",
+    "name_ta": "பொறியியல் & EPC திட்டங்கள்"
+  },
+  "Engineering Management": {
+    "name_hi": "इंजीनियरिंग प्रबंधन",
+    "name_ur": "انجینئرنگ مینجمنٹ",
+    "name_bn": "ইঞ্জিনিয়ারিং ম্যানেজমেন্ট",
+    "name_tl": "Pamamahala ng Engineering",
+    "name_in": "Manajemen Teknik",
+    "name_ml": "എഞ്ചിനീയറിംഗ് മാനേജ്മെൻ്റ്",
+    "name_te": "ఇంజనీరింగ్ నిర్వహణ",
+    "name_ta": "பொறியியல் மேலாண்மை"
+  },
+  "Exchange houses & remittances": {
+    "name_hi": "विनिमय गृह और प्रेषण",
+    "name_ur": "ایکسچینج ہاؤسز اور ترسیلات زر",
+    "name_bn": "এক্সচেঞ্জ হাউস এবং রেমিটেন্স",
+    "name_tl": "Palitan ng mga bahay at remittance",
+    "name_in": "Pertukaran rumah & pengiriman uang",
+    "name_ml": "വീടുകളും പണവും കൈമാറുക",
+    "name_te": "గృహాలు & చెల్లింపులను మార్పిడి చేయండి",
+    "name_ta": "வீடுகள் மற்றும் பணம் அனுப்புதல்"
+  },
+  "Exhibitions and Malls": {
+    "name_hi": "प्रदर्शनियाँ और मॉल",
+    "name_ur": "نمائشیں اور مالز",
+    "name_bn": "প্রদর্শনী এবং মল",
+    "name_tl": "Mga eksibisyon at Mall",
+    "name_in": "Pameran dan Mall",
+    "name_ml": "പ്രദർശനങ്ങളും മാളുകളും",
+    "name_te": "ప్రదర్శనలు మరియు మాల్స్",
+    "name_ta": "கண்காட்சிகள் மற்றும் மால்கள்"
+  },
+  "Facades, Aluminum & Glass": {
+    "name_hi": "अग्रभाग, एल्युमीनियम और कांच",
+    "name_ur": "اگواڑے، ایلومینیم اور گلاس",
+    "name_bn": "সম্মুখভাগ, অ্যালুমিনিয়াম ও গ্লাস",
+    "name_tl": "Mga Facade, Aluminum at Salamin",
+    "name_in": "Fasad, Aluminium & Kaca",
+    "name_ml": "മുൻഭാഗങ്ങൾ, അലുമിനിയം, ഗ്ലാസ്",
+    "name_te": "ముఖభాగాలు, అల్యూమినియం & గాజు",
+    "name_ta": "முகப்புகள், அலுமினியம் & கண்ணாடி"
+  },
+  "Field Service & Technical Support": {
+    "name_hi": "फ़ील्ड सेवा एवं तकनीकी सहायता",
+    "name_ur": "فیلڈ سروس اور ٹیکنیکل سپورٹ",
+    "name_bn": "ফিল্ড সার্ভিস ও টেকনিক্যাল সাপোর্ট",
+    "name_tl": "Field Service at Technical Support",
+    "name_in": "Layanan Lapangan & Dukungan Teknis",
+    "name_ml": "ഫീൽഡ് സേവനവും സാങ്കേതിക പിന്തുണയും",
+    "name_te": "ఫీల్డ్ సర్వీస్ & టెక్నికల్ సపోర్ట్",
+    "name_ta": "கள சேவை & தொழில்நுட்ப ஆதரவு"
+  },
+  "Finance & Analysis": {
+    "name_hi": "वित्त एवं विश्लेषण",
+    "name_ur": "فنانس اور تجزیہ",
+    "name_bn": "অর্থ ও বিশ্লেষণ",
+    "name_tl": "Pananalapi at Pagsusuri",
+    "name_in": "Keuangan & Analisis",
+    "name_ml": "സാമ്പത്തികവും വിശകലനവും",
+    "name_te": "ఆర్థిక & విశ్లేషణ",
+    "name_ta": "நிதி & பகுப்பாய்வு"
+  },
+  "Fitness & Personal Training": {
+    "name_hi": "स्वास्थ्य एवं व्यक्तिगत प्रशिक्षण",
+    "name_ur": "فٹنس اور ذاتی تربیت",
+    "name_bn": "ফিটনেস এবং ব্যক্তিগত প্রশিক্ষণ",
+    "name_tl": "Fitness at Personal na Pagsasanay",
+    "name_in": "Pelatihan Kebugaran & Pribadi",
+    "name_ml": "ശാരീരികക്ഷമതയും വ്യക്തിഗത പരിശീലനവും",
+    "name_te": "ఫిట్‌నెస్ & వ్యక్తిగత శిక్షణ",
+    "name_ta": "உடற்தகுதி மற்றும் தனிப்பட்ட பயிற்சி"
+  },
+  "Fleet Operations": {
+    "name_hi": "बेड़े संचालन",
+    "name_ur": "فلیٹ آپریشنز",
+    "name_bn": "ফ্লিট অপারেশন",
+    "name_tl": "Mga Operasyon ng Fleet",
+    "name_in": "Operasi Armada",
+    "name_ml": "ഫ്ലീറ്റ് പ്രവർത്തനങ്ങൾ",
+    "name_te": "ఫ్లీట్ కార్యకలాపాలు",
+    "name_ta": "கடற்படை செயல்பாடுகள்"
+  },
+  "Flight Crew": {
+    "name_hi": "उड़ान दल",
+    "name_ur": "فلائٹ کریو",
+    "name_bn": "ফ্লাইট ক্রু",
+    "name_tl": "Flight Crew",
+    "name_in": "Kru Penerbangan",
+    "name_ml": "ഫ്ലൈറ്റ് ക്രൂ",
+    "name_te": "విమాన సిబ్బంది",
+    "name_ta": "விமானக் குழு"
+  },
+  "Fragrances, Oud & Tobacco": {
+    "name_hi": "सुगंध, ऊद और तंबाकू",
+    "name_ur": "خوشبوئیں، عود اور تمباکو",
+    "name_bn": "সুগন্ধি, অউদ ও তামাক",
+    "name_tl": "Mga Pabango, Oud at Tabako",
+    "name_in": "Wewangian, Oud & Tembakau",
+    "name_ml": "സുഗന്ധദ്രവ്യങ്ങൾ, ഊദ് & പുകയില",
+    "name_te": "సువాసనలు, ఔద్ & పొగాకు",
+    "name_ta": "வாசனை திரவியங்கள், ஊத் மற்றும் புகையிலை"
+  },
+  "Fresh Produce and Meat": {
+    "name_hi": "ताजा उपज और मांस",
+    "name_ur": "تازہ پیداوار اور گوشت",
+    "name_bn": "তাজা উত্পাদন এবং মাংস",
+    "name_tl": "Sariwang Produkto at Karne",
+    "name_in": "Produk dan Daging Segar",
+    "name_ml": "പുതിയ ഉൽപ്പന്നവും മാംസവും",
+    "name_te": "తాజా ఉత్పత్తి మరియు మాంసం",
+    "name_ta": "புதிய தயாரிப்பு மற்றும் இறைச்சி"
+  },
+  "General Accounting": {
+    "name_hi": "सामान्य लेखांकन",
+    "name_ur": "جنرل اکاؤنٹنگ",
+    "name_bn": "সাধারণ অ্যাকাউন্টিং",
+    "name_tl": "Pangkalahatang Accounting",
+    "name_in": "Akuntansi Umum",
+    "name_ml": "ജനറൽ അക്കൗണ്ടിംഗ്",
+    "name_te": "జనరల్ అకౌంటింగ్",
+    "name_ta": "பொது கணக்கியல்"
+  },
+  "Gifts, Flowers & Events": {
+    "name_hi": "उपहार, फूल और कार्यक्रम",
+    "name_ur": "تحفے، پھول اور تقریبات",
+    "name_bn": "উপহার, ফুল এবং ইভেন্ট",
+    "name_tl": "Mga Regalo, Bulaklak at Kaganapan",
+    "name_in": "Hadiah, Bunga & Acara",
+    "name_ml": "സമ്മാനങ്ങൾ, പൂക്കൾ & ഇവൻ്റുകൾ",
+    "name_te": "బహుమతులు, పువ్వులు & ఈవెంట్‌లు",
+    "name_ta": "பரிசுகள், மலர்கள் மற்றும் நிகழ்வுகள்"
+  },
+  "Government Relations": {
+    "name_hi": "सरकारी संबंध",
+    "name_ur": "حکومتی تعلقات",
+    "name_bn": "সরকারী সম্পর্ক",
+    "name_tl": "Ugnayan ng Pamahalaan",
+    "name_in": "Hubungan Pemerintah",
+    "name_ml": "സർക്കാർ ബന്ധങ്ങൾ",
+    "name_te": "ప్రభుత్వ సంబంధాలు",
+    "name_ta": "அரசாங்க உறவுகள்"
+  },
+  "Government Relations & PRO": {
+    "name_hi": "सरकारी संबंध एवं पीआरओ",
+    "name_ur": "حکومتی تعلقات اور پی آر او",
+    "name_bn": "সরকারী সম্পর্ক এবং PRO",
+    "name_tl": "Ugnayan ng Pamahalaan at PRO",
+    "name_in": "Hubungan Pemerintah & PRO",
+    "name_ml": "സർക്കാർ ബന്ധങ്ങളും PRO",
+    "name_te": "ప్రభుత్వ సంబంధాలు & PRO",
+    "name_ta": "அரசு உறவுகள் & PRO"
+  },
+  "Ground Operations": {
+    "name_hi": "जमीनी संचालन",
+    "name_ur": "زمینی آپریشنز",
+    "name_bn": "গ্রাউন্ড অপারেশন",
+    "name_tl": "Ground Operations",
+    "name_in": "Operasi Darat",
+    "name_ml": "ഗ്രൗണ്ട് പ്രവർത്തനങ്ങൾ",
+    "name_te": "గ్రౌండ్ ఆపరేషన్స్",
+    "name_ta": "தரை செயல்பாடுகள்"
+  },
+  "Gym Management & Operations": {
+    "name_hi": "जिम प्रबंधन एवं संचालन",
+    "name_ur": "جم مینجمنٹ اور آپریشنز",
+    "name_bn": "জিম ব্যবস্থাপনা ও পরিচালনা",
+    "name_tl": "Pamamahala at Operasyon ng Gym",
+    "name_in": "Manajemen & Operasi Gym",
+    "name_ml": "ജിം മാനേജ്മെൻ്റും പ്രവർത്തനങ്ങളും",
+    "name_te": "జిమ్ నిర్వహణ & కార్యకలాపాలు",
+    "name_ta": "உடற்பயிற்சி மேலாண்மை & செயல்பாடுகள்"
+  },
+  "Hardware, Plumbing & Auto": {
+    "name_hi": "हार्डवेयर, प्लंबिंग और ऑटो",
+    "name_ur": "ہارڈ ویئر، پلمبنگ اور آٹو",
+    "name_bn": "হার্ডওয়্যার, নদীর গভীরতানির্ণয় এবং অটো",
+    "name_tl": "Hardware, Pagtutubero at Auto",
+    "name_in": "Perangkat Keras, Plumbing & Otomatis",
+    "name_ml": "ഹാർഡ്‌വെയർ, പ്ലംബിംഗ് & ഓട്ടോ",
+    "name_te": "హార్డ్‌వేర్, ప్లంబింగ్ & ఆటో",
+    "name_ta": "வன்பொருள், பிளம்பிங் & ஆட்டோ"
+  },
+  "Health Insurance": {
+    "name_hi": "स्वास्थ्य बीमा",
+    "name_ur": "ہیلتھ انشورنس",
+    "name_bn": "স্বাস্থ্য বীমা",
+    "name_tl": "Seguro sa kalusugan",
+    "name_in": "Asuransi Kesehatan",
+    "name_ml": "ആരോഗ്യ ഇൻഷുറൻസ്",
+    "name_te": "ఆరోగ్య బీమా",
+    "name_ta": "சுகாதார காப்பீடு"
+  },
+  "Healthcare Systems & Informatics": {
+    "name_hi": "हेल्थकेयर सिस्टम और सूचना विज्ञान",
+    "name_ur": "ہیلتھ کیئر سسٹمز اور انفارمیٹکس",
+    "name_bn": "স্বাস্থ্যসেবা সিস্টেম এবং তথ্যবিদ্যা",
+    "name_tl": "Mga Sistema sa Pangangalagang Pangkalusugan at Informatics",
+    "name_in": "Sistem & Informatika Kesehatan",
+    "name_ml": "ഹെൽത്ത് കെയർ സിസ്റ്റങ്ങളും ഇൻഫോർമാറ്റിക്സും",
+    "name_te": "హెల్త్‌కేర్ సిస్టమ్స్ & ఇన్ఫర్మేటిక్స్",
+    "name_ta": "ஹெல்த்கேர் சிஸ்டம்ஸ் & இன்ஃபர்மேட்டிக்ஸ்"
+  },
+  "Heavy & Medium Transport Trucks": {
+    "name_hi": "भारी एवं मध्यम परिवहन ट्रक",
+    "name_ur": "بھاری اور درمیانے درجے کے ٹرانسپورٹ ٹرک",
+    "name_bn": "ভারী এবং মাঝারি পরিবহন ট্রাক",
+    "name_tl": "Malakas at Katamtamang Transport Truck",
+    "name_in": "Truk Angkutan Berat & Sedang",
+    "name_ml": "ഹെവി & മീഡിയം ട്രാൻസ്പോർട്ട് ട്രക്കുകൾ",
+    "name_te": "భారీ & మధ్యస్థ రవాణా ట్రక్కులు",
+    "name_ta": "கனரக மற்றும் நடுத்தர போக்குவரத்து டிரக்குகள்"
+  },
+  "Heavy Construction & Earthmoving Equipment Drivers": {
+    "name_hi": "भारी निर्माण एवं अर्थमूविंग उपकरण ड्राइवर",
+    "name_ur": "بھاری تعمیراتی اور زمین سے چلنے والے آلات کے ڈرائیور",
+    "name_bn": "ভারী নির্মাণ ও আর্থমুভিং ইকুইপমেন্ট ড্রাইভার",
+    "name_tl": "Mga Driver ng Malakas na Konstruksyon at Earthmoving Equipment",
+    "name_in": "Pengemudi Peralatan Konstruksi Berat & Pemindahan Tanah",
+    "name_ml": "ഹെവി കൺസ്ട്രക്ഷൻ & എർത്ത്മൂവിംഗ് എക്യുപ്‌മെൻ്റ് ഡ്രൈവറുകൾ",
+    "name_te": "భారీ నిర్మాణం & ఎర్త్ మూవింగ్ ఎక్విప్‌మెంట్ డ్రైవర్‌లు",
+    "name_ta": "கனரக கட்டுமானம் மற்றும் பூமியை நகர்த்தும் கருவி இயக்கிகள்"
+  },
+  "Heavy Equipment and Truck Repair Technicians": {
+    "name_hi": "भारी उपकरण और ट्रक मरम्मत तकनीशियन",
+    "name_ur": "بھاری ساز و سامان اور ٹرک کی مرمت کے تکنیکی ماہرین",
+    "name_bn": "ভারী যন্ত্রপাতি এবং ট্রাক মেরামত প্রযুক্তিবিদ",
+    "name_tl": "Mga Technician sa Pag-aayos ng Malakas na Kagamitan at Truck",
+    "name_in": "Teknisi Perbaikan Alat Berat dan Truk",
+    "name_ml": "ഹെവി എക്യുപ്‌മെൻ്റ്, ട്രക്ക് റിപ്പയർ ടെക്‌നീഷ്യൻമാർ",
+    "name_te": "భారీ సామగ్రి మరియు ట్రక్ మరమ్మతు సాంకేతిక నిపుణులు",
+    "name_ta": "கனரக உபகரணங்கள் மற்றும் டிரக் பழுதுபார்க்கும் தொழில்நுட்ப வல்லுநர்கள்"
+  },
+  "Heavy Lifting & Cranes Drivers": {
+    "name_hi": "भारी सामान उठाने और क्रेन चालक",
+    "name_ur": "ہیوی لفٹنگ اور کرین ڈرائیور",
+    "name_bn": "ভারী উত্তোলন এবং ক্রেন চালক",
+    "name_tl": "Mga Driver ng Heavy Lifting at Crane",
+    "name_in": "Pengemudi Pengangkatan & Derek Berat",
+    "name_ml": "ഹെവി ലിഫ്റ്റിംഗ് & ക്രെയിൻ ഡ്രൈവറുകൾ",
+    "name_te": "హెవీ లిఫ్టింగ్ & క్రేన్ల డ్రైవర్లు",
+    "name_ta": "ஹெவி லிஃப்டிங் & கிரேன்ஸ் டிரைவர்கள்"
+  },
+  "Heavy Transport & Equipment Drivers": {
+    "name_hi": "भारी परिवहन एवं उपकरण चालक",
+    "name_ur": "بھاری ٹرانسپورٹ اور آلات کے ڈرائیور",
+    "name_bn": "ভারী পরিবহন এবং সরঞ্জাম চালক",
+    "name_tl": "Mga Driver ng Mabigat na Transportasyon at Kagamitan",
+    "name_in": "Pengemudi Angkutan & Alat Berat",
+    "name_ml": "ഹെവി ട്രാൻസ്‌പോർട്ട് & എക്യുപ്‌മെൻ്റ് ഡ്രൈവറുകൾ",
+    "name_te": "భారీ రవాణా & సామగ్రి డ్రైవర్లు",
+    "name_ta": "கனரக போக்குவரத்து மற்றும் உபகரண இயக்கிகள்"
+  },
+  "Heavy equipment and material transport drivers": {
+    "name_hi": "भारी उपकरण और सामग्री परिवहन चालक",
+    "name_ur": "بھاری سامان اور مادی نقل و حمل کے ڈرائیور",
+    "name_bn": "ভারী সরঞ্জাম এবং উপাদান পরিবহন ড্রাইভার",
+    "name_tl": "Mga driver ng heavy equipment at material transport",
+    "name_in": "Pengemudi alat berat dan angkutan material",
+    "name_ml": "കനത്ത ഉപകരണങ്ങളും മെറ്റീരിയൽ ട്രാൻസ്പോർട്ട് ഡ്രൈവറുകളും",
+    "name_te": "భారీ పరికరాలు మరియు మెటీరియల్ రవాణా డ్రైవర్లు",
+    "name_ta": "கனரக உபகரணங்கள் மற்றும் பொருள் போக்குவரத்து இயக்கிகள்"
+  },
+  "High Education and Universities": {
+    "name_hi": "उच्च शिक्षा और विश्वविद्यालय",
+    "name_ur": "اعلیٰ تعلیم اور یونیورسٹیاں",
+    "name_bn": "উচ্চ শিক্ষা এবং বিশ্ববিদ্যালয়",
+    "name_tl": "Mataas na Edukasyon at Unibersidad",
+    "name_in": "Pendidikan Tinggi dan Universitas",
+    "name_ml": "ഉന്നത വിദ്യാഭ്യാസവും സർവ്വകലാശാലകളും",
+    "name_te": "ఉన్నత విద్య మరియు విశ్వవిద్యాలయాలు",
+    "name_ta": "உயர் கல்வி மற்றும் பல்கலைக்கழகங்கள்"
+  },
+  "High school Level (Arts)": {
+    "name_hi": "हाई स्कूल स्तर (कला)",
+    "name_ur": "ہائی اسکول کی سطح (آرٹس)",
+    "name_bn": "উচ্চ বিদ্যালয় স্তর (কলা)",
+    "name_tl": "Antas ng mataas na paaralan (Sining)",
+    "name_in": "Tingkat Sekolah Menengah (Seni)",
+    "name_ml": "ഹൈസ്കൂൾ തലം (കല)",
+    "name_te": "ఉన్నత పాఠశాల స్థాయి (కళలు)",
+    "name_ta": "உயர்நிலைப் பள்ளி நிலை (கலை)"
+  },
+  "High school Level (Science)": {
+    "name_hi": "हाई स्कूल स्तर (विज्ञान)",
+    "name_ur": "ہائی اسکول کی سطح (سائنس)",
+    "name_bn": "উচ্চ বিদ্যালয় স্তর (বিজ্ঞান)",
+    "name_tl": "Antas ng mataas na paaralan (Agham)",
+    "name_in": "Tingkat Sekolah Menengah (Ilmu Pengetahuan)",
+    "name_ml": "ഹൈസ്കൂൾ തലം (ശാസ്ത്രം)",
+    "name_te": "ఉన్నత పాఠశాల స్థాయి (సైన్స్)",
+    "name_ta": "உயர்நிலைப் பள்ளி நிலை (அறிவியல்)"
+  },
+  "Hotels": {
+    "name_hi": "होटल",
+    "name_ur": "ہوٹل",
+    "name_bn": "হোটেল",
+    "name_tl": "Mga hotel",
+    "name_in": "Hotel",
+    "name_ml": "ഹോട്ടലുകൾ",
+    "name_te": "హోటల్స్",
+    "name_ta": "ஹோட்டல்கள்"
+  },
+  "Housekeeping & Cleaning": {
+    "name_hi": "गृह व्यवस्था एवं सफ़ाई",
+    "name_ur": "ہاؤس کیپنگ اور صفائی",
+    "name_bn": "গৃহস্থালি ও পরিচ্ছন্নতা",
+    "name_tl": "Housekeeping at Paglilinis",
+    "name_in": "Tata graha & pembersihan",
+    "name_ml": "ഹൗസ് കീപ്പിംഗ് & ക്ലീനിംഗ്",
+    "name_te": "హౌస్ కీపింగ్ & క్లీనింగ్",
+    "name_ta": "வீட்டு பராமரிப்பு மற்றும் சுத்தம்"
+  },
+  "Industrial Support & Facilities": {
+    "name_hi": "औद्योगिक सहायता एवं सुविधाएँ",
+    "name_ur": "صنعتی معاونت اور سہولیات",
+    "name_bn": "শিল্প সহায়তা ও সুবিধা",
+    "name_tl": "Pang-industriya na Suporta at Pasilidad",
+    "name_in": "Pendukung & Fasilitas Industri",
+    "name_ml": "വ്യാവസായിക പിന്തുണയും സൗകര്യങ്ങളും",
+    "name_te": "పారిశ్రామిక మద్దతు & సౌకర్యాలు",
+    "name_ta": "தொழில்துறை ஆதரவு & வசதிகள்"
+  },
+  "Insurance Sales": {
+    "name_hi": "बीमा बिक्री",
+    "name_ur": "انشورنس سیلز",
+    "name_bn": "বীমা বিক্রয়",
+    "name_tl": "Benta ng Insurance",
+    "name_in": "Penjualan Asuransi",
+    "name_ml": "ഇൻഷുറൻസ് വിൽപ്പന",
+    "name_te": "భీమా అమ్మకాలు",
+    "name_ta": "காப்பீட்டு விற்பனை"
+  },
+  "Interior Finishing": {
+    "name_hi": "आंतरिक परिष्करण",
+    "name_ur": "اندرونی تکمیل",
+    "name_bn": "অভ্যন্তরীণ সমাপ্তি",
+    "name_tl": "Panloob na Pagtatapos",
+    "name_in": "Penyelesaian Interior",
+    "name_ml": "ഇൻ്റീരിയർ ഫിനിഷിംഗ്",
+    "name_te": "ఇంటీరియర్ ఫినిషింగ్",
+    "name_ta": "உள்துறை முடித்தல்"
+  },
+  "Labs & Imaging": {
+    "name_hi": "लैब्स और इमेजिंग",
+    "name_ur": "لیبز اور امیجنگ",
+    "name_bn": "ল্যাব এবং ইমেজিং",
+    "name_tl": "Labs at Imaging",
+    "name_in": "Lab & Pencitraan",
+    "name_ml": "ലാബുകളും ഇമേജിംഗും",
+    "name_te": "ల్యాబ్స్ & ఇమేజింగ్",
+    "name_ta": "ஆய்வகங்கள் & இமேஜிங்"
+  },
+  "Law": {
+    "name_hi": "कानून",
+    "name_ur": "قانون",
+    "name_bn": "আইন",
+    "name_tl": "Batas",
+    "name_in": "Hukum",
+    "name_ml": "നിയമം",
+    "name_te": "చట్టం",
+    "name_ta": "சட்டம்"
+  },
+  "Legal Affairs & Courts": {
+    "name_hi": "कानूनी मामले और न्यायालय",
+    "name_ur": "قانونی امور اور عدالتیں",
+    "name_bn": "আইনি বিষয় ও আদালত",
+    "name_tl": "Legal na Usapin at Korte",
+    "name_in": "Urusan Hukum & Pengadilan",
+    "name_ml": "നിയമകാര്യങ്ങളും കോടതികളും",
+    "name_te": "న్యాయ వ్యవహారాలు & న్యాయస్థానాలు",
+    "name_ta": "சட்ட விவகாரங்கள் & நீதிமன்றங்கள்"
+  },
+  "Legal Support": {
+    "name_hi": "कानूनी सहायता",
+    "name_ur": "قانونی معاونت",
+    "name_bn": "আইনি সহায়তা",
+    "name_tl": "Legal na Suporta",
+    "name_in": "Dukungan Hukum",
+    "name_ml": "നിയമപരമായ പിന്തുണ",
+    "name_te": "చట్టపరమైన మద్దతు",
+    "name_ta": "சட்ட ஆதரவு"
+  },
+  "Life Insurance": {
+    "name_hi": "जीवन बीमा",
+    "name_ur": "لائف انشورنس",
+    "name_bn": "জীবন বীমা",
+    "name_tl": "Seguro sa Buhay",
+    "name_in": "Asuransi Jiwa",
+    "name_ml": "ലൈഫ് ഇൻഷുറൻസ്",
+    "name_te": "జీవిత బీమా",
+    "name_ta": "ஆயுள் காப்பீடு"
+  },
+  "Light & Warehouse Equipment Drivers": {
+    "name_hi": "लाइट एवं वेयरहाउस उपकरण ड्राइवर",
+    "name_ur": "لائٹ اور گودام کے آلات کے ڈرائیور",
+    "name_bn": "হালকা এবং গুদাম সরঞ্জাম ড্রাইভার",
+    "name_tl": "Mga Driver ng Light & Warehouse Equipment",
+    "name_in": "Pengemudi Peralatan Ringan & Gudang",
+    "name_ml": "ലൈറ്റ് & വെയർഹൗസ് എക്യുപ്‌മെൻ്റ് ഡ്രൈവറുകൾ",
+    "name_te": "లైట్ & వేర్‌హౌస్ ఎక్విప్‌మెంట్ డ్రైవర్‌లు",
+    "name_ta": "லைட் & கிடங்கு உபகரண இயக்கிகள்"
+  },
+  "MEP (Mechanical/Electrical/AC)": {
+    "name_hi": "एमईपी (मैकेनिकल/इलेक्ट्रिकल/एसी)",
+    "name_ur": "MEP (مکینیکل/الیکٹریکل/AC)",
+    "name_bn": "MEP (মেকানিক্যাল/ইলেকট্রিক্যাল/এসি)",
+    "name_tl": "MEP (Mechanical/Electrical/AC)",
+    "name_in": "MEP (Mekanikal/Listrik/AC)",
+    "name_ml": "MEP (മെക്കാനിക്കൽ/ഇലക്‌ട്രിക്കൽ/എസി)",
+    "name_te": "MEP (మెకానికల్/ఎలక్ట్రికల్/AC)",
+    "name_ta": "MEP (மெக்கானிக்கல்/எலக்ட்ரிக்கல்/ஏசி)"
+  },
+  "Maintenance & Services": {
+    "name_hi": "रखरखाव एवं सेवाएँ",
+    "name_ur": "دیکھ بھال اور خدمات",
+    "name_bn": "রক্ষণাবেক্ষণ ও পরিষেবা",
+    "name_tl": "Pagpapanatili at Serbisyo",
+    "name_in": "Pemeliharaan & Layanan",
+    "name_ml": "പരിപാലനവും സേവനങ്ങളും",
+    "name_te": "నిర్వహణ & సేవలు",
+    "name_ta": "பராமரிப்பு மற்றும் சேவைகள்"
+  },
+  "Management & Operations": {
+    "name_hi": "प्रबंधन एवं संचालन",
+    "name_ur": "مینجمنٹ اور آپریشنز",
+    "name_bn": "ব্যবস্থাপনা ও পরিচালনা",
+    "name_tl": "Pamamahala at Operasyon",
+    "name_in": "Manajemen & Operasi",
+    "name_ml": "മാനേജ്മെൻ്റും പ്രവർത്തനങ്ങളും",
+    "name_te": "నిర్వహణ & కార్యకలాపాలు",
+    "name_ta": "மேலாண்மை மற்றும் செயல்பாடுகள்"
+  },
+  "Manufacturing & Factory Production": {
+    "name_hi": "विनिर्माण एवं कारखाना उत्पादन",
+    "name_ur": "مینوفیکچرنگ اور فیکٹری پروڈکشن",
+    "name_bn": "উত্পাদন এবং কারখানা উত্পাদন",
+    "name_tl": "Paggawa at Produksyon ng Pabrika",
+    "name_in": "Manufaktur & Produksi Pabrik",
+    "name_ml": "നിർമ്മാണവും ഫാക്ടറി ഉത്പാദനവും",
+    "name_te": "తయారీ & ఫ్యాక్టరీ ఉత్పత్తి",
+    "name_ta": "உற்பத்தி மற்றும் தொழிற்சாலை உற்பத்தி"
+  },
+  "Masonry & Plaster": {
+    "name_hi": "चिनाई और प्लास्टर",
+    "name_ur": "چنائی اور پلاسٹر",
+    "name_bn": "রাজমিস্ত্রি এবং প্লাস্টার",
+    "name_tl": "Pagmamason at Plaster",
+    "name_in": "Batu & Plester",
+    "name_ml": "കൊത്തുപണി & പ്ലാസ്റ്റർ",
+    "name_te": "తాపీపని & ప్లాస్టర్",
+    "name_ta": "கொத்து & பூச்சு"
+  },
+  "Medical & Pharmaceutical Sales": {
+    "name_hi": "चिकित्सा एवं फार्मास्युटिकल बिक्री",
+    "name_ur": "میڈیکل اور فارماسیوٹیکل سیلز",
+    "name_bn": "চিকিৎসা ও ফার্মাসিউটিক্যাল বিক্রয়",
+    "name_tl": "Medikal at Pharmaceutical Benta",
+    "name_in": "Penjualan Medis & Farmasi",
+    "name_ml": "മെഡിക്കൽ, ഫാർമസ്യൂട്ടിക്കൽ വിൽപ്പന",
+    "name_te": "మెడికల్ & ఫార్మాస్యూటికల్ సేల్స్",
+    "name_ta": "மருத்துவம் மற்றும் மருந்து விற்பனை"
+  },
+  "Medical Administration": {
+    "name_hi": "चिकित्सा प्रशासन",
+    "name_ur": "میڈیکل ایڈمنسٹریشن",
+    "name_bn": "মেডিকেল অ্যাডমিনিস্ট্রেশন",
+    "name_tl": "Pangangasiwa ng Medikal",
+    "name_in": "Administrasi Medis",
+    "name_ml": "മെഡിക്കൽ അഡ്മിനിസ്ട്രേഷൻ",
+    "name_te": "మెడికల్ అడ్మినిస్ట్రేషన్",
+    "name_ta": "மருத்துவ நிர்வாகம்"
+  },
+  "Medical Devices & Manufacturing": {
+    "name_hi": "चिकित्सा उपकरण एवं विनिर्माण",
+    "name_ur": "طبی آلات اور مینوفیکچرنگ",
+    "name_bn": "মেডিকেল ডিভাইস এবং উত্পাদন",
+    "name_tl": "Mga Medikal na Device at Paggawa",
+    "name_in": "Alat Kesehatan & Manufaktur",
+    "name_ml": "മെഡിക്കൽ ഉപകരണങ്ങളും നിർമ്മാണവും",
+    "name_te": "వైద్య పరికరాలు & తయారీ",
+    "name_ta": "மருத்துவ சாதனங்கள் மற்றும் உற்பத்தி"
+  },
+  "Medical Imaging & Diagnostics": {
+    "name_hi": "मेडिकल इमेजिंग एवं डायग्नोस्टिक्स",
+    "name_ur": "میڈیکل امیجنگ اور تشخیص",
+    "name_bn": "মেডিকেল ইমেজিং এবং ডায়াগনস্টিকস",
+    "name_tl": "Medikal na Imaging at Diagnostics",
+    "name_in": "Pencitraan & Diagnostik Medis",
+    "name_ml": "മെഡിക്കൽ ഇമേജിംഗ് & ഡയഗ്നോസ്റ്റിക്സ്",
+    "name_te": "మెడికల్ ఇమేజింగ్ & డయాగ్నోస్టిక్స్",
+    "name_ta": "மருத்துவ இமேஜிங் & நோயறிதல்"
+  },
+  "Men Salon Institute": {
+    "name_hi": "पुरुष सैलून संस्थान",
+    "name_ur": "مرد سیلون انسٹی ٹیوٹ",
+    "name_bn": "পুরুষ সেলুন ইনস্টিটিউট",
+    "name_tl": "Men Salon Institute",
+    "name_in": "Institut Salon Pria",
+    "name_ml": "മെൻ സലൂൺ ഇൻസ്റ്റിറ്റ്യൂട്ട്",
+    "name_te": "మెన్ సలోన్ ఇన్స్టిట్యూట్",
+    "name_ta": "ஆண்கள் சலோன் நிறுவனம்"
+  },
+  "Men Tailoring": {
+    "name_hi": "पुरुष सिलाई",
+    "name_ur": "مرد ٹیلرنگ",
+    "name_bn": "পুরুষ টেইলারিং",
+    "name_tl": "Mga Lalaking Pananahi",
+    "name_in": "Menjahit Pria",
+    "name_ml": "പുരുഷന്മാർ തയ്യൽ",
+    "name_te": "పురుషులు టైలరింగ్",
+    "name_ta": "ஆண்கள் தையல்"
+  },
+  "Middle school Level": {
+    "name_hi": "मिडिल स्कूल स्तर",
+    "name_ur": "مڈل اسکول کی سطح",
+    "name_bn": "মিডল স্কুল লেভেল",
+    "name_tl": "Antas ng Middle school",
+    "name_in": "Tingkat Sekolah Menengah",
+    "name_ml": "മിഡിൽ സ്കൂൾ ലെവൽ",
+    "name_te": "మధ్య పాఠశాల స్థాయి",
+    "name_ta": "நடுநிலைப் பள்ளி நிலை"
+  },
+  "Mobiles, Tech & Accessories": {
+    "name_hi": "मोबाइल, तकनीक और सहायक उपकरण",
+    "name_ur": "موبائلز، ٹیک اور لوازمات",
+    "name_bn": "মোবাইল, প্রযুক্তি এবং আনুষাঙ্গিক",
+    "name_tl": "Mga Mobile, Tech at Accessory",
+    "name_in": "Ponsel, Teknologi & Aksesori",
+    "name_ml": "മൊബൈലുകൾ, ടെക്, ആക്സസറികൾ",
+    "name_te": "మొబైల్‌లు, సాంకేతికత & ఉపకరణాలు",
+    "name_ta": "மொபைல்கள், தொழில்நுட்பம் & துணைக்கருவிகள்"
+  },
+  "Nursing": {
+    "name_hi": "नर्सिंग",
+    "name_ur": "نرسنگ",
+    "name_bn": "নার্সিং",
+    "name_tl": "Nursing",
+    "name_in": "Keperawatan",
+    "name_ml": "നഴ്സിംഗ്",
+    "name_te": "నర్సింగ్",
+    "name_ta": "நர்சிங்"
+  },
+  "Office & Admin": {
+    "name_hi": "कार्यालय एवं प्रशासन",
+    "name_ur": "آفس اور ایڈمن",
+    "name_bn": "অফিস ও অ্যাডমিন",
+    "name_tl": "Opisina at Admin",
+    "name_in": "Kantor & Admin",
+    "name_ml": "ഓഫീസ് & അഡ്മിൻ",
+    "name_te": "ఆఫీస్ & అడ్మిన్",
+    "name_ta": "அலுவலகம் & நிர்வாகம்"
+  },
+  "Oil, Gas & Petrochemicals": {
+    "name_hi": "तेल, गैस और पेट्रोकेमिकल्स",
+    "name_ur": "تیل، گیس اور پیٹرو کیمیکل",
+    "name_bn": "তেল, গ্যাস ও পেট্রোকেমিক্যাল",
+    "name_tl": "Langis, Gas at Petrochemicals",
+    "name_in": "Minyak, Gas & Petrokimia",
+    "name_ml": "എണ്ണ, വാതകം, പെട്രോകെമിക്കൽസ്",
+    "name_te": "చమురు, గ్యాస్ & పెట్రోకెమికల్స్",
+    "name_ta": "எண்ணெய், எரிவாயு மற்றும் பெட்ரோ கெமிக்கல்கள்"
+  },
+  "Outdoor & Field Distribution": {
+    "name_hi": "आउटडोर एवं फील्ड वितरण",
+    "name_ur": "آؤٹ ڈور اور فیلڈ ڈسٹری بیوشن",
+    "name_bn": "বহিরঙ্গন এবং ক্ষেত্র বিতরণ",
+    "name_tl": "Pamamahagi sa Labas at Field",
+    "name_in": "Distribusi Luar Ruangan & Lapangan",
+    "name_ml": "ഔട്ട്‌ഡോർ & ഫീൽഡ് ഡിസ്ട്രിബ്യൂഷൻ",
+    "name_te": "అవుట్‌డోర్ & ఫీల్డ్ డిస్ట్రిబ్యూషన్",
+    "name_ta": "வெளிப்புற மற்றும் கள விநியோகம்"
+  },
+  "Paid Ads & Analytics": {
+    "name_hi": "सशुल्क विज्ञापन एवं विश्लेषण",
+    "name_ur": "ادا شدہ اشتہارات اور تجزیات",
+    "name_bn": "প্রদত্ত বিজ্ঞাপন এবং বিশ্লেষণ",
+    "name_tl": "Mga Bayad na Ad at Analytics",
+    "name_in": "Iklan & Analisis Berbayar",
+    "name_ml": "പണമടച്ചുള്ള പരസ്യങ്ങളും അനലിറ്റിക്‌സും",
+    "name_te": "చెల్లింపు ప్రకటనలు & విశ్లేషణలు",
+    "name_ta": "கட்டண விளம்பரங்கள் & பகுப்பாய்வு"
+  },
+  "Patrols & mobile security": {
+    "name_hi": "गश्ती एवं मोबाइल सुरक्षा",
+    "name_ur": "گشت اور موبائل سیکورٹی",
+    "name_bn": "টহল এবং মোবাইল নিরাপত্তা",
+    "name_tl": "Mga patrol at seguridad sa mobile",
+    "name_in": "Patroli & keamanan seluler",
+    "name_ml": "പട്രോളിംഗും മൊബൈൽ സുരക്ഷയും",
+    "name_te": "గస్తీ & మొబైల్ భద్రత",
+    "name_ta": "ரோந்து & மொபைல் பாதுகாப்பு"
+  },
+  "Pharmacy": {
+    "name_hi": "फार्मेसी",
+    "name_ur": "فارمیسی",
+    "name_bn": "ফার্মেসি",
+    "name_tl": "Botika",
+    "name_in": "Farmasi",
+    "name_ml": "ഫാർമസി",
+    "name_te": "ఫార్మసీ",
+    "name_ta": "மருந்தகம்"
+  },
+  "Photo & Video Production": {
+    "name_hi": "फोटो एवं वीडियो उत्पादन",
+    "name_ur": "تصویر اور ویڈیو پروڈکشن",
+    "name_bn": "ছবি ও ভিডিও উৎপাদন",
+    "name_tl": "Produksyon ng Larawan at Video",
+    "name_in": "Produksi Foto & Video",
+    "name_ml": "ഫോട്ടോ, വീഡിയോ നിർമ്മാണം",
+    "name_te": "ఫోటో & వీడియో ప్రొడక్షన్",
+    "name_ta": "புகைப்படம் மற்றும் வீடியோ தயாரிப்பு"
+  },
+  "Plant Maintenance & Turnaround": {
+    "name_hi": "प्लांट का रखरखाव एवं टर्नअराउंड",
+    "name_ur": "پلانٹ کی دیکھ بھال اور تبدیلی",
+    "name_bn": "উদ্ভিদ রক্ষণাবেক্ষণ এবং পরিবর্তন",
+    "name_tl": "Pagpapanatili at Pag-aayos ng Halaman",
+    "name_in": "Pemeliharaan & Perputaran Pabrik",
+    "name_ml": "പ്ലാൻ്റ് മെയിൻ്റനൻസ് & ടേൺറൗണ്ട്",
+    "name_te": "ప్లాంట్ మెయింటెనెన్స్ & టర్నరౌండ్",
+    "name_ta": "ஆலை பராமரிப்பு & திருப்பம்"
+  },
+  "Plumbing, Electrical & AC": {
+    "name_hi": "प्लंबिंग, इलेक्ट्रिकल और एसी",
+    "name_ur": "پلمبنگ، الیکٹریکل اور اے سی",
+    "name_bn": "নদীর গভীরতানির্ণয়, বৈদ্যুতিক এবং এসি",
+    "name_tl": "Pagtutubero, Electrical at AC",
+    "name_in": "Plumbing, Listrik & AC",
+    "name_ml": "പ്ലംബിംഗ്, ഇലക്ട്രിക്കൽ & എസി",
+    "name_te": "ప్లంబింగ్, ఎలక్ట్రికల్ & AC",
+    "name_ta": "பிளம்பிங், எலக்ட்ரிக்கல் & ஏசி"
+  },
+  "Primary school Level": {
+    "name_hi": "प्राथमिक विद्यालय स्तर",
+    "name_ur": "پرائمری اسکول کی سطح",
+    "name_bn": "প্রাথমিক বিদ্যালয় স্তর",
+    "name_tl": "Antas ng elementarya",
+    "name_in": "Tingkat Sekolah Dasar",
+    "name_ml": "പ്രൈമറി സ്കൂൾ തലം",
+    "name_te": "ప్రాథమిక పాఠశాల స్థాయి",
+    "name_ta": "ஆரம்ப பள்ளி நிலை"
+  },
+  "Property Insurance": {
+    "name_hi": "संपत्ति बीमा",
+    "name_ur": "پراپرٹی انشورنس",
+    "name_bn": "সম্পত্তি বীমা",
+    "name_tl": "Insurance sa Ari-arian",
+    "name_in": "Asuransi Properti",
+    "name_ml": "പ്രോപ്പർട്ടി ഇൻഷുറൻസ്",
+    "name_te": "ఆస్తి బీమా",
+    "name_ta": "சொத்து காப்பீடு"
+  },
+  "Qahwa": {
+    "name_hi": "कहवा",
+    "name_ur": "قہوہ",
+    "name_bn": "কাহওয়া",
+    "name_tl": "Qahwa",
+    "name_in": "Qahwa",
+    "name_ml": "ഖഹ്വ",
+    "name_te": "ఖహ్వా",
+    "name_ta": "கஹ்வா"
+  },
+  "Quality & Regulatory Affairs": {
+    "name_hi": "गुणवत्ता एवं विनियामक मामले",
+    "name_ur": "معیار اور ریگولیٹری امور",
+    "name_bn": "গুণমান এবং নিয়ন্ত্রক বিষয়",
+    "name_tl": "Kalidad at Regulatory Affairs",
+    "name_in": "Urusan Kualitas & Regulasi",
+    "name_ml": "ഗുണനിലവാരവും നിയന്ത്രണ കാര്യങ്ങളും",
+    "name_te": "నాణ్యత & నియంత్రణ వ్యవహారాలు",
+    "name_ta": "தரம் மற்றும் ஒழுங்குமுறை விவகாரங்கள்"
+  },
+  "Quality Assurance & HSE": {
+    "name_hi": "गुणवत्ता आश्वासन और एचएसई",
+    "name_ur": "کوالٹی اشورینس اور HSE",
+    "name_bn": "গুণমান নিশ্চিতকরণ এবং এইচএসই",
+    "name_tl": "Quality Assurance at HSE",
+    "name_in": "Jaminan Mutu & HSE",
+    "name_ml": "ക്വാളിറ്റി അഷ്വറൻസ് & എച്ച്എസ്ഇ",
+    "name_te": "నాణ్యత హామీ & HSE",
+    "name_ta": "தர உத்தரவாதம் & HSE"
+  },
+  "Rebar & Steel": {
+    "name_hi": "सरिया और इस्पात",
+    "name_ur": "ریبار اینڈ اسٹیل",
+    "name_bn": "রিবার ও স্টিল",
+    "name_tl": "Rebar at Bakal",
+    "name_in": "Tulangan & Baja",
+    "name_ml": "റീബാർ & സ്റ്റീൽ",
+    "name_te": "రీబార్ & స్టీల్",
+    "name_ta": "ரீபார் & ஸ்டீல்"
+  },
+  "Reception & Operations": {
+    "name_hi": "स्वागत एवं संचालन",
+    "name_ur": "استقبالیہ اور آپریشنز",
+    "name_bn": "অভ্যর্থনা এবং অপারেশন",
+    "name_tl": "Pagtanggap at Pagpapatakbo",
+    "name_in": "Penerimaan & Operasional",
+    "name_ml": "സ്വീകരണവും പ്രവർത്തനങ്ങളും",
+    "name_te": "రిసెప్షన్ & కార్యకలాపాలు",
+    "name_ta": "வரவேற்பு மற்றும் செயல்பாடுகள்"
+  },
+  "Rehabilitation & Assistive Technology": {
+    "name_hi": "पुनर्वास एवं सहायक प्रौद्योगिकी",
+    "name_ur": "بحالی اور معاون ٹیکنالوجی",
+    "name_bn": "পুনর্বাসন এবং সহায়ক প্রযুক্তি",
+    "name_tl": "Rehabilitasyon at Pantulong na Teknolohiya",
+    "name_in": "Teknologi Rehabilitasi & Bantuan",
+    "name_ml": "പുനരധിവാസവും സഹായ സാങ്കേതികവിദ്യയും",
+    "name_te": "పునరావాసం & సహాయక సాంకేతికత",
+    "name_ta": "மறுவாழ்வு & உதவி தொழில்நுட்பம்"
+  },
+  "Rehabilitation & Physical Therapy": {
+    "name_hi": "पुनर्वास एवं भौतिक चिकित्सा",
+    "name_ur": "بحالی اور جسمانی تھراپی",
+    "name_bn": "পুনর্বাসন এবং শারীরিক থেরাপি",
+    "name_tl": "Rehabilitasyon at Physical Therapy",
+    "name_in": "Rehabilitasi & Terapi Fisik",
+    "name_ml": "പുനരധിവാസവും ഫിസിക്കൽ തെറാപ്പിയും",
+    "name_te": "పునరావాసం & ఫిజికల్ థెరపీ",
+    "name_ta": "மறுவாழ்வு & உடல் சிகிச்சை"
+  },
+  "Rental Operations": {
+    "name_hi": "किराये का संचालन",
+    "name_ur": "رینٹل آپریشنز",
+    "name_bn": "ভাড়া অপারেশন",
+    "name_tl": "Mga Operasyon sa Pagrenta",
+    "name_in": "Operasi Penyewaan",
+    "name_ml": "വാടക പ്രവർത്തനങ്ങൾ",
+    "name_te": "అద్దె కార్యకలాపాలు",
+    "name_ta": "வாடகை நடவடிக்கைகள்"
+  },
+  "Research & Development (R&D)": {
+    "name_hi": "अनुसंधान एवं विकास (आर एंड डी)",
+    "name_ur": "تحقیق اور ترقی (R&D)",
+    "name_bn": "গবেষণা ও উন্নয়ন (R&D)",
+    "name_tl": "Pananaliksik at Pagpapaunlad (R&D)",
+    "name_in": "Penelitian & Pengembangan (Litbang)",
+    "name_ml": "ഗവേഷണവും വികസനവും (ആർ ആൻഡ് ഡി)",
+    "name_te": "పరిశోధన & అభివృద్ధి (R&D)",
+    "name_ta": "ஆராய்ச்சி மற்றும் மேம்பாடு (R&D)"
+  },
+  "Restaurants": {
+    "name_hi": "रेस्तरां",
+    "name_ur": "ریستوراں",
+    "name_bn": "রেস্তোরাঁ",
+    "name_tl": "Mga restawran",
+    "name_in": "Restoran",
+    "name_ml": "ഭക്ഷണശാലകൾ",
+    "name_te": "రెస్టారెంట్లు",
+    "name_ta": "உணவகங்கள்"
+  },
+  "Retail": {
+    "name_hi": "खुदरा",
+    "name_ur": "خوردہ",
+    "name_bn": "খুচরা",
+    "name_tl": "Pagtitingi",
+    "name_in": "Ritel",
+    "name_ml": "ചില്ലറ വിൽപ്പന",
+    "name_te": "రిటైల్",
+    "name_ta": "சில்லறை விற்பனை"
+  },
+  "Retail & branch banking services": {
+    "name_hi": "खुदरा एवं शाखा बैंकिंग सेवाएँ",
+    "name_ur": "ریٹیل اور برانچ بینکنگ خدمات",
+    "name_bn": "খুচরা ও শাখা ব্যাংকিং সেবা",
+    "name_tl": "Mga serbisyo sa retail at branch banking",
+    "name_in": "Layanan perbankan ritel & cabang",
+    "name_ml": "റീട്ടെയിൽ & ബ്രാഞ്ച് ബാങ്കിംഗ് സേവനങ്ങൾ",
+    "name_te": "రిటైల్ & బ్రాంచ్ బ్యాంకింగ్ సేవలు",
+    "name_ta": "சில்லறை மற்றும் கிளை வங்கி சேவைகள்"
+  },
+  "Risk, compliance & AML": {
+    "name_hi": "जोखिम, अनुपालन और एएमएल",
+    "name_ur": "رسک، تعمیل اور AML",
+    "name_bn": "ঝুঁকি, সম্মতি এবং AML",
+    "name_tl": "Panganib, pagsunod at AML",
+    "name_in": "Risiko, kepatuhan & AML",
+    "name_ml": "അപകടസാധ്യത, പാലിക്കൽ & AML",
+    "name_te": "ప్రమాదం, సమ్మతి & AML",
+    "name_ta": "ஆபத்து, இணக்கம் & AML"
+  },
+  "Roasteries & Spices": {
+    "name_hi": "रोस्टरी और मसाले",
+    "name_ur": "روسٹریاں اور مصالحے",
+    "name_bn": "রোস্টারি এবং মশলা",
+    "name_tl": "Mga Roasteries at Spices",
+    "name_in": "Pemanggang & Rempah-rempah",
+    "name_ml": "റോസ്റ്ററികളും സുഗന്ധവ്യഞ്ജനങ്ങളും",
+    "name_te": "రోస్ట్రీస్ & సుగంధ ద్రవ్యాలు",
+    "name_ta": "ரோஸ்டரிகள் & மசாலா"
+  },
+  "Safety & Site Management": {
+    "name_hi": "सुरक्षा एवं साइट प्रबंधन",
+    "name_ur": "حفاظت اور سائٹ کا انتظام",
+    "name_bn": "নিরাপত্তা ও সাইট ব্যবস্থাপনা",
+    "name_tl": "Kaligtasan at Pamamahala ng Site",
+    "name_in": "Keamanan & Manajemen Situs",
+    "name_ml": "സുരക്ഷയും സൈറ്റ് മാനേജ്മെൻ്റും",
+    "name_te": "భద్రత & సైట్ నిర్వహణ",
+    "name_ta": "பாதுகாப்பு மற்றும் தள மேலாண்மை"
+  },
+  "Sales & Distribution": {
+    "name_hi": "बिक्री एवं वितरण",
+    "name_ur": "فروخت اور تقسیم",
+    "name_bn": "বিক্রয় ও বিতরণ",
+    "name_tl": "Benta at Pamamahagi",
+    "name_in": "Penjualan & Distribusi",
+    "name_ml": "വിൽപ്പനയും വിതരണവും",
+    "name_te": "అమ్మకాలు & పంపిణీ",
+    "name_ta": "விற்பனை & விநியோகம்"
+  },
+  "Sales Team": {
+    "name_hi": "बिक्री टीम",
+    "name_ur": "سیلز ٹیم",
+    "name_bn": "বিক্রয় দল",
+    "name_tl": "Sales Team",
+    "name_in": "Tim Penjualan",
+    "name_ml": "സെയിൽസ് ടീം",
+    "name_te": "సేల్స్ టీమ్",
+    "name_ta": "விற்பனை குழு"
+  },
+  "School Administration": {
+    "name_hi": "स्कूल प्रशासन",
+    "name_ur": "اسکول انتظامیہ",
+    "name_bn": "স্কুল প্রশাসন",
+    "name_tl": "Pangangasiwa ng Paaralan",
+    "name_in": "Administrasi Sekolah",
+    "name_ml": "സ്കൂൾ അഡ്മിനിസ്ട്രേഷൻ",
+    "name_te": "స్కూల్ అడ్మినిస్ట్రేషన్",
+    "name_ta": "பள்ளி நிர்வாகம்"
+  },
+  "Secretarial & Administrative Support": {
+    "name_hi": "सचिवीय एवं प्रशासनिक सहायता",
+    "name_ur": "سیکرٹریل اور انتظامی معاونت",
+    "name_bn": "সচিবালয় এবং প্রশাসনিক সহায়তা",
+    "name_tl": "Secretarial at Administrative Support",
+    "name_in": "Dukungan Kesekretariatan & Administrasi",
+    "name_ml": "സെക്രട്ടേറിയൽ & അഡ്മിനിസ്ട്രേറ്റീവ് പിന്തുണ",
+    "name_te": "సెక్రటేరియల్ & అడ్మినిస్ట్రేటివ్ సపోర్ట్",
+    "name_ta": "செயலகம் & நிர்வாக ஆதரவு"
+  },
+  "Showroom Management": {
+    "name_hi": "शोरूम प्रबंधन",
+    "name_ur": "شو روم مینجمنٹ",
+    "name_bn": "শোরুম ব্যবস্থাপনা",
+    "name_tl": "Pamamahala ng Showroom",
+    "name_in": "Manajemen Ruang Pamer",
+    "name_ml": "ഷോറൂം മാനേജ്മെൻ്റ്",
+    "name_te": "షోరూమ్ నిర్వహణ",
+    "name_ta": "ஷோரூம் நிர்வாகம்"
+  },
+  "Software & Networks": {
+    "name_hi": "सॉफ्टवेयर और नेटवर्क",
+    "name_ur": "سافٹ ویئر اور نیٹ ورکس",
+    "name_bn": "সফটওয়্যার ও নেটওয়ার্ক",
+    "name_tl": "Software at Network",
+    "name_in": "Perangkat Lunak & Jaringan",
+    "name_ml": "സോഫ്റ്റ്‌വെയറും നെറ്റ്‌വർക്കുകളും",
+    "name_te": "సాఫ్ట్‌వేర్ & నెట్‌వర్క్‌లు",
+    "name_ta": "மென்பொருள் & நெட்வொர்க்குகள்"
+  },
+  "Spa, Recovery & Wellness": {
+    "name_hi": "स्पा, रिकवरी और वेलनेस",
+    "name_ur": "سپا، ریکوری اور تندرستی",
+    "name_bn": "স্পা, পুনরুদ্ধার এবং সুস্থতা",
+    "name_tl": "Spa, Pagbawi at Kaayusan",
+    "name_in": "Spa, Pemulihan & Kesehatan",
+    "name_ml": "സ്പാ, റിക്കവറി & വെൽനസ്",
+    "name_te": "స్పా, రికవరీ & వెల్నెస్",
+    "name_ta": "ஸ்பா, மீட்பு மற்றும் ஆரோக்கியம்"
+  },
+  "Static site security (facilities)": {
+    "name_hi": "स्थैतिक साइट सुरक्षा (सुविधाएँ)",
+    "name_ur": "جامد سائٹ سیکورٹی (سہولیات)",
+    "name_bn": "স্ট্যাটিক সাইট নিরাপত্তা (সুবিধা)",
+    "name_tl": "Static na seguridad ng site (mga pasilidad)",
+    "name_in": "Keamanan situs statis (fasilitas)",
+    "name_ml": "സ്ഥിരമായ സൈറ്റ് സുരക്ഷ (സൌകര്യങ്ങൾ)",
+    "name_te": "స్టాటిక్ సైట్ భద్రత (సౌకర్యాలు)",
+    "name_ta": "நிலையான தள பாதுகாப்பு (வசதிகள்)"
+  },
+  "Stationery, Copy Centers & Services": {
+    "name_hi": "स्टेशनरी, कॉपी सेंटर और सेवाएँ",
+    "name_ur": "سٹیشنری، کاپی سینٹرز اور سروسز",
+    "name_bn": "স্টেশনারি, অনুলিপি কেন্দ্র এবং পরিষেবা",
+    "name_tl": "Stationery, Mga Copy Center at Serbisyo",
+    "name_in": "Alat Tulis, Pusat & Layanan Fotokopi",
+    "name_ml": "സ്റ്റേഷനറി, പകർപ്പ് കേന്ദ്രങ്ങൾ & സേവനങ്ങൾ",
+    "name_te": "స్టేషనరీ, కాపీ కేంద్రాలు & సేవలు",
+    "name_ta": "எழுதுபொருள், நகல் மையங்கள் & சேவைகள்"
+  },
+  "Student Support": {
+    "name_hi": "छात्र सहायता",
+    "name_ur": "طالب علم کی حمایت",
+    "name_bn": "ছাত্র সমর্থন",
+    "name_tl": "Suporta sa Mag-aaral",
+    "name_in": "Dukungan Mahasiswa",
+    "name_ml": "വിദ്യാർത്ഥി പിന്തുണ",
+    "name_te": "విద్యార్థి మద్దతు",
+    "name_ta": "மாணவர் ஆதரவு"
+  },
+  "Supervision & training": {
+    "name_hi": "पर्यवेक्षण एवं प्रशिक्षण",
+    "name_ur": "نگرانی اور تربیت",
+    "name_bn": "তত্ত্বাবধান ও প্রশিক্ষণ",
+    "name_tl": "Pangangasiwa at pagsasanay",
+    "name_in": "Pengawasan & pelatihan",
+    "name_ml": "മേൽനോട്ടവും പരിശീലനവും",
+    "name_te": "పర్యవేక్షణ & శిక్షణ",
+    "name_ta": "மேற்பார்வை மற்றும் பயிற்சி"
+  },
+  "Tailoring, Fabrics & Traditional Wear": {
+    "name_hi": "सिलाई, कपड़े और पारंपरिक परिधान",
+    "name_ur": "ٹیلرنگ، فیبرکس اور روایتی لباس",
+    "name_bn": "সেলাই, কাপড় এবং ঐতিহ্যগত পরিধান",
+    "name_tl": "Pananahi, Tela at Tradisyunal na Kasuotan",
+    "name_in": "Penjahitan, Kain & Pakaian Tradisional",
+    "name_ml": "തയ്യൽ, തുണിത്തരങ്ങൾ & പരമ്പരാഗത വസ്ത്രങ്ങൾ",
+    "name_te": "టైలరింగ్, ఫ్యాబ్రిక్స్ & సాంప్రదాయ దుస్తులు",
+    "name_ta": "தையல், துணிகள் மற்றும் பாரம்பரிய உடைகள்"
+  },
+  "Teaching": {
+    "name_hi": "अध्यापन",
+    "name_ur": "پڑھانا",
+    "name_bn": "শিক্ষাদান",
+    "name_tl": "Pagtuturo",
+    "name_in": "Mengajar",
+    "name_ml": "പഠിപ്പിക്കൽ",
+    "name_te": "బోధన",
+    "name_ta": "கற்பித்தல்"
+  },
+  "Upstream: Exploration & Drilling": {
+    "name_hi": "अपस्ट्रीम: अन्वेषण एवं ड्रिलिंग",
+    "name_ur": "اپ اسٹریم: ایکسپلوریشن اور ڈرلنگ",
+    "name_bn": "আপস্ট্রিম: অনুসন্ধান এবং তুরপুন",
+    "name_tl": "Upstream: Paggalugad at Pagbabarena",
+    "name_in": "Hulu: Eksplorasi & Pengeboran",
+    "name_ml": "അപ്‌സ്ട്രീം: പര്യവേക്ഷണവും ഡ്രില്ലിംഗും",
+    "name_te": "అప్‌స్ట్రీమ్: అన్వేషణ & డ్రిల్లింగ్",
+    "name_ta": "அப்ஸ்ட்ரீம்: ஆய்வு மற்றும் துளையிடுதல்"
+  },
+  "Vehicle Insurance": {
+    "name_hi": "वाहन बीमा",
+    "name_ur": "گاڑیوں کی انشورنس",
+    "name_bn": "যানবাহন বীমা",
+    "name_tl": "Insurance ng Sasakyan",
+    "name_in": "Asuransi Kendaraan",
+    "name_ml": "വാഹന ഇൻഷുറൻസ്",
+    "name_te": "వాహన బీమా",
+    "name_ta": "வாகன காப்பீடு"
+  },
+  "Warehouse & Sorting": {
+    "name_hi": "गोदाम एवं छँटाई",
+    "name_ur": "گودام اور چھانٹنا",
+    "name_bn": "গুদাম এবং বাছাই",
+    "name_tl": "Warehouse at Pag-uuri",
+    "name_in": "Gudang & Penyortiran",
+    "name_ml": "വെയർഹൗസ് & സോർട്ടിംഗ്",
+    "name_te": "వేర్‌హౌస్ & సార్టింగ్",
+    "name_ta": "கிடங்கு & வரிசைப்படுத்துதல்"
+  },
+  "Warehouses & Site Support": {
+    "name_hi": "गोदाम और साइट समर्थन",
+    "name_ur": "گودام اور سائٹ سپورٹ",
+    "name_bn": "গুদাম এবং সাইট সমর্থন",
+    "name_tl": "Mga Warehouse at Suporta sa Site",
+    "name_in": "Gudang & Dukungan Situs",
+    "name_ml": "വെയർഹൗസുകളും സൈറ്റ് പിന്തുണയും",
+    "name_te": "గిడ్డంగులు & సైట్ మద్దతు",
+    "name_ta": "கிடங்குகள் & தள ஆதரவு"
+  },
+  "Women Salon Institute": {
+    "name_hi": "महिला सैलून संस्थान",
+    "name_ur": "خواتین سیلون انسٹی ٹیوٹ",
+    "name_bn": "মহিলা সেলুন ইনস্টিটিউট",
+    "name_tl": "Women Salon Institute",
+    "name_in": "Institut Salon Wanita",
+    "name_ml": "വനിതാ സലൂൺ ഇൻസ്റ്റിറ്റ്യൂട്ട്",
+    "name_te": "ఉమెన్ సెలూన్ ఇన్స్టిట్యూట్",
+    "name_ta": "பெண்கள் வரவேற்புரை நிறுவனம்"
+  },
+  "Women Tailoring": {
+    "name_hi": "महिला सिलाई",
+    "name_ur": "خواتین ٹیلرنگ",
+    "name_bn": "মহিলা টেইলারিং",
+    "name_tl": "Babaeng Pananahi",
+    "name_in": "Penjahit Wanita",
+    "name_ml": "വനിതാ തയ്യൽ",
+    "name_te": "మహిళలు టైలరింగ్",
+    "name_ta": "பெண்கள் தையல்"
+  },
+  "Workshop Management": {
+    "name_hi": "कार्यशाला प्रबंधन",
+    "name_ur": "ورکشاپ مینجمنٹ",
+    "name_bn": "কর্মশালা ব্যবস্থাপনা",
+    "name_tl": "Pamamahala ng Workshop",
+    "name_in": "Manajemen Bengkel",
+    "name_ml": "വർക്ക്ഷോപ്പ് മാനേജ്മെൻ്റ്",
+    "name_te": "వర్క్‌షాప్ నిర్వహణ",
+    "name_ta": "பட்டறை மேலாண்மை"
+  },
+  "jhhh": {
+    "name_hi": "झह",
+    "name_ur": "jhhh",
+    "name_bn": "jhhh",
+    "name_tl": "jhhh",
+    "name_in": "jhhh",
+    "name_ml": "jhhh",
+    "name_te": "jhhh",
+    "name_ta": "jhhh"
+  },
+  "kindergarten & early learning": {
+    "name_hi": "किंडरगार्टन और प्रारंभिक शिक्षा",
+    "name_ur": "کنڈرگارٹن اور ابتدائی تعلیم",
+    "name_bn": "কিন্ডারগার্টেন এবং প্রাথমিক শিক্ষা",
+    "name_tl": "kindergarten at maagang pag-aaral",
+    "name_in": "taman kanak-kanak & pembelajaran awal",
+    "name_ml": "കിൻ്റർഗാർട്ടനും ആദ്യകാല പഠനവും",
+    "name_te": "కిండర్ గార్టెన్ & ప్రారంభ అభ్యాసం",
+    "name_ta": "மழலையர் பள்ளி மற்றும் ஆரம்ப கற்றல்"
+  },
+  "shops": {
+    "name_hi": "दुकानें",
+    "name_ur": "دکانیں",
+    "name_bn": "দোকান",
+    "name_tl": "mga tindahan",
+    "name_in": "toko",
+    "name_ml": "കടകൾ",
+    "name_te": "దుకాణాలు",
+    "name_ta": "கடைகள்"
+  }
+}

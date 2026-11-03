@@ -20,7 +20,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, getLocalizedProfessionName, getLocalizedSectorName } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import DaysLeftBadge from "@/src/components/DaysLeftBadge";
 import { deriveAdStatus } from "@/src/lib/adLifecycle";
@@ -104,16 +104,37 @@ type DbApp = {
   pin_status: string | null;
   pinned_at: string | null;
   pin_expires_at: string | null;
+  views_count?: number | null;
 
   sector?: {
     code: string;
     jobseeker_name_key: string | null;
     company_name_key: string | null;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
   } | null;
 
   profession?: {
     id: number;
     name_key: string | null;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
   } | null;
 };
 
@@ -148,6 +169,8 @@ type UiItem = {
   _pinSortMs: number;
   pinStatus: string | null;
   pinExpiresAt: string | null;
+
+  viewsCount: number;
 
   attachmentsCount: number;
   photosCount: number;
@@ -314,6 +337,13 @@ const AdCard = React.memo(function AdCard({
             </View>
 
             <View style={[styles.footerRow, dirRow]}>
+              <View style={[styles.viewsContainer, dirRow]}>
+                <Feather name="eye" size={14} color="#4B5563" />
+                <Text style={[styles.viewsText, dirText]}>
+                  {item.viewsCount} {isRTL ? "مشاهدة" : "views"}
+                </Text>
+              </View>
+
               <View style={[styles.openRow, dirRow]}>
                 <Text style={styles.openText}>
                   {t("myAds.details.actions.view", { defaultValue: "View" } as any)}
@@ -337,6 +367,7 @@ const AdCard = React.memo(function AdCard({
     a.photosCount === b.photosCount &&
     a.cvCount === b.cvCount &&
     a.certsCount === b.certsCount &&
+    a.viewsCount === b.viewsCount &&
     a.title === b.title &&
     a._sortMs === b._sortMs
   );
@@ -346,7 +377,7 @@ export default function MyAdsListScreen() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const dirText = useMemo(
@@ -424,6 +455,7 @@ export default function MyAdsListScreen() {
         pinStatus: "none",
         pinExpiresAt: null,
 
+        viewsCount: 0,
         attachmentsCount: 0,
         photosCount: 0,
         cvCount: 0,
@@ -489,8 +521,9 @@ export default function MyAdsListScreen() {
           pin_status,
           pinned_at,
           pin_expires_at,
-          sector:app_sectors(code,jobseeker_name_key,company_name_key),
-          profession:app_professions(id,name_key)
+          views_count,
+          sector:app_sectors(code,jobseeker_name_key,company_name_key,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta),
+          profession:app_professions(id,name_key,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta)
         `
         )
         .eq("applicant_user_id", user.id)
@@ -533,12 +566,15 @@ export default function MyAdsListScreen() {
 
         const sectorKey = r.sector?.jobseeker_name_key || r.sector?.company_name_key || "";
         const professionKey = r.profession?.name_key || "";
+        const profName = getLocalizedProfessionName(r.profession, lang);
+        const secName = getLocalizedSectorName(r.sector, lang);
 
-        const sectorLabel = sectorKey ? t(sectorKey) : r.sector_code || "-";
-        const professionLabel = professionKey ? t(professionKey) : "-";
+        const sectorLabel = secName || (sectorKey ? t(sectorKey) : r.sector_code || "-");
+        const professionLabel = profName || (professionKey ? t(professionKey) : "-");
 
         const title =
           r.ad_title ||
+          profName ||
           (professionKey ? t(professionKey) : "") ||
           t("myAds.details.fields.jobTitleLabel", { defaultValue: "Job Title" } as any);
 
@@ -575,6 +611,7 @@ export default function MyAdsListScreen() {
           pinStatus: r.pin_status || "none",
           pinExpiresAt: r.pin_expires_at || null,
 
+          viewsCount: Number(r.views_count || 0),
           attachmentsCount,
           photosCount: photos,
           cvCount: cvs,
@@ -625,7 +662,7 @@ export default function MyAdsListScreen() {
       setFetchingMore(false);
       inFlightRef.current = false;
     }
-  }, [mergePendingIntoList, setHasMoreStable, t, user?.id]);
+  }, [mergePendingIntoList, setHasMoreStable, t, user?.id, lang]);
 
   // ✅ pending + initial fetch
   const hasMountedRef = useRef(false);
@@ -655,7 +692,8 @@ export default function MyAdsListScreen() {
         pinStatus: "none",
         pinExpiresAt: null,
 
-          attachmentsCount: 0,
+        viewsCount: 0,
+        attachmentsCount: 0,
           photosCount: 0,
           cvCount: 0,
           certsCount: 0,
@@ -734,7 +772,7 @@ export default function MyAdsListScreen() {
 
           <View style={{ flex: 1 }}>
             <Text style={[styles.headerTitle, dirText]}>
-              {t("profile.applications.viewMyAds", { defaultValue: "My Ads" } as any)}
+              {t("profile.menu.myAds") || t("profile.applications.viewMyAds", { defaultValue: "Watch my Ads" } as any)}
             </Text>
             <Text style={[styles.headerSub, dirText]}>
               {t("myAds.details.headerSubtitle", { defaultValue: "Your ads history" } as any)}
@@ -918,7 +956,16 @@ const styles = StyleSheet.create({
   },
   chipText: { fontSize: 12, fontFamily: "Cairo-Regular", color: "#111827" },
 
-  footerRow: { marginTop: 12, justifyContent: "flex-end", alignItems: "center" },
+  footerRow: { marginTop: 12, justifyContent: "space-between", alignItems: "center" },
+  viewsContainer: {
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(17,24,39,0.05)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  viewsText: { fontSize: 12, fontFamily: "Cairo-Medium", color: "#4B5563" },
   openRow: { alignItems: "center", gap: 6 },
   openText: { fontSize: 12, fontFamily: "Cairo-Bold", color: "#111827" },
 

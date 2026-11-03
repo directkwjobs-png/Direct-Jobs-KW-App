@@ -2,22 +2,21 @@
   "expo": {
     "name": "Direct Jobs",
     "slug": "direct-jobs",
-    "version": "1.0.24",
+    "version": "1.0.40",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "directjobs",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/logo-color.png",
+      "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#fb8c00"
+      "backgroundColor": "#FB8C00"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fawaz.directjobs",
-      "usesIcloudStorage": true,
-      "buildNumber": "2",
+      "buildNumber": "12",
       "statusBarStyle": "light",
       "associatedDomains": [
         "applinks:directjobs.app"
@@ -37,7 +36,7 @@
       },
       "package": "app.tadabeer.amatran",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 30,
+      "versionCode": 42,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -59,7 +58,8 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "com.google.android.gms.permission.AD_ID"
       ],
       "statusBar": {
         "backgroundColor": "#f57c00",
@@ -73,6 +73,19 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "1809643800227983",
+          "clientToken": "b94ed6ec76f362f7a8dc15879b8e0391",
+          "displayName": "Direct Jobs",
+          "scheme": "fb1809643800227983",
+          "advertiserIDCollectionEnabled": true,
+          "autoLogAppEventsEnabled": true,
+          "isAutoInitEnabled": true,
+          "iosUserTrackingPermission": "This identifier will be used to deliver personalized ads to you."
+        }
+      ],
       [
         "expo-router",
         {
@@ -92,7 +105,12 @@
       "expo-sharing",
       "expo-splash-screen",
       "expo-status-bar",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

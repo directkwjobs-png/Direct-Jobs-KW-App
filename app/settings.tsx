@@ -19,7 +19,8 @@ import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { UserRole } from "@/constants/types";
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, SUPPORTED_LANGUAGES } from "@/i18n/I18nProvider";
+import { LanguagePickerModal } from "@/src/components/LanguagePickerModal";
 import { supabase } from "@/src/lib/supabase";
 
 const ORANGE = "#fd8d08";
@@ -205,26 +206,11 @@ export default function SettingsScreen() {
   }, [callNumber, t]);
 
   /** ===================== LANGUAGE SELECT ===================== */
-  const changeLanguageAlert = useCallback(() => {
-    Alert.alert(
-      t("settings.language") || "Language",
-      t("settings.language_hint") || "Choose language",
-      [
-        {
-          text: t("settings.arabic") || "Arabic",
-          onPress: () => void setLanguage("ar"),
-        },
-        {
-          text: t("settings.english") || "English",
-          onPress: () => void setLanguage("en"),
-        },
-        {
-          text: t("settings.cancel") || "Cancel",
-          style: "cancel",
-        },
-      ]
-    );
-  }, [setLanguage, t]);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const currentLanguageItem = useMemo(
+    () => SUPPORTED_LANGUAGES.find((item) => item.code === lang),
+    [lang]
+  );
 
   return (
     <View style={styles.container}>
@@ -377,14 +363,16 @@ export default function SettingsScreen() {
           <TouchableOpacity
             style={[styles.rowContainer, dirRow]}
             activeOpacity={0.7}
-            onPress={changeLanguageAlert}
+            onPress={() => setShowLanguageModal(true)}
           >
             <View style={styles.iconCircle}>
               <Feather name="globe" size={18} color={ORANGE} />
             </View>
             <View style={[styles.rowContent, dirAlign]}>
               <Text style={styles.rowTitle}>{t("settings.language")}</Text>
-              <Text style={styles.rowSubtitle}>{lang === "ar" ? "العربية" : "English"}</Text>
+              <Text style={styles.rowSubtitle}>
+                {currentLanguageItem ? `${currentLanguageItem.flag}  ${currentLanguageItem.name}` : "العربية"}
+              </Text>
             </View>
             <Feather
               name={isRTL ? "chevron-left" : "chevron-right"}
@@ -439,6 +427,11 @@ export default function SettingsScreen() {
           <Text style={[styles.logoutText, lang === "ar" && { fontSize: 11.25 }]}>{t("settings.logout")}</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <LanguagePickerModal
+        visible={showLanguageModal}
+        onClose={() => setShowLanguageModal(false)}
+      />
     </View>
   );
 }

@@ -40,7 +40,7 @@ type Body = {
   attachments: AttachmentRow[];
 };
 
-serve(async (req) => {
+serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -126,6 +126,26 @@ serve(async (req) => {
     if (insErr) {
       console.error("[finalize_attachments] insert error:", insErr);
       return json({ error: "ATTACHMENT_INSERT_FAILED" }, 500);
+    }
+
+    // Trigger AI avatar transformation asynchronously in background if user uploaded a photo
+    const photoRow = rows.find((r) => r.kind === "photo");
+    if (photoRow && Deno.env.get("OPENAI_API_KEY")) {
+      const transformFnUrl = `${SUPABASE_URL}/functions/v1/transform_avatar`;
+      fetch(transformFnUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${SERVICE_KEY}`,
+        },
+        body: JSON.stringify({
+          applicationId,
+          photoStoragePath: photoRow.storage_path,
+          storageBucket: photoRow.storage_bucket || "applications",
+        }),
+      }).catch((err) => {
+        console.error("[finalize_attachments] Failed to trigger transform_avatar:", err);
+      });
     }
 
     return json({ ok: true, inserted: rows.length });

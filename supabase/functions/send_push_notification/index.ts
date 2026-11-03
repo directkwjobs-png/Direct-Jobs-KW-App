@@ -131,6 +131,7 @@ serve(async (req: any) => {
         sound: "default",
         title,
         body: description,
+        badge: 1,
         data: { notification_id: notification.id },
         priority: "high",
         channelId: "default",

@@ -20,14 +20,16 @@ import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 
-import { useAuth, isGccNationality, isSaudiNationality } from "@/contexts/AuthContext";
+import { useAuth, isGccNationality, isSaudiNationality, isNoNationality } from "@/contexts/AuthContext";
 import { useNotifications } from "@/contexts/NotificationContext";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, SUPPORTED_LANGUAGES } from "@/i18n/I18nProvider";
 import { useBannersQuery } from "@/src/lib/banners";
 import ImageBannerCarousel from "@/src/components/ImageBannerCarousel";
 import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
 import { useMarket } from "@/contexts/MarketContext";
 import { CountryPickerModal } from "@/src/components/CountryPickerModal";
+import { LanguagePickerModal } from "@/src/components/LanguagePickerModal";
+import { checkInsideMarketEligibility, showInsideMarketRestrictedAlert } from "@/src/utils/marketEligibility";
 
 // ─── Design Tokens ───────────────────────────────────────────────────────────
 const ORANGE          = "#E47F07";
@@ -143,6 +145,11 @@ export default function HomeScreen() {
   const { data: homeBanners = [] }      = useBannersQuery("home", activeCountry?.market_code);
   const onboardingCheckedRef            = useRef(false);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
+  const [showLangModal, setShowLangModal] = useState(false);
+  const currentLangItem = useMemo(
+    () => SUPPORTED_LANGUAGES.find((l) => l.code === lang),
+    [lang]
+  );
 
   const goLogin = useCallback(() => { router.push(LOGIN_ROUTE); }, [router]);
 
@@ -174,6 +181,12 @@ export default function HomeScreen() {
     return () => { cancelled = true; };
   }, [router]);
 
+  useEffect(() => {
+    if (!booting && !isLoading && !isAuthenticated) {
+      router.replace(LOGIN_ROUTE as any);
+    }
+  }, [booting, isLoading, isAuthenticated, router]);
+
   const dirStyles = useMemo(() => ({
     row:              { flexDirection: isRTL ? "row-reverse" : "row"   } as const,
     rowReverse:       { flexDirection: isRTL ? "row" : "row-reverse"   } as const,
@@ -204,8 +217,15 @@ export default function HomeScreen() {
   const goJobSeekerInsideKW   = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
+
+    const eligibility = checkInsideMarketEligibility(user, activeCountry);
+    if (!eligibility.eligible) {
+      showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+      return;
+    }
+
     router.push("/sectors/select?mode=inside_kw" as any);
-  }), [goLogin, isAuthenticated, isLoading, router, singlePress]);
+  }), [goLogin, isAuthenticated, isLoading, router, singlePress, user, activeCountry, isRTL]);
   const goJobSeekerOutsideKW  = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
@@ -214,8 +234,15 @@ export default function HomeScreen() {
   const goJobSeekerPartTime   = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
+
+    const eligibility = checkInsideMarketEligibility(user, activeCountry);
+    if (!eligibility.eligible) {
+      showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+      return;
+    }
+
     router.push("/sectors/select?mode=part_time_kw" as any);
-  }), [goLogin, isAuthenticated, isLoading, router, singlePress]);
+  }), [goLogin, isAuthenticated, isLoading, router, singlePress, user, activeCountry, isRTL]);
   const goJobSeekerGcc        = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
@@ -228,13 +255,22 @@ export default function HomeScreen() {
       );
       return;
     }
-    router.push("/upload-category-cv?category=gcc" as any);
+    router.push("/sectors/select?mode=gcc" as any);
   }), [goLogin, isAuthenticated, isLoading, isRTL, router, singlePress, user?.nationality]);
   const goJobSeekerNoNationality = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
-    router.push("/upload-category-cv?category=no_nationality" as any);
-  }), [goLogin, isAuthenticated, isLoading, router, singlePress]);
+    if (!isNoNationality(user?.nationality)) {
+      Alert.alert(
+        isRTL ? "تنبيه" : "Notice",
+        isRTL
+          ? "هذا القسم مخصص لفئة غير محددي الجنسية فقط. يرجى التأكد من اختيار جنسية غير محددي الجنسية في ملفك الشخصي."
+          : "This section is restricted to No-Nationality applicants only. Please ensure your registered nationality is No-Nationality in your profile."
+      );
+      return;
+    }
+    router.push("/sectors/select?mode=no_nationality" as any);
+  }), [goLogin, isAuthenticated, isLoading, isRTL, router, singlePress, user?.nationality]);
   const goJobSeekerSaudi      = useCallback(() => singlePress(() => {
     if (isLoading) return;
     if (!isAuthenticated) { goLogin(); return; }
@@ -301,20 +337,18 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
 
-          <View style={styles.langPill}>
-            {(["ar", "en"] as const).map((l) => (
-              <TouchableOpacity
-                key={l}
-                style={[styles.langBtn, lang === l && styles.langBtnActive]}
-                onPress={() => toggleLang(l)}
-                activeOpacity={0.85}
-              >
-                <Text style={[styles.langBtnTxt, F.bold, lang === l && styles.langBtnTxtActive]}>
-                  {l === "ar" ? "ع" : "En"}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity
+            style={styles.langPill}
+            onPress={() => setShowLangModal(true)}
+            activeOpacity={0.85}
+          >
+            <View style={[styles.langBtn, styles.langBtnActive, { paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Text style={{ fontSize: 13 }}>{currentLangItem?.flag || '🌐'}</Text>
+              <Text style={[styles.langBtnTxtActive, F.bold, { fontSize: 12 }]}>
+                {currentLangItem?.code.toUpperCase() || 'AR'}
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.headerTextStackWrap}>
@@ -344,11 +378,6 @@ export default function HomeScreen() {
         renderItem={() => (
           <View>
             <View style={styles.section}>
-              {/* Section Title */}
-              <Text style={[styles.sectionTitle, dirStyles.textAlign, F.bold]}>
-                {t("home.chooseAccountType")}
-              </Text>
-
               {/* ════════════════════════════════════════════════════════════
                   1. SERVICES MARKETPLACE (White Card)
                ════════════════════════════════════════════════════════════ */}
@@ -364,10 +393,10 @@ export default function HomeScreen() {
                     </IconBubble>
                     <View style={[styles.cardTexts, dirStyles.iconMargin]}>
                       <Text style={[styles.cardTitle, dirStyles.textAlign, F.bold]}>
-                        {isRTL ? "سوق الإعلانات الحرفية و الفنية" : "Services Marketplace"}
+                        {t("home.servicesMarketplace") || (isRTL ? "سوق الإعلانات الحرفية و الفنية" : "Services Marketplace")}
                       </Text>
                       <Text style={[styles.cardSub, dirStyles.textAlign, F.semibold]}>
-                        {isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service"}
+                        {t("home.servicesMarketplaceSub") || (isRTL ? "تصفح الخدمات أو أضف خدمتك" : "Browse services or post your service")}
                       </Text>
                     </View>
                     <ArrowChip isRTL={isRTL} color={ICON_ORANGE} bgColor={BUBBLE_ORANGE} />
@@ -375,7 +404,7 @@ export default function HomeScreen() {
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
                       <Text style={[styles.badgeSecondaryTxt, { color: ORANGE_CTA }, F.bold]}>
-                        {isRTL ? "تصفح الآن" : "Browse Now"}
+                        {t("home.browseNow") || (isRTL ? "تصفح الآن" : "Browse Now")}
                       </Text>
                     </View>
                   </View>
@@ -385,6 +414,7 @@ export default function HomeScreen() {
               {/* ════════════════════════════════════════════════════════════
                   2. COMPANIES (White Card)
                ════════════════════════════════════════════════════════════ */}
+              {user?.role !== 'job_seeker' && (
                 <TouchableOpacity
                   style={[styles.card, { shadowColor: ICON_ORANGE, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }]}
                   activeOpacity={0.85}
@@ -407,17 +437,20 @@ export default function HomeScreen() {
                   <View style={[styles.cardFooter, dirStyles.rowReverse]}>
                     <View style={[styles.badgeSecondary, { borderColor: BORDER_ORANGE }]}>
                       <Text style={[styles.badgeSecondaryTxt, { color: ORANGE_CTA }, F.bold]}>
-                        {isRTL ? "تصفح الأن" : "View Companies"}
+                        {t("home.viewCompanies") || (isRTL ? "تصفح الأن" : "View Companies")}
                       </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
+              )}
 
               {/* ── Section Divider ───────────────────────────────────────── */}
-              <View style={[styles.dividerRow, dirStyles.row]}>
+              {user?.role !== 'company' && (
+                <>
+                  <View style={[styles.dividerRow, dirStyles.row]}>
                 <View style={styles.dividerLine} />
                 <Text style={[styles.dividerText, F.semibold]}>
-                  {isRTL ? "الباحثون عن عمل" : "Job Seekers"}
+                  {t("home.jobSeekersSection") || (isRTL ? "الباحثون عن عمل" : "Job Seekers")}
                 </Text>
                 <View style={styles.dividerLine} />
               </View>
@@ -452,7 +485,7 @@ export default function HomeScreen() {
                       style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ORANGE_CTA, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                     >
                       <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                        {isRTL ? "قدّم الآن" : "Apply Now"}
+                        {t("home.applyNow") || (isRTL ? "قدّم الآن" : "Apply Now")}
                       </Text>
                     </LinearGradient>
                   </View>
@@ -488,7 +521,7 @@ export default function HomeScreen() {
                       style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                     >
                       <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                        {isRTL ? "قدّم من الخارج" : "Apply Overseas"}
+                        {t("home.applyOverseas") || (isRTL ? "قدّم من الخارج" : "Apply Overseas")}
                       </Text>
                     </LinearGradient>
                   </View>
@@ -529,7 +562,7 @@ export default function HomeScreen() {
                         style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.45)", borderWidth: 1, shadowColor: ICON_AMBER, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                       >
                         <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                          {isRTL ? "دوام جزئي" : "Part-Time"}
+                          {t("home.partTime") || (isRTL ? "دوام جزئي" : "Part-Time")}
                         </Text>
                       </LinearGradient>
                     </View>
@@ -559,7 +592,7 @@ export default function HomeScreen() {
                         </IconBubble>
                       </View>
                       <Text style={[dirStyles.textAlign, F.bold, { color: '#7C3A00', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                        {isRTL ? "ارفع سيرتك الذاتية\n(مواطنو دول الخليج)" : "Upload your CV\nif you are a GCC citizen"}
+                        {t("home.uploadCvGcc") || (isRTL ? "ارفع سيرتك الذاتية\n(مواطنو دول الخليج)" : "Upload your CV\nif you are a GCC citizen")}
                       </Text>
                       <LinearGradient
                         colors={['#F59E0B', '#B45309']}
@@ -568,7 +601,7 @@ export default function HomeScreen() {
                         style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#B45309", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                       >
                         <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                          {isRTL ? "ارفع CV" : "Upload CV"}
+                          {t("home.uploadCvBtn") || (isRTL ? "ارفع CV" : "Upload CV")}
                         </Text>
                       </LinearGradient>
                     </View>
@@ -593,7 +626,7 @@ export default function HomeScreen() {
                           </IconBubble>
                         </View>
                         <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                          {isRTL ? "ارفع سيرتك الذاتية\n(مواطنو المملكة)" : "Upload your CV\nif you are a Saudi citizen"}
+                          {t("home.uploadCvSaudi") || (isRTL ? "ارفع سيرتك الذاتية\n(مواطنو المملكة)" : "Upload your CV\nif you are a Saudi citizen")}
                         </Text>
                         <LinearGradient
                           colors={['#10B981', '#047857']}
@@ -602,7 +635,7 @@ export default function HomeScreen() {
                           style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: "#047857", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                         >
                           <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                            {isRTL ? "ارفع CV" : "Upload CV"}
+                            {t("home.uploadCvBtn") || (isRTL ? "ارفع CV" : "Upload CV")}
                           </Text>
                         </LinearGradient>
                       </LinearGradient>
@@ -627,7 +660,7 @@ export default function HomeScreen() {
                           </IconBubble>
                         </View>
                         <Text style={[dirStyles.textAlign, F.bold, { color: '#FFFFFF', fontSize: 12.5, lineHeight: 18, marginTop: 12 }]} numberOfLines={3}>
-                          {isRTL ? "ارفع سيرتك الذاتية\n (غير محددي الجنسية)" : "Upload your CV if you are a no-nationality"}
+                          {t("home.uploadCvNoNationality") || (isRTL ? "ارفع سيرتك الذاتية\n (غير محددي الجنسية)" : "Upload your CV if you are a no-nationality")}
                         </Text>
                         <LinearGradient
                           colors={['#F43F5E', '#BE185D']}
@@ -636,13 +669,15 @@ export default function HomeScreen() {
                           style={[styles.badgeSecondary, { borderColor: "rgba(255,255,255,0.5)", borderWidth: 1, marginTop: 12, alignSelf: isRTL ? "flex-end" : "flex-start", shadowColor: ICON_ROSE, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6, elevation: 4 }]}
                         >
                           <Text style={[styles.badgeSecondaryTxt, { color: "#FFFFFF", fontSize: 11, textShadowColor: "rgba(0,0,0,0.15)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }, F.bold]}>
-                            {isRTL ? "ارفع CV" : "Upload CV"}
+                            {t("home.uploadCvBtn") || (isRTL ? "ارفع CV" : "Upload CV")}
                           </Text>
                         </LinearGradient>
                       </LinearGradient>
                     </TouchableOpacity>
                   )}
                 </View>
+                </>
+              )}
 
             </View>
           </View>
@@ -652,6 +687,11 @@ export default function HomeScreen() {
       <CountryPickerModal 
         visible={showCountryPicker} 
         onClose={() => setShowCountryPicker(false)} 
+      />
+
+      <LanguagePickerModal
+        visible={showLangModal}
+        onClose={() => setShowLangModal(false)}
       />
     </View>
   );

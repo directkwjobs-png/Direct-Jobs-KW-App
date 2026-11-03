@@ -19,7 +19,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, getLocalizedProfessionLabel, getLocalizedGroupName } from "@/i18n/I18nProvider";
 import { readJobSeekerProfessionsCache } from "@/src/lib/catalogPrefetch";
 import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
@@ -56,11 +56,32 @@ type SectionBlock = {
   group_id?: number | null;
   title_ar?: string | null;
   title_en?: string | null;
+  title_hi?: string | null;
+  title_ur?: string | null;
+  title_bn?: string | null;
+  title_tl?: string | null;
+  title_in?: string | null;
+  title_ml?: string | null;
+  title_te?: string | null;
+  title_ta?: string | null;
   data: Profession[];
 };
 
 type RowItem = { left: Profession; right?: Profession };
-type RowSection = { navKey: string; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
+type RowSection = {
+  navKey: string;
+  title_ar?: string | null;
+  title_en?: string | null;
+  title_hi?: string | null;
+  title_ur?: string | null;
+  title_bn?: string | null;
+  title_tl?: string | null;
+  title_in?: string | null;
+  title_ml?: string | null;
+  title_te?: string | null;
+  title_ta?: string | null;
+  data: RowItem[];
+};
 
 /* ========================= single-press ========================= */
 
@@ -155,6 +176,14 @@ type DbGroupRow = {
   id: number;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   app_group_professions?: {
     sort_order: number;
@@ -223,13 +252,13 @@ export default function SectorProfessionsScreen() {
   } = useGlobalCatalogFilter();
   const { setApplyHandler } = useSmartFilterOverlay();
 
+  const { lang } = useI18n();
+
   const pickName = useCallback(
-    (row?: { name_ar?: any; name_en?: any }) => {
-      const raw = isRTL ? row?.name_ar : row?.name_en;
-      const v = typeof raw === "string" ? raw.trim() : "";
-      return v || (isRTL ? "غير محدد" : "Unspecified");
+    (row?: any) => {
+      return getLocalizedGroupName(row, lang) || (isRTL ? "غير محدد" : "Unspecified");
     },
-    [isRTL]
+    [lang, isRTL]
   );
 
   useEffect(() => {
@@ -398,6 +427,14 @@ export default function SectorProfessionsScreen() {
               id,
               name_ar,
               name_en,
+              name_hi,
+              name_ur,
+              name_bn,
+              name_tl,
+              name_in,
+              name_ml,
+              name_te,
+              name_ta,
               sort_order,
               app_group_professions(
                 sort_order,
@@ -471,7 +508,20 @@ export default function SectorProfessionsScreen() {
               imageUri: buildPublicUrl(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null) || null,
             }));
 
-            return { group_id: g.id ?? null, title_ar: g.name_ar ?? null, title_en: g.name_en ?? null, data };
+            return {
+              group_id: g.id ?? null,
+              title_ar: g.name_ar ?? null,
+              title_en: g.name_en ?? null,
+              title_hi: g.name_hi ?? null,
+              title_ur: g.name_ur ?? null,
+              title_bn: g.name_bn ?? null,
+              title_tl: g.name_tl ?? null,
+              title_in: g.name_in ?? null,
+              title_ml: g.name_ml ?? null,
+              title_te: g.name_te ?? null,
+              title_ta: g.name_ta ?? null,
+              data,
+            };
           })
           .filter((s) => s.data.length > 0);
 
@@ -525,6 +575,14 @@ export default function SectorProfessionsScreen() {
           `${sectorId || "sector"}:${s.group_id ?? slugifyNavPiece(s.title_en || s.title_ar || `group-${idx}`)}`,
         title_ar: s.title_ar ?? null,
         title_en: s.title_en ?? null,
+        title_hi: s.title_hi ?? null,
+        title_ur: s.title_ur ?? null,
+        title_bn: s.title_bn ?? null,
+        title_tl: s.title_tl ?? null,
+        title_in: s.title_in ?? null,
+        title_ml: s.title_ml ?? null,
+        title_te: s.title_te ?? null,
+        title_ta: s.title_ta ?? null,
         data: toRows(s.data),
       })),
     [filteredSections, sectorId]

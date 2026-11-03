@@ -22,6 +22,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { ALL_COUNTRIES, getCountryDisplayName, CountryItem } from "@/src/constants/countries";
 import { supabase } from "@/src/lib/supabase";
+import { AppEventsLogger } from "react-native-fbsdk-next";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,27 +135,31 @@ export default function RegisterScreen() {
       try {
         const { data, error } = await supabase
           .from("app_countries")
-          .select("code, name_ar, name_en, sort_order")
+          .select("code, name_ar, name_en, dial_code, sort_order")
           .eq("is_active", true)
           .order("sort_order", { ascending: true });
 
         if (!error && data?.length && !cancelled) {
-          const fetchedMap = new Map<string, Partial<CountryItem>>();
-          data.forEach((r: any) => {
-            if (r.code && r.name_en && r.name_ar) {
-              fetchedMap.set(r.code.toUpperCase(), {
-                code: r.code.toUpperCase(),
-                name_en: r.name_en,
-                name_ar: r.name_ar,
-              });
-            }
+          const allMap = new Map(ALL_COUNTRIES.map((c) => [c.code.toUpperCase(), c]));
+          const dbCodes = new Set<string>();
+
+          // 1. Database countries in their exact sort_order from Supabase
+          const fromDb: CountryItem[] = data.map((r: any) => {
+            const code = (r.code || "").toUpperCase();
+            dbCodes.add(code);
+            const fallback = allMap.get(code);
+            return {
+              code,
+              name_en: r.name_en || fallback?.name_en || code,
+              name_ar: r.name_ar || fallback?.name_ar || code,
+              phoneCode: r.dial_code || fallback?.phoneCode || "",
+            };
           });
 
-          const merged = ALL_COUNTRIES.map((c) => {
-            const fetched = fetchedMap.get(c.code);
-            return fetched ? { ...c, ...fetched } : c;
-          });
-          setDbCountries(merged);
+          // 2. Append any remaining international countries from ALL_COUNTRIES
+          const remaining = ALL_COUNTRIES.filter((c) => !dbCodes.has(c.code.toUpperCase()));
+
+          setDbCountries([...fromDb, ...remaining]);
         }
       } catch (e) {
         console.log("[register] fetch countries error:", e);
@@ -220,13 +225,13 @@ export default function RegisterScreen() {
     const p = password;
     const fName = fullName.trim();
 
-    if (!fName) { Alert.alert("خطأ", isArabic ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name"); return; }
-    if (!e) { Alert.alert("خطأ", "الرجاء إدخال البريد الإلكتروني"); return; }
-    if (!isEmailValid(e)) { Alert.alert("خطأ", "البريد الإلكتروني غير صحيح. تأكد من احتوائه على @ و ."); return; }
-    if (!nationality.trim()) { Alert.alert("خطأ", "الرجاء اختيار الجنسية"); return; }
-    if (!countryOfResidency.trim()) { Alert.alert("خطأ", "الرجاء اختيار بلد الإقامة"); return; }
-    if (!p) { Alert.alert("خطأ", "الرجاء إدخال كلمة المرور"); return; }
-    if (!confirmPassword) { Alert.alert("خطأ", "الرجاء تأكيد كلمة المرور"); return; }
+    if (!fName) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.nameRequired") || (isArabic ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name")); return; }
+    if (!e) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.emailRequired") || (isArabic ? "الرجاء إدخال البريد الإلكتروني" : "Please enter your email address")); return; }
+    if (!isEmailValid(e)) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.emailInvalid") || (isArabic ? "البريد الإلكتروني غير صحيح. تأكد من احتوائه على @ و ." : "Please enter a valid email address.")); return; }
+    if (!nationality.trim()) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.nationalityRequired") || (isArabic ? "الرجاء اختيار الجنسية" : "Please select your nationality.")); return; }
+    if (!countryOfResidency.trim()) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.residencyRequired") || (isArabic ? "الرجاء اختيار بلد الإقامة" : "Please select your country of residency.")); return; }
+    if (!p) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.passwordRequired") || (isArabic ? "الرجاء إدخال كلمة المرور" : "Please enter your password.")); return; }
+    if (!confirmPassword) { Alert.alert(t("register.alertErrorTitle") || "خطأ", t("register.validation.confirmPasswordRequired") || (isArabic ? "الرجاء تأكيد كلمة المرور" : "Please confirm your password.")); return; }
 
     if (!acceptedTerms) {
       Alert.alert(
@@ -281,6 +286,16 @@ export default function RegisterScreen() {
           t(result.errorKey || "") || safeErrorMsg
         );
         return;
+      }
+
+      // Log App Event for successful registration
+      try {
+        AppEventsLogger.logEvent('fb_mobile_complete_registration', {
+          registration_method: "Email",
+          role: "job_seeker"
+        });
+      } catch (e) {
+        console.warn("FB SDK Event Log Error:", e);
       }
 
       if (result.requiresVerification) {

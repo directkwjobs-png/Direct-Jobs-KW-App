@@ -19,9 +19,10 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
+import { Image as ExpoImage } from "expo-image";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, getLocalizedProfessionName } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
@@ -37,26 +38,13 @@ const { width } = Dimensions.get("window");
 const GAP = 8;
 const H_PADDING = 12;
 const GRID_CARD_W = Math.floor((width - H_PADDING * 2 - GAP * 2) / 3);
-const GRID_IMAGE_H = Math.round(GRID_CARD_W * 0.63);
+// 1:1 Square aspect ratio matches candidate headshots, user cropping, and AI avatar generation (1024x1024)
+const GRID_IMAGE_H = GRID_CARD_W;
 const ORANGE = "#FF5B00";
 const HEADER_ORANGE = ["#FF8C00", "#FF6B00", "#FF5B00"] as const;
 
 /* ================== TYPES ================== */
-type SectorId =
-  | "construction"
-  | "medical"
-  | "delivery"
-  | "restaurant"
-  | "sales"
-  | "teaching"
-  | "guards"
-  | "salon"
-  | "domestic"
-  | "tailoring"
-  | "accounting"
-  | "legal"
-  | "engineering"
-  | "other";
+type SectorId = string;
 
 type CaseType = "inside" | "outside" | "extra" | "saudi" | "all";
 type PartTimeType = "all" | "morning" | "evening";
@@ -118,7 +106,7 @@ type DbProfessionRow = {
 
 /* ================== CONFIG ================== */
 const PAGE_SIZE = 250;
-const ALLOWED_STATUSES = ["pending", "reviewed", "active", "accepted"] as const;
+const ALLOWED_STATUSES = ["active", "reviewed", "accepted"] as const;
 
 /* ================== PARAM HELPERS ================== */
 function firstParam(v: any): string | undefined {
@@ -139,10 +127,17 @@ function toNumberOrNull(v: any): number | null {
   return n;
 }
 
-/* ================== PUBLIC URL (NO AUTH REQUIRED) ================== */
-function getPublicUrl(bucket: string, path: string): string | null {
+/* ================== PUBLIC URL WITH THUMBNAIL TRANSFORMATION ================== */
+function getPublicThumbnailUrl(bucket: string, path: string, width = 400, height = 400): string | null {
   try {
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path, {
+      transform: {
+        width,
+        height,
+        resize: "cover",
+        quality: 90,
+      },
+    });
     return data?.publicUrl || null;
   } catch {
     return null;
@@ -157,46 +152,99 @@ function openPhone(phone?: string | null) {
 
 function openWhatsApp(phone?: string | null) {
   if (!phone) return;
-  const digits = phone.replace(/[^\d+]/g, "");
-  const normalized = digits.startsWith("+") ? digits : `+965${digits}`;
-  Linking.openURL(`https://wa.me/${normalized.replace("+", "")}`).catch(() => {});
+  const normalized = phone.replace(/[^\d]/g, "");
+  Linking.openURL(`https://wa.me/${normalized}`).catch(() => {});
 }
+
+const AVATAR_CACHE = new Map<string, string | null>();
 
 async function fetchAvatarsForApplications(appIds: string[]): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   if (!appIds.length) return map;
 
-  const { data, error } = await supabase
-    .from("app_application_attachments")
-    .select("application_id,kind,storage_bucket,storage_path,created_at")
-    .in("application_id", appIds)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.log("[avatars] fetch error:", error);
-    return map;
+  // 1. Resolve already cached avatar URLs (0 ms latency)
+  const missingIds: string[] = [];
+  for (const id of appIds) {
+    if (AVATAR_CACHE.has(id)) {
+      const cached = AVATAR_CACHE.get(id);
+      if (cached) map.set(id, cached);
+    } else {
+      missingIds.push(id);
+    }
   }
 
-  const rows = (data || []) as any[];
-  const best = new Map<string, { bucket: string; path: string }>();
+  if (!missingIds.length) return map;
 
-  for (const r of rows) {
-    const appId = r.application_id as string;
-    const bucket = (r.storage_bucket as string) || "applications";
-    const path = r.storage_path as string | null;
-    if (!appId || !path) continue;
-
-    const kind = ((r.kind as string) || "").toLowerCase();
-    const isPreferred =
-      kind.includes("avatar") || kind.includes("profile") || kind.includes("image") || kind.includes("photo");
-
-    if (!best.has(appId)) best.set(appId, { bucket, path });
-    else if (isPreferred) best.set(appId, { bucket, path });
+  // 2. Chunk missing IDs (max 35 per query) to avoid HTTP 400 Bad Request URI limits
+  const CHUNK_SIZE = 35;
+  const chunks: string[][] = [];
+  for (let i = 0; i < missingIds.length; i += CHUNK_SIZE) {
+    chunks.push(missingIds.slice(i, i + CHUNK_SIZE));
   }
 
-  for (const [appId, { bucket, path }] of best.entries()) {
-    const url = getPublicUrl(bucket, path);
-    if (url) map.set(appId, url);
+  try {
+    const chunkPromises = chunks.map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("app_application_attachments")
+        .select("application_id,kind,storage_bucket,storage_path,created_at")
+        .in("application_id", chunk)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.log("[avatars] chunk fetch error:", error);
+        return [];
+      }
+      return (data || []) as any[];
+    });
+
+    const results = await Promise.all(chunkPromises);
+    const rows = results.flat();
+
+    const best = new Map<string, { bucket: string; path: string; isAi: boolean }>();
+
+    for (const r of rows) {
+      const appId = r.application_id as string;
+      const bucket = (r.storage_bucket as string) || "applications";
+      const path = r.storage_path as string | null;
+      if (!appId || !path) continue;
+
+      const kind = ((r.kind as string) || "").toLowerCase();
+      const isAi = kind === "ai_avatar";
+      const isPhoto = kind.includes("photo") || kind.includes("avatar") || kind.includes("image");
+
+      if (!best.has(appId)) {
+        best.set(appId, { bucket, path, isAi });
+      } else if (isAi) {
+        // AI transformed professional thumbnail has highest priority!
+        best.set(appId, { bucket, path, isAi: true });
+      } else if (isPhoto && !best.get(appId)?.isAi) {
+        best.set(appId, { bucket, path, isAi: false });
+      }
+    }
+
+    const urlsToPrefetch: string[] = [];
+    for (const [appId, { bucket, path }] of best.entries()) {
+      const url = getPublicThumbnailUrl(bucket, path);
+      if (url) {
+        map.set(appId, url);
+        AVATAR_CACHE.set(appId, url);
+        urlsToPrefetch.push(url);
+      }
+    }
+
+    // Mark missing IDs that had no attachment row as null in cache to avoid duplicate queries
+    for (const id of missingIds) {
+      if (!AVATAR_CACHE.has(id)) {
+        AVATAR_CACHE.set(id, null);
+      }
+    }
+
+    // Pre-warm native disk and memory cache in background
+    if (urlsToPrefetch.length > 0) {
+      ExpoImage.prefetch(urlsToPrefetch).catch(() => {});
+    }
+  } catch (err) {
+    console.log("[avatars] fetch error:", err);
   }
 
   return map;
@@ -337,7 +385,7 @@ async function bumpViewOnce(applicationId: string): Promise<number | null> {
 /* ================== MAIN ================== */
 export default function SectorApplicantsScreen() {
   const router = useRouter();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
   const { user } = useAuth();
   const single = useSinglePress();
@@ -353,24 +401,10 @@ export default function SectorApplicantsScreen() {
   const groupIdParam = (params as any)?.groupId;
   const caseTypeParam = firstParam((params as any)?.caseType);
 
-  const sectorId: SectorId =
-    sectorParam &&
-    [
-      "construction",
-      "medical",
-      "delivery",
-      "food",
-      "education",
-      "beauty",
-      "accounting",
-      "legal",
-      "engineering",
-      "other",
-    ].includes(sectorParam)
-      ? (sectorParam as SectorId)
-      : "construction";
+  const sectorId: string = sectorParam || "construction";
 
   const viewCase = normalizeCaseType(caseTypeParam);
+  const isSaudiCase = viewCase === "saudi";
 
   const professionIdNum = useMemo(() => toNumberOrNull(professionIdParam), [professionIdParam]);
   const groupIdNum = useMemo(() => toNumberOrNull(groupIdParam), [groupIdParam]);
@@ -379,24 +413,12 @@ export default function SectorApplicantsScreen() {
   const { activeCountry } = useMarket();
   const { data: banners = [] } = useBannersQuery("applicants", activeCountry?.market_code);
 
-  /* ✅ هنا نخزن اسم المهنة من DB (عربي + إنجليزي) */
-  const [professionDb, setProfessionDb] = useState<{ ar?: string; en?: string } | null>(null);
+  /* ✅ هنا نخزن بيانات المهنة من DB بجميع اللغات */
+  const [professionDb, setProfessionDb] = useState<any | null>(null);
   const [isLoadingProfessionTitle, setIsLoadingProfessionTitle] = useState(false);
 
-  // ✅ كشف المهنة "أخرى" — الإعلانات تُحفظ بـ profession_id = null
-  const isOtherProfession = useMemo(() => {
-    const name = (incomingProfessionName || "").trim().toLowerCase();
-    return (
-      name === "مهنة أخرى" ||
-      name === "other" ||
-      name === "other profession" ||
-      name.includes("أخرى") ||
-      name.includes("other")
-    );
-  }, [incomingProfessionName]);
-
-  // ✅ إذا المهنة "أخرى" نستخدم null بدل الرقم
-  const effectiveProfessionId = isOtherProfession ? null : professionIdNum;
+  // Rely directly on the profession ID from the database
+  const effectiveProfessionId = professionIdNum;
 
   const applySmartFilter = useCallback(() => {
     if (selectedSectorCode && selectedSectorCode !== sectorId) {
@@ -438,7 +460,7 @@ export default function SectorApplicantsScreen() {
 
       const r1 = await supabase
         .from("app_professions")
-        .select("id,name_ar,name_en,sector_code")
+        .select("id,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta,sector_code")
         .eq("id", professionIdNum as any)
         .maybeSingle();
 
@@ -448,7 +470,7 @@ export default function SectorApplicantsScreen() {
         // محاولة كنص (احتياطاً لو id مخزن كنص)
         const r2 = await supabase
           .from("app_professions")
-          .select("id,name_ar,name_en,sector_code")
+          .select("id,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta,sector_code")
           .eq("id", String(professionIdNum) as any)
           .maybeSingle();
 
@@ -456,10 +478,7 @@ export default function SectorApplicantsScreen() {
       }
 
       if (row) {
-        setProfessionDb({
-          ar: (row.name_ar || "").trim(),
-          en: (row.name_en || "").trim(),
-        });
+        setProfessionDb(row);
       }
     } catch (e) {
       console.log("[profession] fetch error:", e);
@@ -473,14 +492,14 @@ export default function SectorApplicantsScreen() {
   }, [fetchProfessionTitle]);
 
   const professionTitle = useMemo(() => {
-    const dbName = isRTL ? professionDb?.ar : professionDb?.en;
+    const dbName = getLocalizedProfessionName(professionDb, lang);
 
     // إذا ما لقي بالـ DB استخدم اللي جاي بالبارامز
     if (dbName && dbName.trim()) return dbName.trim();
     if (incomingProfessionName && incomingProfessionName.trim()) return incomingProfessionName.trim();
 
     return isRTL ? "مهنة" : "Profession";
-  }, [professionDb, incomingProfessionName, isRTL]);
+  }, [professionDb, incomingProfessionName, lang, isRTL]);
 
   const countryName = isRTL ? (activeCountry?.name_ar || "الكويت") : (activeCountry?.name_en || "Kuwait");
 
@@ -575,7 +594,8 @@ export default function SectorApplicantsScreen() {
 
   useEffect(() => {
     if (viewCase !== "extra" && extraShiftFilter !== "all") setExtraShiftFilter("all");
-  }, [viewCase, extraShiftFilter]);
+    if (isSaudiCase && nationalityFilter !== "all") setNationalityFilter("all");
+  }, [viewCase, isSaudiCase, extraShiftFilter, nationalityFilter]);
 
   const buildBaseQuery = useCallback(() => {
     let q = supabase
@@ -586,7 +606,8 @@ export default function SectorApplicantsScreen() {
       .eq("mode", "direct_ad")
       .in("status", [...ALLOWED_STATUSES] as any)
       .eq("payment_status", "paid")
-      .eq("sector_code", sectorId);
+      .eq("sector_code", sectorId)
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
 
     if (activeCountry?.market_code) {
       q = q.eq("market_code", activeCountry.market_code);
@@ -605,19 +626,25 @@ export default function SectorApplicantsScreen() {
     }
     if (viewCase === "extra" && extraShiftFilter !== "all") q = q.eq("part_time_type", extraShiftFilter);
     if (yearsFilter !== "all") q = q.eq("experience_years", yearsFilter);
-    if (nationalityFilter !== "all") q = q.eq("nationality_code", nationalityFilter);
+    if (!isSaudiCase && nationalityFilter !== "all") q = q.eq("nationality_code", nationalityFilter);
     if (governorateFilter !== "all") q = q.eq("governorate_id", governorateFilter);
 
     const s = sanitizeLikePrefix(debouncedSearch);
     if (s && !isFirstLoadRef.current) {
-      q = q.or(
-        `full_name.ilike.${s}%,ad_title.ilike.${s}%,nationality_code.ilike.${s}%,profession_other_title.ilike.${s}%`
-      );
+      if (isSaudiCase) {
+        q = q.or(
+          `full_name.ilike.${s}%,ad_title.ilike.${s}%,profession_other_title.ilike.${s}%`
+        );
+      } else {
+        q = q.or(
+          `full_name.ilike.${s}%,ad_title.ilike.${s}%,nationality_code.ilike.${s}%,profession_other_title.ilike.${s}%`
+        );
+      }
     }
 
     q = q.order("created_at", { ascending: false }).order("id", { ascending: false });
     return q;
-  }, [sectorId, effectiveProfessionId, groupIdNum, viewCase, extraShiftFilter, yearsFilter, nationalityFilter, governorateFilter, debouncedSearch, activeCountry?.market_code]);
+  }, [sectorId, effectiveProfessionId, groupIdNum, viewCase, isSaudiCase, extraShiftFilter, yearsFilter, nationalityFilter, governorateFilter, debouncedSearch, activeCountry?.market_code]);
 
   const mapRowsToItems = useCallback(
     async (rows: DbApplicationRow[]) => {
@@ -691,7 +718,6 @@ export default function SectorApplicantsScreen() {
           sectorId,
           professionIdNum,
           effectiveProfessionId,
-          isOtherProfession,
           groupIdNum,
           viewCase,
           page,
@@ -801,14 +827,7 @@ export default function SectorApplicantsScreen() {
           },
         } as any);
 
-        // ✅ Edge Function بالخلفية (بدون انتظار)
-        bumpViewOnce(item.id).then((serverCount) => {
-          if (typeof serverCount === "number") {
-            setItems((prev) =>
-              prev.map((x) => (x.id === item.id ? { ...x, viewsCount: serverCount } : x))
-            );
-          }
-        }).catch(() => {});
+        // الملاحظة: شاشة ad-details تقوم بتسجيل المشاهدة عند فتحها لمنع الاحتساب المزدوج
       });
     },
     [router, single]
@@ -874,12 +893,16 @@ export default function SectorApplicantsScreen() {
           overlay
         />
         <View style={styles.cardImageWrap}>
-          <Image
+          <ExpoImage
             source={{
-              uri: item.img || "https://images.unsplash.com/photo-1603415526960-f7e0325d5c3f?fit=crop&w=400&q=80",
+              uri: item.img || "https://lnwwrzydfpybsecrgiay.supabase.co/storage/v1/object/public/assets/mock%20image/icon.png",
             }}
             style={styles.cardImage}
-            resizeMode="cover"
+            contentFit="cover"
+            transition={120}
+            cachePolicy="memory-disk"
+            priority="high"
+            recyclingKey={item.id}
           />
         </View>
 
@@ -1068,16 +1091,18 @@ export default function SectorApplicantsScreen() {
 
       <View style={styles.filtersWrapOuter}>
         <View style={styles.filterRow}>
-          <View style={styles.searchBox}>
-            <Feather name="search" size={16} color="#9ca3af" />
-            <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
-              placeholder={isRTL ? "ابحث بالجنسية..." : "Search by nationality..."}
-              placeholderTextColor="#9ca3af"
-              style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
-            />
-          </View>
+          {!isSaudiCase && (
+            <View style={styles.searchBox}>
+              <Feather name="search" size={16} color="#9ca3af" />
+              <TextInput
+                value={searchText}
+                onChangeText={setSearchText}
+                placeholder={isRTL ? "ابحث بالجنسية..." : "Search by nationality..."}
+                placeholderTextColor="#9ca3af"
+                style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
+              />
+            </View>
+          )}
 
           <TouchableOpacity
             style={styles.chipBtn}
@@ -1095,22 +1120,24 @@ export default function SectorApplicantsScreen() {
             <Feather name="chevron-down" size={15} color="#ffffff" />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.chipBtn}
-            activeOpacity={0.85}
-            onPress={() => {
-              setShowNationalityMenu((p) => !p);
-              setShowYearsMenu(false);
-              setShowGovernorateMenu(false);
-            }}
-          >
-            <Text style={styles.chipBtnText}>
-              {nationalityFilter === "all" ? (isRTL ? "كل الجنسيات" : "All nationalities") : formatCountry(nationalityFilter, isRTL)}
-            </Text>
-            <Feather name="chevron-down" size={15} color="#ffffff" />
-          </TouchableOpacity>
+          {!isSaudiCase && (
+            <TouchableOpacity
+              style={styles.chipBtn}
+              activeOpacity={0.85}
+              onPress={() => {
+                setShowNationalityMenu((p) => !p);
+                setShowYearsMenu(false);
+                setShowGovernorateMenu(false);
+              }}
+            >
+              <Text style={styles.chipBtnText}>
+                {nationalityFilter === "all" ? (isRTL ? "كل الجنسيات" : "All nationalities") : formatCountry(nationalityFilter, isRTL)}
+              </Text>
+              <Feather name="chevron-down" size={15} color="#ffffff" />
+            </TouchableOpacity>
+          )}
 
-          {(viewCase === "inside" || viewCase === "all") && governoratesList.length > 0 && (
+          {(viewCase === "inside" || viewCase === "all" || isSaudiCase) && governoratesList.length > 0 && (
             <TouchableOpacity
               style={styles.chipBtn}
               activeOpacity={0.85}
@@ -1122,7 +1149,7 @@ export default function SectorApplicantsScreen() {
             >
               <Text style={styles.chipBtnText}>
                 {governorateFilter === "all"
-                  ? (isRTL ? (activeCountry?.market_code === 'AE' ? "كل الإمارات" : "كل المحافظات") : (activeCountry?.market_code === 'AE' ? "All Emirates" : "All Governorates"))
+                  ? (isRTL ? (activeCountry?.market_code === 'AE' ? "كل الإمارات" : activeCountry?.market_code === 'SA' ? "كل المناطق" : "كل المحافظات") : (activeCountry?.market_code === 'AE' ? "All Emirates" : activeCountry?.market_code === 'SA' ? "All Regions" : "All Governorates"))
                   : (isRTL ? governoratesList.find(g => g.id === governorateFilter)?.name_ar : governoratesList.find(g => g.id === governorateFilter)?.name_en) || ""}
               </Text>
               <Feather name="chevron-down" size={15} color="#ffffff" />
@@ -1186,7 +1213,7 @@ export default function SectorApplicantsScreen() {
           </View>
         )}
 
-        {showNationalityMenu && (
+        {!isSaudiCase && showNationalityMenu && (
           <View style={styles.menuContainer}>
             <View style={styles.menuHeaderRow}>
               <Text style={styles.menuTitle}>{isRTL ? "الجنسيات" : "Nationalities"}</Text>
@@ -1279,6 +1306,10 @@ export default function SectorApplicantsScreen() {
         contentContainerStyle={{ paddingHorizontal: H_PADDING, paddingBottom: 0, paddingTop: 8 }}
         onRefresh={() => fetchPage({ reset: true })}
         refreshing={isRefreshing}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === "android"}
         onEndReachedThreshold={0.2}
         onEndReached={onEndReached}
         ListFooterComponent={Footer}

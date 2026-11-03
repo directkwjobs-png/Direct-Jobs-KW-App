@@ -27,11 +27,11 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "METHOD_NOT_ALLOWED" });
 
   const authHeader = req.headers.get("Authorization") || "";
-  if (!authHeader) return json(401, { ok: false, error: "MISSING_AUTH" });
 
   let application_id: string | undefined;
   let viewer_role: string | undefined;
   let viewer_company_id: string | undefined;
+  let guest_id: string | undefined;
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
     application_id = vUuid(body!, "application_id")!;
     viewer_role = body!.viewer_role != null ? vStr(body!, "viewer_role", { maxLen: 32 }) : undefined;
     viewer_company_id = body!.viewer_company_id != null ? vUuid(body!, "viewer_company_id", false) : undefined;
+    guest_id = body!.guest_id != null ? vStr(body!, "guest_id", { maxLen: 64 }) : undefined;
   } catch (e) {
     if (e instanceof ValidationError) {
       return json(400, { ok: false, error: e.message.includes("application_id") ? "BAD_APPLICATION_ID" : "BAD_COMPANY_ID" });
@@ -53,57 +54,54 @@ Deno.serve(async (req) => {
     throw e;
   }
 
-  // نجيب user_id من JWT (من نفس Authorization)
-  const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
-  });
-
-  const { data: userData, error: userErr } = await supabaseAuth.auth.getUser();
-  if (userErr || !userData?.user) return json(401, { ok: false, error: "INVALID_TOKEN" });
-
-  const viewer_user_id = userData.user.id;
+  let viewer_user_id: string | null = null;
+  if (authHeader) {
+    const supabaseAuth = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userErr } = await supabaseAuth.auth.getUser();
+    if (!userErr && userData?.user) {
+      viewer_user_id = userData.user.id;
+    }
+  }
 
   // Admin client (يتجاوز RLS)
   const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-  // 1) سجل view event (مرة واحدة لكل user لكل application بسبب unique)
+  // 1) حاول تسجيل في جدول المشاهدات إذا وُجد مستخدم بدون تعطيل العداد
   let inserted = false;
 
-  const { data: insData, error: insErr } = await admin
-    .from("app_application_views")
-    .insert({
-      application_id,
-      viewer_user_id,
-      viewer_role: viewer_role || null,
-      viewer_company_id: viewer_company_id || null,
-    })
-    .select("id");
+  if (viewer_user_id) {
+    try {
+      const { data: insData, error: insErr } = await admin
+        .from("app_application_views")
+        .insert({
+          application_id,
+          viewer_user_id,
+          viewer_role: viewer_role || null,
+          viewer_company_id: viewer_company_id || null,
+        })
+        .select("id");
 
-  if (insErr) {
-    // duplicate unique violation
-    if ((insErr as any)?.code === "23505") {
-      inserted = false;
-    } else {
-      return json(500, { ok: false, error: "INSERT_VIEW_FAILED", detail: insErr.message });
+      if (!insErr && Array.isArray(insData) && insData.length > 0) {
+        inserted = true;
+      }
+    } catch {
+      // نتجاهل أي تكرار أو قيد فريد لأن كل ضغطة يجب أن تُحسب في العداد
     }
-  } else {
-    inserted = Array.isArray(insData) && insData.length > 0;
   }
 
-  // 2) زيد العداد بس إذا فعلاً سجلنا view جديد
-  // (لاحقاً بالخطوة 5 منحوّلها Batch/Queue بدل update لكل view)
+  // 2) كل ضغطة تزيد العداد فوراً (Every click increments counter)
   let views_count: number | null = null;
 
-  if (inserted) {
-    const { data: cnt, error: bumpErr } = await admin.rpc("app_increment_application_views", {
-      p_application_id: application_id,
-    });
+  const { data: cnt, error: bumpErr } = await admin.rpc("app_increment_application_views", {
+    p_application_id: application_id,
+  });
 
-    if (!bumpErr) {
-      const n = typeof cnt === "string" ? Number(cnt) : Number(cnt);
-      views_count = Number.isFinite(n) ? n : null;
-    }
+  if (!bumpErr) {
+    const n = typeof cnt === "string" ? Number(cnt) : Number(cnt);
+    views_count = Number.isFinite(n) ? n : null;
   }
 
-  return json(200, { ok: true, inserted, views_count });
+  return json(200, { ok: true, inserted: true, views_count });
 });

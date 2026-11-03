@@ -87,7 +87,6 @@ serve(async (req) => {
     if (parseErr) return parseErr;
 
     let mode: string,
-      country_code: string,
       apply_case: string | undefined,
       sector_code: string,
       group_id: number | undefined,
@@ -116,7 +115,7 @@ serve(async (req) => {
       mode = vEnum(body!, "mode", ["inside_kw", "outside_kw", "part_time_kw", "gcc", "no_nationality", "saudi", "direct_ad"] as const) ?? "inside_kw";
       market_code = market_code.toUpperCase();
       apply_case = vStr(body!, "apply_case", { maxLen: 32 });
-      sector_code = vStr(body!, "sector_code", { required: false, maxLen: 32 }) || "general";
+      sector_code = vStr(body!, "sector_code", { required: false, maxLen: 32 }) || "other";
       group_id = vNum(body!, "group_id", { integer: true, min: 0 });
       profession_id = vNum(body!, "profession_id", { integer: true, min: 0 });
       profession_other_title = vStr(body!, "profession_other_title", { maxLen: 200 });
@@ -159,14 +158,88 @@ serve(async (req) => {
     }
 
     // Determine apply_case & applicant_category
-    const finalApplyCase = (apply_case === "gcc" || apply_case === "no_nationality" || apply_case === "saudi")
+    const isSaudiCategory = mode === "saudi" || apply_case === "saudi";
+    const finalApplyCase = isSaudiCategory
+      ? "saudi"
+      : (apply_case === "gcc" || apply_case === "no_nationality")
       ? "inside"
-      : (apply_case || (mode === "inside_kw" || mode === "gcc" || mode === "no_nationality" || mode === "saudi" ? "inside" : mode === "part_time_kw" ? "extra" : "outside"));
+      : (apply_case || (mode === "inside_kw" || mode === "gcc" || mode === "no_nationality" ? "inside" : mode === "part_time_kw" ? "extra" : "outside"));
       
     const applicantCategory = (mode === "gcc" || apply_case === "gcc") ? "gcc_citizen" :
                               (mode === "no_nationality" || apply_case === "no_nationality") ? "no_nationality" :
-                              (mode === "saudi" || apply_case === "saudi") ? "saudi_citizen" :
+                              isSaudiCategory ? "saudi_citizen" :
                               "standard";
+
+    // ── Server-Side Guard: Enforce residency & phone dial key for inside job applications ──
+    if (finalApplyCase === "inside" && applicantCategory === "standard") {
+      const { data: userProfile } = await admin
+        .from("app_profiles")
+        .select("country_of_residency, phone, role")
+        .eq("id", uid)
+        .maybeSingle();
+
+      if (userProfile?.role !== "company") {
+        const rawResidency = (userProfile?.country_of_residency || "").trim().toUpperCase();
+        let rawPhone = (userProfile?.phone || "").replace(/\D/g, "");
+        if (rawPhone.startsWith("00")) rawPhone = rawPhone.slice(2);
+
+        const dialMap: Record<string, string> = {
+          KW: "965",
+          SA: "966",
+          AE: "971",
+          QA: "974",
+          BH: "973",
+          OM: "968",
+          EG: "20",
+        };
+        const expectedDial = dialMap[market_code] || "965";
+
+        const aliasMap: Record<string, string[]> = {
+          KW: ["KW", "KWT", "KUWAIT", "الكويت", "دولة الكويت", "كويت"],
+          SA: ["SA", "SAU", "KSA", "SAUDI", "SAUDI ARABIA", "السعودية", "المملكة العربية السعودية", "المملكة"],
+          AE: ["AE", "ARE", "UAE", "UNITED ARAB EMIRATES", "EMIRATES", "الإمارات", "الامارات", "الإمارات العربية المتحدة", "الامارات العربية المتحدة"],
+          QA: ["QA", "QAT", "QATAR", "قطر", "دولة قطر"],
+          BH: ["BH", "BHR", "BAHRAIN", "البحرين", "مملكة البحرين"],
+          OM: ["OM", "OMN", "OMAN", "عمان", "عُمان", "سلطنة عمان", "سلطنة عُمان"],
+          EG: ["EG", "EGY", "EGYPT", "مصر", "جمهورية مصر العربية"],
+        };
+        const validAliases = aliasMap[market_code] || [market_code];
+
+        const residencyMatches = Boolean(
+          rawResidency &&
+          validAliases.some((alias) => {
+            const a = alias.toUpperCase().trim();
+            return rawResidency === a || rawResidency.includes(a) || a.includes(rawResidency);
+          })
+        );
+
+        let phoneMatches = Boolean(rawPhone && rawPhone.startsWith(expectedDial));
+        if (!phoneMatches && rawPhone) {
+          if (market_code === "KW") {
+            phoneMatches = /^[124569]\d{7}$/.test(rawPhone);
+          } else if (market_code === "SA" || market_code === "AE") {
+            phoneMatches = /^(?:0)?5\d{8}$/.test(rawPhone);
+          } else if (market_code === "EG") {
+            phoneMatches = /^(?:0)?1[0125]\d{8}$/.test(rawPhone);
+          } else if (market_code === "QA") {
+            phoneMatches = /^[3567]\d{7}$/.test(rawPhone);
+          } else if (market_code === "BH") {
+            phoneMatches = /^[3679]\d{7}$/.test(rawPhone);
+          } else if (market_code === "OM") {
+            phoneMatches = /^[79]\d{7}$/.test(rawPhone);
+          }
+        }
+
+        if (!residencyMatches || !phoneMatches) {
+          return json(403, {
+            ok: false,
+            error: `Access to 'inside' job application is restricted to residents of ${market_code} with a local phone number.`,
+            residencyMatches,
+            phoneMatches,
+          });
+        }
+      }
+    }
 
     // Check if user has any previous ads in app_applications (Count all user ads)
     const { count: userAdCount, error: countErr } = await admin
@@ -178,63 +251,54 @@ serve(async (req) => {
       console.log("[create_direct_ad] user ad count error:", countErr);
     }
 
-    const isFirstAd = (userAdCount ?? 0) === 0 && mode === "inside_kw";
+    const isSaudi = isSaudiCategory || finalApplyCase === "saudi" || applicantCategory === "saudi_citizen";
+    const isPartTime = mode === "part_time_kw" || finalApplyCase === "extra";
+    const isInside = mode === "inside_kw" || finalApplyCase === "inside";
+    const isFirstAd = (userAdCount ?? 0) === 0 && (isInside || isPartTime || isSaudi);
 
-    // Read active plan dynamically from app_plans ("First Ad" if isFirstAd, else "Publish")
-    let plan: { id: string; name_ar: string; name_en: string | null; duration_days: number; price: number; base_price?: number } | null = null;
+    // Read active plan dynamically from app_plans ("First Ad" if isFirstAd, else dynamic active plan)
+    let plan: { id: string; name_ar: string; name_en: string | null; duration_days: number; price: number; base_price?: number; plan_key?: string } | null = null;
 
     if (isFirstAd) {
-      // Fetch the "First Ad" free plan
+      // Fetch the "First Ad" free plan dynamically from app_plans
       const { data: firstAdPlan } = await admin
         .from("app_plans")
-        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .select("id, name_ar, name_en, duration_days, price, base_price, plan_key")
         .eq("is_active", true)
-        .eq("name_en", "First Ad")
+        .or("plan_key.eq.first_ad,name_en.ilike.First Ad,name_ar.ilike.%الأول%,price.eq.0")
+        .order("sort_order", { ascending: true })
         .limit(1)
         .maybeSingle();
       plan = firstAdPlan;
-
-      // Fallback: find any plan with price = 0
-      if (!plan) {
-        const { data: zeroPlan } = await admin
-          .from("app_plans")
-          .select("id, name_ar, name_en, duration_days, price, base_price")
-          .eq("is_active", true)
-          .eq("price", 0)
-          .limit(1)
-          .maybeSingle();
-        plan = zeroPlan;
-      }
     } else if (finalApplyCase === "outside") {
       // Fetch the "outside_application" plan
       const { data: outsidePlan } = await admin
         .from("app_plans")
-        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .select("id, name_ar, name_en, duration_days, price, base_price, plan_key")
         .eq("is_active", true)
         .eq("plan_key", "outside_application")
         .limit(1)
         .maybeSingle();
       plan = outsidePlan;
-      
-      // Fallback to "Publish" if missing (handled below if !plan)
     } 
     
-    if (!plan && !isFirstAd) {
-      // Fetch the standard "Publish" plan
+    // If not first ad or specific plan not found, fetch active dynamic plan from app_plans
+    if (!plan) {
       const { data: publishPlan } = await admin
         .from("app_plans")
-        .select("id, name_ar, name_en, duration_days, price, base_price")
+        .select("id, name_ar, name_en, duration_days, price, base_price, plan_key")
         .eq("is_active", true)
-        .eq("name_en", "Publish")
+        .or("plan_key.eq.direct_ad_publish,name_en.ilike.Publish,name_ar.ilike.%نشر%")
+        .order("sort_order", { ascending: true })
         .limit(1)
         .maybeSingle();
       plan = publishPlan;
 
-      // Fallback: first active plan by sort_order
+      // Fallback: first active plan in app_plans
       if (!plan) {
         const { data: fallbackPlan } = await admin
           .from("app_plans")
-          .select("id, name_ar, name_en, duration_days, price, base_price")
+          .select("id, name_ar, name_en, duration_days, price, base_price, plan_key")
           .eq("is_active", true)
           .order("sort_order", { ascending: true })
           .limit(1)
@@ -243,7 +307,12 @@ serve(async (req) => {
       }
     }
 
-    if (!plan) return json(500, { ok: false, error: "No active plan found in app_plans" });
+    if (!plan) {
+      return json(400, {
+        ok: false,
+        error: "No active plan found in app_plans database table.",
+      });
+    }
 
     // Fetch market to get currency and exchange rate (with robust defaults)
     let currency = "KWD";
@@ -266,13 +335,15 @@ serve(async (req) => {
       exchangeRate = 12.0;
     }
 
-    const priceVal = plan?.price !== undefined ? plan.price : (plan?.base_price ?? 0);
-    const basePrice = isFirstAd ? 0 : Number(priceVal);
-    const price = isFirstAd ? 0 : Math.round(basePrice * exchangeRate * 1000) / 1000;
+    const priceVal = plan.price !== undefined ? plan.price : (plan.base_price ?? 0);
+    // Truly free ONLY if user is eligible for first ad AND the resolved plan is actually free
+    const isFree = isFirstAd && (Number(priceVal) === 0 || plan.name_en === "First Ad" || plan.plan_key === "first_ad" || (plan.name_ar && plan.name_ar.includes("الأول")));
+    const basePrice = isFree ? 0 : Number(priceVal);
+    const price = isFree ? 0 : Math.round(basePrice * exchangeRate * 1000) / 1000;
     const durationDays = Number(plan.duration_days || 30);
-    const status = isFirstAd ? "active" : "pending";
-    const paymentStatus = isFirstAd ? "paid" : "pending";
-    const expiresAt = isFirstAd
+    const status = isFree ? "active" : "pending";
+    const paymentStatus = isFree ? "paid" : "pending";
+    const expiresAt = isFree
       ? new Date(Date.now() + durationDays * 86400 * 1000).toISOString()
       : null;
 
@@ -316,7 +387,6 @@ serve(async (req) => {
         payment_id: null,
         payment_amount: price,
         currency,
-        market_code,
         governorate_id,
         profession_other_title: profession_other_title?.trim() ? profession_other_title.trim() : null,
       })
@@ -346,7 +416,7 @@ serve(async (req) => {
       size_bytes: number | null;
     }> = [];
 
-    const attachments = body.attachments || [];
+    const attachments = (body as ReqBody | null)?.attachments || [];
     const BUCKET = "applications";
 
     for (const att of attachments) {
@@ -386,12 +456,12 @@ serve(async (req) => {
       application_id: applicationId,
       applicationId: applicationId,
       amount: price,
-      is_free: isFirstAd,
+      is_free: isFree,
       status,
       currency,
       uploads,
     });
-  } catch (e) {
+  } catch (e: any) {
     console.log("[create_direct_ad] error:", e);
     return json(500, { ok: false, error: String(e?.message || e) });
   }

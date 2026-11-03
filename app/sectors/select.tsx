@@ -12,6 +12,7 @@ import {
   Platform,
   ActivityIndicator,
   I18nManager,
+  ScrollView,
 } from "react-native";
 import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -24,11 +25,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
 import { useSmartFilterOverlay } from "@/contexts/SmartFilterOverlayContext";
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import {
+  useT,
+  useI18n,
+  getLocalizedSectorBannerUrl,
+  getLocalizedSectorImageUrls,
+  APP_SECTORS_SELECT_FIELDS,
+} from "@/i18n/I18nProvider";
 import SmartFilterHeaderButton from "@/src/components/SmartFilterHeaderButton";
 import UnifiedCard, { STANDARD_CARD_W, STANDARD_GAP, STANDARD_H_PADDING } from "@/src/components/UnifiedCard";
-import { readJobSeekerSectorsCache } from "@/src/lib/catalogPrefetch";
+import { readJobSeekerSectorsCache, getLocalizedSectorName } from "@/src/lib/catalogPrefetch";
 import { supabase } from "@/src/lib/supabase";
+import { checkInsideMarketEligibility, showInsideMarketRestrictedAlert } from "@/src/utils/marketEligibility";
 
 /* ========================= CONFIG ========================= */
 
@@ -41,12 +49,18 @@ const FULL_CARD_H = Math.round((FULL_CARD_W * 123) / 320);
 
 const ORANGE = "#f57c00";
 
-/* ========================= TYPES ========================= */
-
 type DbSector = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   is_active: boolean;
   image_url: string | null;
@@ -58,12 +72,44 @@ type DbSector = {
   image_url_en?: string | null;
   image_bucket_en?: string | null;
   image_path_en?: string | null;
+  image_url_hi?: string | null;
+  image_bucket_hi?: string | null;
+  image_path_hi?: string | null;
+  image_url_ur?: string | null;
+  image_bucket_ur?: string | null;
+  image_path_ur?: string | null;
+  image_url_bn?: string | null;
+  image_bucket_bn?: string | null;
+  image_path_bn?: string | null;
+  image_url_tl?: string | null;
+  image_bucket_tl?: string | null;
+  image_path_tl?: string | null;
+  image_url_in?: string | null;
+  image_bucket_in?: string | null;
+  image_path_in?: string | null;
+  image_url_ml?: string | null;
+  image_bucket_ml?: string | null;
+  image_path_ml?: string | null;
+  image_url_te?: string | null;
+  image_bucket_te?: string | null;
+  image_path_te?: string | null;
+  image_url_ta?: string | null;
+  image_bucket_ta?: string | null;
+  image_path_ta?: string | null;
 };
 
 type UiSector = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
 
   imageThumbUri: string;
@@ -72,6 +118,8 @@ type UiSector = {
   imageOriginalUri_ar?: string;
   imageThumbUri_en?: string;
   imageOriginalUri_en?: string;
+
+  raw?: DbSector;
 };
 
 const isRTL_Static = I18nManager.isRTL;
@@ -133,7 +181,7 @@ export default function JobSeekerSelectSector() {
   const singlePress = useSinglePress();
   const { user } = useAuth();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const dirText = useMemo(
@@ -156,16 +204,35 @@ export default function JobSeekerSelectSector() {
   // ✅ أهم شي للسرعة: إذا thumbs فشلت مرة واحدة → نوقف thumbs لكل الصفحة
   // null = ما نعرف / true = شغال / false = معطل
   const [thumbsEnabled, setThumbsEnabled] = useState<boolean | null>(null);
-  const { selectedSectorCode, selectedProfessionCode, selectedProfessionLabel } = useGlobalCatalogFilter();
+  const { selectedSectorCode, selectedProfessionCode, selectedProfessionDbId, selectedProfessionLabel } = useGlobalCatalogFilter();
   const { setApplyHandler } = useSmartFilterOverlay();
 
+  const [activeSectorPill, setActiveSectorPill] = useState<string | "ALL">("ALL");
+  const pillsScrollRef = useRef<ScrollView>(null);
+  const pillLayouts = useRef<Record<string, { x: number; width: number }>>({});
+
+  const scrollToPill = useCallback((id: string, animated = true) => {
+    const layout = pillLayouts.current[id];
+    if (layout && pillsScrollRef.current) {
+      const scrollX = layout.x - width / 2 + layout.width / 2;
+      pillsScrollRef.current.scrollTo({ x: Math.max(0, scrollX), animated });
+    }
+  }, []);
+
+  const onSelectPill = useCallback((id: string) => {
+    setActiveSectorPill(id);
+    scrollToPill(id, true);
+  }, [scrollToPill]);
+
   const pickDbName = useCallback(
-    (row?: { name_ar?: any; name_en?: any }) => {
+    (row?: any) => {
+      const loc = getLocalizedSectorName(row, lang);
+      if (loc) return loc;
       const raw = isRTL ? row?.name_ar : row?.name_en;
       const v = typeof raw === "string" ? raw.trim() : "";
       return v || (isRTL ? "غير محدد" : "Unspecified");
     },
-    [isRTL]
+    [isRTL, lang]
   );
 
   const { activeCountry } = useMarket();
@@ -176,8 +243,12 @@ export default function JobSeekerSelectSector() {
     if (mode === "inside_kw") return t("jobSectorPick.v2.subtitle.inside_kw", { country: countryName });
     if (mode === "outside_kw") return t("jobSectorPick.v2.subtitle.outside_kw", { country: countryName });
     if (mode === "part_time_kw") return t("jobSectorPick.v2.subtitle.part_time_kw", { country: countryName });
+    if (mode === "gcc" || mode === "gcc_citizen") return t("jobSectorPick.v2.subtitle.gcc") || (isRTL ? "اختر القطاع لرفع سيرتك الذاتية - مواطني دول مجلس التعاون" : "Select sector to upload CV - GCC Citizens");
+    if (mode === "no_nationality") return t("jobSectorPick.v2.subtitle.no_nationality") || (isRTL ? "اختر القطاع لرفع سيرتك الذاتية - غير محددي الجنسية" : "Select sector to upload CV - No Nationality");
+    if (mode === "saudi") return t("jobSectorPick.v2.subtitle.saudi") || (isRTL ? "اختر القطاع لرفع سيرتك الذاتية - الكوادر السعودية" : "Select sector to upload CV - Saudi Citizens");
     return t("jobSectorPick.v2.subtitle.default", { country: countryName });
-  }, [mode, user?.role, t, countryName]);
+  }, [mode, user?.role, t, countryName, isRTL]);
+
 
   const normalizeToUi = useCallback((rows: DbSector[]) => {
     const mapped = rows
@@ -193,6 +264,14 @@ export default function JobSeekerSelectSector() {
           code: r.code,
           name_ar: r.name_ar ?? null,
           name_en: r.name_en ?? null,
+          name_hi: r.name_hi ?? null,
+          name_ur: r.name_ur ?? null,
+          name_bn: r.name_bn ?? null,
+          name_tl: r.name_tl ?? null,
+          name_in: r.name_in ?? null,
+          name_ml: r.name_ml ?? null,
+          name_te: r.name_te ?? null,
+          name_ta: r.name_ta ?? null,
           sort_order: r.sort_order ?? 0,
           imageThumbUri: urls.thumb || "",
           imageOriginalUri: urls.original || "",
@@ -200,6 +279,7 @@ export default function JobSeekerSelectSector() {
           imageOriginalUri_ar: urlsAr.original || "",
           imageThumbUri_en: urlsEn.thumb || "",
           imageOriginalUri_en: urlsEn.original || "",
+          raw: r,
         };
       });
 
@@ -214,13 +294,13 @@ export default function JobSeekerSelectSector() {
       try {
         const { data, error } = await supabase
           .from("app_sectors")
-          .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
+          .select(APP_SECTORS_SELECT_FIELDS)
           .eq("is_active", true)
           .order("sort_order", { ascending: true });
 
         if (error) throw error;
 
-        const rows = (data ?? []) as DbSector[];
+        const rows = ((data ?? []) as unknown) as DbSector[];
         normalizeToUi(rows);
       } catch (e) {
         console.log("[sectors/select] fetch error:", e);
@@ -247,7 +327,7 @@ export default function JobSeekerSelectSector() {
     return () => {
       mounted = false;
     };
-  }, [fetchSectors, normalizeToUi]);
+  }, [fetchSectors, normalizeToUi, lang]);
 
   // ✅ Prefetch بعد ما الصفحة ترسم (حتى ما يبطّئ أول فتح)
   useEffect(() => {
@@ -256,21 +336,9 @@ export default function JobSeekerSelectSector() {
     const task = InteractionManager.runAfterInteractions(() => {
       const firstUris: string[] = [];
       for (const s of items) {
-        // Prefetch logic: Try to get localized first, then fallback
-        const originalAr = s.imageOriginalUri_ar || s.imageOriginalUri || "";
-        const thumbAr = s.imageThumbUri_ar || s.imageThumbUri || "";
-        const originalEn = s.imageOriginalUri_en || s.imageOriginalUri || "";
-        const thumbEn = s.imageThumbUri_en || s.imageThumbUri || "";
-        
-        const currentOriginal = isRTL ? originalAr : originalEn;
-        const currentThumb = isRTL ? thumbAr : thumbEn;
-
-        const pick =
-          thumbsEnabled === false
-            ? currentOriginal.trim()
-            : ((currentThumb || currentOriginal).trim());
-
-        if (pick) firstUris.push(pick);
+        const row = s.raw || s;
+        const uri = getLocalizedSectorBannerUrl(row, lang);
+        if (uri) firstUris.push(uri);
         if (firstUris.length >= 8) break; // ✅ أقل = أسرع
       }
       if (firstUris.length) {
@@ -279,7 +347,7 @@ export default function JobSeekerSelectSector() {
     });
 
     return () => task.cancel?.();
-  }, [items, thumbsEnabled]);
+  }, [items, thumbsEnabled, lang]);
 
   const onRefresh = useCallback(async () => {
     try {
@@ -307,11 +375,38 @@ export default function JobSeekerSelectSector() {
     (sectorCode: string) =>
       singlePress(() => {
         if (user?.role === "company") {
+          if (mode === "part_time_kw") {
+            router.push({
+              pathname: "/companies/category-applicants",
+              params: { category: "part_time", sector: sectorCode },
+            } as any);
+            return;
+          }
+          if (mode === "saudi") {
+            router.push({
+              pathname: "/companies/category-applicants",
+              params: { category: "saudi", sector: sectorCode },
+            } as any);
+            return;
+          }
+          if (mode === "gcc" || mode === "gcc_citizen") {
+            router.push({
+              pathname: "/companies/category-applicants",
+              params: { category: "gcc", sector: sectorCode },
+            } as any);
+            return;
+          }
+          if (mode === "no_nationality") {
+            router.push({
+              pathname: "/companies/category-applicants",
+              params: { category: "no_nationality", sector: sectorCode },
+            } as any);
+            return;
+          }
+
           let caseType: string | undefined;
           if (mode === "inside_kw") caseType = "inside";
           else if (mode === "outside_kw") caseType = "outside";
-          else if (mode === "part_time_kw") caseType = "extra";
-          else if (mode === "saudi") caseType = "saudi";
 
           router.push({
             pathname: "/companies/sectors/[sector]",
@@ -323,13 +418,54 @@ export default function JobSeekerSelectSector() {
           return;
         }
 
+        if (mode === "inside_kw" || mode === "part_time_kw") {
+          const eligibility = checkInsideMarketEligibility(user, activeCountry);
+          if (!eligibility.eligible) {
+            showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+            return;
+          }
+        }
+
+        if (mode === "gcc" || mode === "gcc_citizen" || mode === "no_nationality" || mode === "saudi") {
+          router.push({
+            pathname: "/upload-category-cv",
+            params: {
+              category: mode === "gcc_citizen" ? "gcc" : mode,
+              mode: mode === "gcc_citizen" ? "gcc" : mode,
+              sector: sectorCode,
+            },
+          } as any);
+          return;
+        }
+
         router.push(`/sectors/${sectorCode}?mode=${mode || ""}` as any);
       }),
-    [router, singlePress, mode, user?.role]
+    [router, singlePress, mode, user, activeCountry, isRTL]
   );
 
   const applySmartFilter = useCallback(() => {
     if (selectedProfessionCode) {
+      if (mode === "inside_kw" || mode === "part_time_kw") {
+        const eligibility = checkInsideMarketEligibility(user, activeCountry);
+        if (!eligibility.eligible) {
+          showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+          return;
+        }
+      }
+
+      if (mode === "gcc" || mode === "gcc_citizen" || mode === "no_nationality" || mode === "saudi") {
+        router.push({
+          pathname: "/upload-category-cv",
+          params: {
+            category: mode === "gcc_citizen" ? "gcc" : mode,
+            mode: mode === "gcc_citizen" ? "gcc" : mode,
+            sector: selectedSectorCode || "",
+            professionId: String(selectedProfessionDbId || ""),
+          },
+        } as any);
+        return;
+      }
+
       router.push({
         pathname: "/jobs/[id]",
         params: {
@@ -342,7 +478,7 @@ export default function JobSeekerSelectSector() {
       return;
     }
     if (selectedSectorCode) goSector(selectedSectorCode);
-  }, [goSector, mode, router, selectedProfessionCode, selectedProfessionLabel, selectedSectorCode]);
+  }, [goSector, mode, router, selectedProfessionCode, selectedProfessionLabel, selectedSectorCode, selectedProfessionDbId, user, activeCountry, isRTL]);
 
   const applySmartFilterRef = useRef(applySmartFilter);
   useEffect(() => { applySmartFilterRef.current = applySmartFilter; }, [applySmartFilter]);
@@ -355,25 +491,24 @@ export default function JobSeekerSelectSector() {
   );
 
   const shownItems = useMemo(() => {
-    if (!selectedSectorCode) return items;
-    return items.filter((s) => s.code === selectedSectorCode);
-  }, [items, selectedSectorCode]);
+    let list = items;
+    if (selectedSectorCode) {
+      list = list.filter((s) => s.code === selectedSectorCode);
+    }
+    if (activeSectorPill !== "ALL") {
+      list = list.filter((s) => s.code === activeSectorPill);
+    }
+    return list;
+  }, [items, selectedSectorCode, activeSectorPill]);
 
   const renderCard = useCallback(
     ({ item }: { item: UiSector }) => {
-      const originalAr = (item.imageOriginalUri_ar || item.imageOriginalUri || "").trim();
-      const thumbAr = (item.imageThumbUri_ar || item.imageThumbUri || "").trim();
-      const originalEn = (item.imageOriginalUri_en || item.imageOriginalUri || "").trim();
-      const thumbEn = (item.imageThumbUri_en || item.imageThumbUri || "").trim();
-      
-      const original = isRTL ? originalAr : originalEn;
-      const thumb = isRTL ? thumbAr : thumbEn;
+      const row = item.raw || item;
+      const { original, thumb } = getLocalizedSectorImageUrls(row, lang);
 
       // ✅ إذا thumbsEnabled=false → استخدم original مباشرة (أسرع من طلبين)
       const uri =
         thumbsEnabled === false ? original : (thumb || original);
-
-      const canTryThumb = thumbsEnabled !== false && !!thumb && thumb !== original;
 
       return (
         <View style={{ marginBottom: GAP }}>
@@ -389,7 +524,7 @@ export default function JobSeekerSelectSector() {
         </View>
       );
     },
-    [goSector, pickDbName, thumbsEnabled, isRTL]
+    [goSector, pickDbName, thumbsEnabled, isRTL, lang]
   );
 
   // ✅ ثابت: يساعد السحب + يقلل حسابات القياس
@@ -448,6 +583,46 @@ export default function JobSeekerSelectSector() {
       <View style={[styles.h3Wrap, { alignItems: isRTL ? "flex-end" : "flex-start" }]}>
         <Text style={[styles.h3, { textAlign: isRTL ? "right" : "left" }]}>{t("jobSectorPick.v2.availableSectors")}</Text>
       </View>
+
+      {/* Sub-Sector Pills Carousel */}
+      {!loading && items.length > 0 && (
+        <View style={styles.pillsSectionWrap}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            ref={pillsScrollRef}
+            // Force LTR regardless of app language - native RTL is disabled in _layout.tsx
+            style={{ direction: 'ltr' }}
+            contentContainerStyle={[styles.pillsContainer, { flexDirection: "row" }]}
+          >
+            {(() => {
+              const allItems = [{ code: "ALL", name_ar: "الكل", name_en: "All", sort_order: -1 }, ...items];
+              return allItems.map((sec) => {
+                const isActive = activeSectorPill === sec.code;
+                const pillLabel = sec.code === "ALL" ? (t("common.all") || (isRTL ? sec.name_ar : sec.name_en)) : pickDbName(sec);
+                return (
+                  <TouchableOpacity
+                    key={sec.code}
+                    onLayout={(e) => {
+                      pillLayouts.current[sec.code] = {
+                        x: e.nativeEvent.layout.x,
+                        width: e.nativeEvent.layout.width,
+                      };
+                    }}
+                    onPress={() => onSelectPill(sec.code)}
+                    activeOpacity={0.8}
+                    style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
+                  >
+                    <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
+                      {pillLabel}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              });
+            })()}
+          </ScrollView>
+        </View>
+      )}
 
       <FlatList
         data={shownItems}
@@ -529,6 +704,42 @@ const styles = StyleSheet.create({
     fontSize: 16, 
     color: ORANGE, 
     fontFamily: "Cairo-Bold",
+  },
+
+  pillsSectionWrap: {
+    backgroundColor: "#F7F7F7",
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F0F0F0",
+  },
+  pillsContainer: {
+    paddingHorizontal: H_PADDING,
+    gap: 8,
+  },
+  pillItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 999,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pillActive: {
+    backgroundColor: ORANGE,
+  },
+  pillInactive: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  pillText: {
+    fontSize: 13,
+    fontFamily: "Cairo-SemiBold",
+  },
+  pillTextActive: {
+    color: "#FFFFFF",
+  },
+  pillTextInactive: {
+    color: "#4B5563",
   },
 
   listContent: { paddingHorizontal: H_PADDING, paddingTop: 14, paddingBottom: 0 },

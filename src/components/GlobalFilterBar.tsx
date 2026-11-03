@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Modal, StyleSheet, Text, TouchableOpacity, View, ScrollView, ActivityIndicator, InteractionManager } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
+import { useI18n, getLocalizedProfessionLabel } from "@/i18n/I18nProvider";
 
 type Props = {
   isRTL: boolean;
@@ -13,6 +14,7 @@ type Props = {
 type MenuType = "sector" | "group" | "profession" | null;
 
 export default function GlobalFilterBar({ isRTL, t, onApply, onApplied }: Props) {
+  const { lang } = useI18n();
   const {
     loading,
     sectors,
@@ -29,26 +31,24 @@ export default function GlobalFilterBar({ isRTL, t, onApply, onApplied }: Props)
 
   const [menu, setMenu] = useState<MenuType>(null);
 
-  const pickName = (row?: { name_ar?: any; name_en?: any }) => {
-    const raw = isRTL ? row?.name_ar : row?.name_en;
-    const v = typeof raw === "string" ? raw.trim() : "";
-    return v || (isRTL ? "غير محدد" : "Unspecified");
+  const pickName = (row?: any) => {
+    return getLocalizedProfessionLabel(row, lang) || (isRTL ? "غير محدد" : "Unspecified");
   };
 
   const selectedSectorLabel = useMemo(() => {
     const row = sectors.find((s) => s.code === selectedSectorCode);
     return row ? pickName(row) : t("globalFilter.all");
-  }, [sectors, selectedSectorCode]);
+  }, [sectors, selectedSectorCode, lang]);
 
   const selectedGroupLabel = useMemo(() => {
     const row = groups.find((g) => g.id === selectedGroupId);
     return row ? pickName(row) : t("globalFilter.all");
-  }, [groups, selectedGroupId]);
+  }, [groups, selectedGroupId, lang]);
 
   const selectedProfessionLabel = useMemo(() => {
     const row = filteredProfessions.find((p) => p.dbId === selectedProfessionDbId);
     return row ? pickName(row) : t("globalFilter.all");
-  }, [filteredProfessions, selectedProfessionDbId]);
+  }, [filteredProfessions, selectedProfessionDbId, lang]);
 
   const apply = () => {
     setMenu(null);

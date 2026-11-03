@@ -355,11 +355,11 @@ export default function LoginScreen() {
                 {/* Create Account Inline Link */}
                 <View style={[styles.registerContainer, dirRow]}>
                   <Text style={[styles.registerText, F.medium]}>
-                    {isArabic ? "ليس لديك حساب ؟ " : "Don't have an account? "}
+                    {t("login.noAccount") || (isArabic ? "ليس لديك حساب ؟ " : "Don't have an account? ")}
                   </Text>
                   <TouchableOpacity onPress={goToRegister}>
                     <Text style={[styles.registerLink, F.bold]}>
-                      {isArabic ? "إنشاء حساب" : "Create Account"}
+                      {t("login.createAccount") || t("login.registerText") || (isArabic ? "إنشاء حساب جديد" : "Create New Account")}
                     </Text>
                   </TouchableOpacity>
                 </View>

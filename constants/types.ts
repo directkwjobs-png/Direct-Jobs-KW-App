@@ -89,14 +89,9 @@ export function isOtherProfession(p?: {
 } | null): boolean {
   if (!p) return false;
   const code = (p.profession_code || "").toLowerCase().trim();
-  const key = (p.name_key || "").toLowerCase().trim();
-  const ar = (p.name_ar || "").toLowerCase().trim();
-  const en = (p.name_en || "").toLowerCase().trim();
 
+  // ONLY rely on database-driven system codes. Do NOT match by language-specific strings.
   if (code === "other" || code === "other_profession" || code.endsWith("_other")) return true;
-  if (key === "common.otherprofession" || key.includes("otherprofession")) return true;
-  if (ar === "أخرى" || ar === "مهنة أخرى" || ar.includes("مهنة أخرى")) return true;
-  if (en === "other" || en === "other profession" || en.includes("other profession")) return true;
 
   return false;
 }

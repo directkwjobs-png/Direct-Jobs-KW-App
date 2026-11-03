@@ -84,10 +84,12 @@ export const ARABIC_COUNTRY_NAMES: Record<string, string> = {
   RO: "رومانيا",
   CY: "قبرص",
   SG: "سنغافورة",
+  BN: "غير محددي الجنسية",
 };
 
 // Priority Arab / Regional countries to put at the top of lists
 const PRIORITY_CODES = [
+  "BN",
   "KW", "SA", "AE", "QA", "BH", "OM", "EG", "JO", "LB", "SY",
   "IQ", "YE", "PS", "SD", "LY", "TN", "DZ", "MA", "TR", "IN",
   "PK", "BD", "PH", "NP", "LK", "US", "GB", "CA"
@@ -99,6 +101,15 @@ export const ALL_COUNTRIES: CountryItem[] = (() => {
   const entries = Object.entries(countriesList);
 
   for (const [code, details] of entries) {
+    if (code === "BN") {
+      list.push({
+        code: "BN",
+        name_en: "No-Nationality",
+        name_ar: "غير محددي الجنسية",
+        phoneCode: "+965",
+      });
+      continue;
+    }
     const name_en = details.name;
     const name_ar = ARABIC_COUNTRY_NAMES[code] || details.name;
     const phoneCode = details.phone && details.phone.length > 0 ? `+${details.phone[0]}` : "";

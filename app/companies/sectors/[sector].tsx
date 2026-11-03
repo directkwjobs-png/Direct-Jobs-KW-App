@@ -19,8 +19,15 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import {
+  useT,
+  useI18n,
+  getLocalizedProfessionLabel,
+  getLocalizedGroupName,
+  getLocalizedSectorLabel,
+  getLocalizedSectorBannerUrl,
+  APP_SECTORS_SELECT_FIELDS,
+} from "@/i18n/I18nProvider";
 import { readCompanyProfessionsCache } from "@/src/lib/catalogPrefetch";
 import { supabase } from "@/src/lib/supabase";
 import { useGlobalCatalogFilter } from "@/contexts/GlobalCatalogFilterContext";
@@ -47,6 +54,14 @@ type Profession = {
   parent_profession_id?: number | null;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   name_key?: string | null;
   imageUri?: string | null;
   childrenCount?: number;
@@ -56,16 +71,46 @@ type SectionBlock = {
   group_id?: number | null;
   title_ar?: string | null;
   title_en?: string | null;
+  title_hi?: string | null;
+  title_ur?: string | null;
+  title_bn?: string | null;
+  title_tl?: string | null;
+  title_in?: string | null;
+  title_ml?: string | null;
+  title_te?: string | null;
+  title_ta?: string | null;
   data: Profession[];
 };
 
 type RowItem = { left: Profession; right?: Profession };
-type RowSection = { navKey: string; group_id?: number | null; title_ar?: string | null; title_en?: string | null; data: RowItem[] };
+type RowSection = {
+  navKey: string;
+  group_id?: number | null;
+  title_ar?: string | null;
+  title_en?: string | null;
+  title_hi?: string | null;
+  title_ur?: string | null;
+  title_bn?: string | null;
+  title_tl?: string | null;
+  title_in?: string | null;
+  title_ml?: string | null;
+  title_te?: string | null;
+  title_ta?: string | null;
+  data: RowItem[];
+};
 
 type DbSectorRow = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   is_active: boolean;
   image_url?: string | null;
   image_bucket?: string | null;
@@ -76,6 +121,30 @@ type DbSectorRow = {
   image_url_en?: string | null;
   image_bucket_en?: string | null;
   image_path_en?: string | null;
+  image_url_hi?: string | null;
+  image_bucket_hi?: string | null;
+  image_path_hi?: string | null;
+  image_url_ur?: string | null;
+  image_bucket_ur?: string | null;
+  image_path_ur?: string | null;
+  image_url_bn?: string | null;
+  image_bucket_bn?: string | null;
+  image_path_bn?: string | null;
+  image_url_tl?: string | null;
+  image_bucket_tl?: string | null;
+  image_path_tl?: string | null;
+  image_url_in?: string | null;
+  image_bucket_in?: string | null;
+  image_path_in?: string | null;
+  image_url_ml?: string | null;
+  image_bucket_ml?: string | null;
+  image_path_ml?: string | null;
+  image_url_te?: string | null;
+  image_bucket_te?: string | null;
+  image_path_te?: string | null;
+  image_url_ta?: string | null;
+  image_bucket_ta?: string | null;
+  image_path_ta?: string | null;
 };
 
 type DbProfession = {
@@ -84,6 +153,14 @@ type DbProfession = {
   name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   is_active: boolean;
   sector_code: string;
@@ -97,6 +174,14 @@ type DbGroupRow = {
   id: number;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   app_group_professions?: {
     sort_order: number;
@@ -206,7 +291,7 @@ export default function CompanySectorProfessionsScreen() {
   const router = useRouter();
   const single = useSinglePress();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
   const { user } = useAuth();
 
@@ -257,12 +342,10 @@ export default function CompanySectorProfessionsScreen() {
   const { setApplyHandler } = useSmartFilterOverlay();
 
   const pickName = useCallback(
-    (row?: { name_ar?: any; name_en?: any }) => {
-      const raw = isRTL ? row?.name_ar : row?.name_en;
-      const v = typeof raw === "string" ? raw.trim() : "";
-      return v || (isRTL ? "غير محدد" : "Unspecified");
+    (row?: any) => {
+      return getLocalizedProfessionLabel(row, lang);
     },
-    [isRTL]
+    [lang]
   );
 
   useEffect(() => {
@@ -338,7 +421,7 @@ export default function CompanySectorProfessionsScreen() {
         if (!params.parentProfessionName?.trim()) {
           const { data: parentRow } = await supabase
             .from("app_professions")
-            .select("name_ar,name_en")
+            .select("name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta")
             .eq("id", parentIdNum!)
             .maybeSingle();
           if (!cancelled && parentRow) setSectorName(pickName(parentRow));
@@ -348,7 +431,7 @@ export default function CompanySectorProfessionsScreen() {
 
         const { data, error } = await supabase
           .from("app_professions")
-          .select("id,profession_code,name_key,name_ar,name_en,sort_order,parent_profession_id,image_url,image_bucket,image_path")
+          .select("id,profession_code,name_key,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta,sort_order,parent_profession_id,image_url,image_bucket,image_path")
           .eq("sector_code", sectorId)
           .eq("is_active", true)
           .eq("parent_profession_id", parentIdNum!)
@@ -362,6 +445,14 @@ export default function CompanySectorProfessionsScreen() {
           parent_profession_id: p.parent_profession_id ?? null,
           name_ar: p.name_ar ?? null,
           name_en: p.name_en ?? null,
+          name_hi: p.name_hi ?? null,
+          name_ur: p.name_ur ?? null,
+          name_bn: p.name_bn ?? null,
+          name_tl: p.name_tl ?? null,
+          name_in: p.name_in ?? null,
+          name_ml: p.name_ml ?? null,
+          name_te: p.name_te ?? null,
+          name_ta: p.name_ta ?? null,
           name_key: p.name_key ?? null,
           imageUri: buildPublicUrl(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null) || null,
         }));
@@ -383,7 +474,7 @@ export default function CompanySectorProfessionsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [sectorId, isChildMode, parentIdNum, params.parentProfessionName, pickName]);
+  }, [sectorId, isChildMode, parentIdNum, params.parentProfessionName, pickName, lang]);
 
   // Main Sector fetch
   useEffect(() => {
@@ -405,7 +496,7 @@ export default function CompanySectorProfessionsScreen() {
         const [sectorRes, groupsRes, allProfsRes] = await Promise.all([
           supabase
             .from("app_sectors")
-            .select("code,name_ar,name_en,is_active,image_url,image_bucket,image_path,image_url_ar,image_bucket_ar,image_path_ar,image_url_en,image_bucket_en,image_path_en")
+            .select(APP_SECTORS_SELECT_FIELDS)
             .eq("code", sectorId)
             .eq("is_active", true)
             .maybeSingle(),
@@ -416,6 +507,14 @@ export default function CompanySectorProfessionsScreen() {
               id,
               name_ar,
               name_en,
+              name_hi,
+              name_ur,
+              name_bn,
+              name_tl,
+              name_in,
+              name_ml,
+              name_te,
+              name_ta,
               sort_order,
               app_group_professions(
                 sort_order,
@@ -425,6 +524,14 @@ export default function CompanySectorProfessionsScreen() {
                   name_key,
                   name_ar,
                   name_en,
+                  name_hi,
+                  name_ur,
+                  name_bn,
+                  name_tl,
+                  name_in,
+                  name_ml,
+                  name_te,
+                  name_ta,
                   sort_order,
                   is_active,
                   sector_code,
@@ -449,7 +556,7 @@ export default function CompanySectorProfessionsScreen() {
         if (sectorRes.error) throw sectorRes.error;
         if (groupsRes.error) throw groupsRes.error;
 
-        const sRow = sectorRes.data as DbSectorRow | null;
+        const sRow = (sectorRes.data as unknown) as DbSectorRow | null;
 
         if (!sRow) {
           if (!cancelled) {
@@ -468,18 +575,11 @@ export default function CompanySectorProfessionsScreen() {
         });
 
         if (!cancelled) {
-          setSectorName(pickName(sRow));
+          setSectorName(getLocalizedSectorLabel(sRow, lang));
           setSectorExists(true);
 
-          // Language-toggled Banner Image Resolution
-          const bannerUrlAr = buildPublicUrl(sRow.image_url_ar, sRow.image_bucket_ar, sRow.image_path_ar);
-          const bannerUrlEn = buildPublicUrl(sRow.image_url_en, sRow.image_bucket_en, sRow.image_path_en);
-          const bannerUrlDefault = buildPublicUrl(sRow.image_url, sRow.image_bucket, sRow.image_path);
-
-          const resolvedBanner = isRTL
-            ? (bannerUrlAr || bannerUrlDefault || bannerUrlEn)
-            : (bannerUrlEn || bannerUrlDefault || bannerUrlAr);
-
+          // Language-toggled Banner Image Resolution for active language
+          const resolvedBanner = getLocalizedSectorBannerUrl(sRow, lang);
           setSectorBannerUrl(resolvedBanner || null);
         }
 
@@ -508,12 +608,33 @@ export default function CompanySectorProfessionsScreen() {
               parent_profession_id: p.parent_profession_id ?? null,
               name_ar: p.name_ar ?? null,
               name_en: p.name_en ?? null,
+              name_hi: p.name_hi ?? null,
+              name_ur: p.name_ur ?? null,
+              name_bn: p.name_bn ?? null,
+              name_tl: p.name_tl ?? null,
+              name_in: p.name_in ?? null,
+              name_ml: p.name_ml ?? null,
+              name_te: p.name_te ?? null,
+              name_ta: p.name_ta ?? null,
               name_key: p.name_key ?? null,
               childrenCount: childCountMap.get(p.id) || 0,
               imageUri: buildPublicUrl(p.image_url ?? null, p.image_bucket ?? null, p.image_path ?? null) || null,
             }));
 
-            return { group_id: g.id ?? null, title_ar: g.name_ar ?? null, title_en: g.name_en ?? null, data };
+            return {
+              group_id: g.id ?? null,
+              title_ar: g.name_ar ?? null,
+              title_en: g.name_en ?? null,
+              title_hi: g.name_hi ?? null,
+              title_ur: g.name_ur ?? null,
+              title_bn: g.name_bn ?? null,
+              title_tl: g.name_tl ?? null,
+              title_in: g.name_in ?? null,
+              title_ml: g.name_ml ?? null,
+              title_te: g.name_te ?? null,
+              title_ta: g.name_ta ?? null,
+              data,
+            };
           })
           .filter((s) => s.data.length > 0);
 
@@ -530,7 +651,7 @@ export default function CompanySectorProfessionsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [sectorId, pickName, isChildMode, isRTL]);
+  }, [sectorId, pickName, isChildMode, isRTL, lang]);
 
   const baseSections = childSections ?? sectionsRaw;
 
@@ -562,6 +683,14 @@ export default function CompanySectorProfessionsScreen() {
         group_id: s.group_id,
         title_ar: s.title_ar ?? null,
         title_en: s.title_en ?? null,
+        title_hi: s.title_hi ?? null,
+        title_ur: s.title_ur ?? null,
+        title_bn: s.title_bn ?? null,
+        title_tl: s.title_tl ?? null,
+        title_in: s.title_in ?? null,
+        title_ml: s.title_ml ?? null,
+        title_te: s.title_te ?? null,
+        title_ta: s.title_ta ?? null,
         data: toRows(s.data),
       })),
     [filteredSections, sectorId]
@@ -637,9 +766,9 @@ export default function CompanySectorProfessionsScreen() {
     return (
       <View style={[styles.container, styles.center]}>
         <Feather name="alert-circle" size={48} color={ORANGE} />
-        <Text style={styles.invalidText}>{t("sectorBrowse.common.invalidSector") || (isRTL ? "قطاع غير صالح" : "Invalid Sector")}</Text>
+        <Text style={styles.invalidText}>{t("common.invalidSector") || (isRTL ? "قطاع غير صالح" : "Invalid Sector")}</Text>
         <TouchableOpacity onPress={goBack} style={styles.goBackBtn}>
-          <Text style={styles.goBackText}>{isRTL ? "رجوع" : "Go Back"}</Text>
+          <Text style={styles.goBackText}>{t("common.back") || (isRTL ? "رجوع" : "Go Back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -663,7 +792,7 @@ export default function CompanySectorProfessionsScreen() {
         <View style={styles.headerTextStackWrap}>
           <Text style={styles.headerTitleCenter} numberOfLines={1}>{headerTitle}</Text>
           <Text style={styles.headerSubtitleCenter} numberOfLines={1}>
-            {t("sectorBrowse.header.subtitle") || (isRTL ? "اختر تخصصك المهني" : "Select your professional specialty")}
+            {t("common.chooseProfessionSubtitle") || (isRTL ? "اختر تخصصك المهني" : "Select your professional specialty")}
           </Text>
         </View>
       </SafeAreaView>
@@ -699,7 +828,7 @@ export default function CompanySectorProfessionsScreen() {
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder={t("sectorBrowse.search.placeholder") || (isRTL ? "ابحث عن المهنة..." : "Search for profession...")}
+              placeholder={t("common.searchProfessionPlaceholder") || (isRTL ? "ابحث عن المهنة..." : "Search for profession...")}
               placeholderTextColor="#9CA3AF"
               style={[styles.searchInput, { textAlign: isRTL ? "right" : "left" }]}
             />
@@ -713,45 +842,46 @@ export default function CompanySectorProfessionsScreen() {
               horizontal
               showsHorizontalScrollIndicator={false}
               ref={pillsScrollRef}
-              contentContainerStyle={[styles.pillsContainer, { flexDirection: isRTL ? "row-reverse" : "row" }]}
+              // Force LTR regardless of app language - native RTL is disabled in _layout.tsx
+              style={{ direction: 'ltr' }}
+              contentContainerStyle={[styles.pillsContainer, { flexDirection: "row" }]}
             >
-              {rowSections.map((sec) => {
-                const isActive = (currentActiveKey || rowSections[0]?.navKey) === sec.navKey;
-                const pillLabel = pickName({ name_ar: sec.title_ar, name_en: sec.title_en });
-
-                return (
-                  <TouchableOpacity
-                    key={sec.navKey}
-                    onLayout={(e) => {
-                      pillLayouts.current[sec.navKey] = {
-                        x: e.nativeEvent.layout.x,
-                        width: e.nativeEvent.layout.width,
-                      };
-                      if (isActive) {
-                        setTimeout(() => scrollToPill(sec.navKey, false), 50);
-                      }
-                    }}
-                    onPress={() => {
-                      onSelectPill(sec.navKey);
-                      scrollToPill(sec.navKey, true);
-                    }}
-                    activeOpacity={0.8}
-                    style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
-                  >
-                    <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
-                      {pillLabel}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+              {(() => {
+                const activeKey = currentActiveKey || rowSections[0]?.navKey;
+                return rowSections.map((sec) => {
+                  const isActive = activeKey === sec.navKey;
+                  const pillLabel = getLocalizedGroupName(sec, lang);
+                  return (
+                    <TouchableOpacity
+                      key={sec.navKey}
+                      onLayout={(e) => {
+                        pillLayouts.current[sec.navKey] = {
+                          x: e.nativeEvent.layout.x,
+                          width: e.nativeEvent.layout.width,
+                        };
+                      }}
+                      onPress={() => {
+                        onSelectPill(sec.navKey);
+                        scrollToPill(sec.navKey, true);
+                      }}
+                      activeOpacity={0.8}
+                      style={[styles.pillItem, isActive ? styles.pillActive : styles.pillInactive]}
+                    >
+                      <Text style={[styles.pillText, isActive ? styles.pillTextActive : styles.pillTextInactive]}>
+                        {pillLabel}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                });
+              })()}
             </ScrollView>
           </View>
         )}
 
         {/* Available Professions Section Header */}
         <View style={[styles.sectionHeaderRow, { flexDirection: isRTL ? "row" : "row-reverse" }]}>
-          <Text style={styles.countText}>{displayedProfessionsCount} {isRTL ? "مهنة" : "professions"}</Text>
-          <Text style={styles.sectionTitle}>{isRTL ? "المهن المتاحة" : "Available Professions"}</Text>
+          <Text style={styles.countText}>{displayedProfessionsCount} {t("sectorBrowse.professionsLabel") || (isRTL ? "مهنة" : "professions")}</Text>
+          <Text style={styles.sectionTitle}>{t("sectorBrowse.availableProfessions") || (isRTL ? "المهن المتاحة" : "Available Professions")}</Text>
         </View>
 
         {/* Professions - One per Row */}

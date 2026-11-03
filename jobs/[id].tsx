@@ -36,6 +36,7 @@ import * as ImageManipulator from "expo-image-manipulator";
 import { useAuth } from "@/contexts/AuthContext";
 import { useI18n, useT } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
+import { checkInsideMarketEligibility, showInsideMarketRestrictedAlert } from "@/src/utils/marketEligibility";
 
 /* ========================= EDGE FUNCTIONS NAMES ========================= */
 const FN_CREATE_DIRECT_AD = "create_direct_ad";
@@ -780,9 +781,10 @@ export default function JobApplicationScreen() {
             .from("app_applications")
             .select("id", { count: "exact", head: true })
             .eq("applicant_user_id", user.id);
-          firstAdEligible = (count ?? 0) === 0 && appMode === "inside_kw";
+          const isPartTime = appMode === "part_time_kw";
+          const isInside = appMode === "inside_kw";
+          firstAdEligible = (count ?? 0) === 0 && (isInside || isPartTime);
         }
-        if (!cancelled) setIsFirstAd(firstAdEligible);
 
         let planData = null;
 
@@ -796,17 +798,21 @@ export default function JobApplicationScreen() {
             .maybeSingle();
           planData = firstAdPlan;
 
+          // Extra rule: if "First Ad" does not exist / disappears / not fetched then fallback to "Publish" plan dynamically from database
           if (!planData) {
-            const { data: zeroPlan } = await supabase
+            const { data: publishPlan } = await supabase
               .from("app_plans")
               .select("id, name_ar, name_en, duration_days, price")
               .eq("is_active", true)
-              .eq("price", 0)
+              .eq("name_en", "Publish")
               .limit(1)
               .maybeSingle();
-            planData = zeroPlan;
+            planData = publishPlan;
           }
-        } else {
+        }
+
+        // Fallback: If free plan was not found in app_plans, fall back to "Publish" plan
+        if (!planData) {
           const { data: publishPlan } = await supabase
             .from("app_plans")
             .select("id, name_ar, name_en, duration_days, price")
@@ -828,9 +834,18 @@ export default function JobApplicationScreen() {
           }
         }
 
-        if (!cancelled && planData) setActivePlan(planData as any);
+        // Truly free ONLY if user was eligible AND the resolved plan is actually free
+        const isFree = Boolean(firstAdEligible && planData && (Number(planData.price) === 0 || planData.name_en === "First Ad"));
+        if (!cancelled) {
+          setIsFirstAd(isFree);
+          setActivePlan(planData as any);
+        }
       } catch (e) {
         console.log("[jobs/[id]] fetch plan error:", e);
+        if (!cancelled) {
+          setActivePlan(null);
+          setIsFirstAd(false);
+        }
       } finally {
         if (!cancelled) setLoadingPlan(false);
       }
@@ -855,6 +870,7 @@ export default function JobApplicationScreen() {
 
   const userRole = useMemo(() => getUserRole(user as any), [user]);
   const isCompany = userRole === "company";
+
 
   const isSaudiMode = appMode === "saudi" || modeParam === "saudi";
 
@@ -1041,9 +1057,9 @@ export default function JobApplicationScreen() {
 
   const pickAvatar = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: false,
+      allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.9,
       mediaTypes,
     });
 
@@ -1200,6 +1216,14 @@ export default function JobApplicationScreen() {
     if (!isAuthenticated) {
       Alert.alert(t("common.error"), t("jobs.application.auth.loginToContinue"));
       return;
+    }
+
+    if (appMode === "inside_kw" || appMode === "part_time_kw") {
+      const eligibility = checkInsideMarketEligibility(user, "KW");
+      if (!eligibility.eligible) {
+        showInsideMarketRestrictedAlert(eligibility, isRTL, router);
+        return;
+      }
     }
 
     if (requiredMissing) {

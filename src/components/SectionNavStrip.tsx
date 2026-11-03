@@ -106,8 +106,11 @@ export default function SectionNavStrip({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
-          { flexDirection: isRTL ? "row-reverse" : "row" },
+          { flexDirection: "row" },
         ]}
+        // Arabic (isRTL=true)  → normal LTR row (left-to-right, starts from left)
+        // English (isRTL=false) → flip the ScrollView so it starts from the right
+        style={!isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
         onLayout={(e) => {
           setViewportW(e.nativeEvent.layout.width);
         }}
@@ -127,7 +130,12 @@ export default function SectionNavStrip({
                   w: e.nativeEvent.layout.width,
                 };
               }}
-              style={[styles.chip, active && styles.chipActive]}
+              style={[
+                styles.chip,
+                active && styles.chipActive,
+                // Counter-flip each chip so the text stays readable
+                !isRTL && { transform: [{ scaleX: -1 }] },
+              ]}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >

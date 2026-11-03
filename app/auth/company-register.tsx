@@ -18,14 +18,26 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { supabase } from "@/src/lib/supabase";
+import { AppEventsLogger } from "react-native-fbsdk-next";
 
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
+import { useMarket } from "@/contexts/MarketContext";
 import { Brand } from "@/src/theme/designTokens";
 import PremiumButton from "@/src/components/PremiumButton";
 
 const ORANGE = Brand.primary;
 const REGISTER_COOLDOWN_MS = 2500;
+
+const MARKET_DIAL_MAP: Record<string, { dial: string; flag: string; minLen: number; maxLen: number }> = {
+  KW: { dial: "+965", flag: "🇰🇼", minLen: 8, maxLen: 8 },
+  SA: { dial: "+966", flag: "🇸🇦", minLen: 9, maxLen: 9 },
+  AE: { dial: "+971", flag: "🇦🇪", minLen: 9, maxLen: 9 },
+  QA: { dial: "+974", flag: "🇶🇦", minLen: 8, maxLen: 8 },
+  BH: { dial: "+973", flag: "🇧🇭", minLen: 8, maxLen: 8 },
+  OM: { dial: "+968", flag: "🇴🇲", minLen: 8, maxLen: 8 },
+  EG: { dial: "+20",  flag: "🇪🇬", minLen: 10, maxLen: 11 },
+};
 
 function isEmailValid(email: string) {
   const e = email.trim().toLowerCase();
@@ -55,6 +67,13 @@ export default function CompanyRegisterScreen() {
   const isArabic = lang === "ar";
 
   const { loadUser, isAuthenticated } = useAuth();
+  const { activeCountry } = useMarket();
+
+  const currentMarketCode = (activeCountry?.market_code || "KW").toUpperCase();
+  const marketInfo = useMemo(
+    () => MARKET_DIAL_MAP[currentMarketCode] || { dial: "+965", flag: "🇰🇼", minLen: 8, maxLen: 15 },
+    [currentMarketCode]
+  );
 
   const dirText = useMemo(
     () =>
@@ -79,6 +98,7 @@ export default function CompanyRegisterScreen() {
 
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -109,48 +129,67 @@ export default function CompanyRegisterScreen() {
     const p = password;
     const fName = fullName.trim();
     const cName = companyName.trim();
+    const cleanPhone = phone.trim().replace(/\D/g, "").replace(/^0+/, "");
 
     if (!fName) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name"
+        t("register.validation.nameRequired") || (isArabic ? "الرجاء إدخال الاسم الكامل" : "Please enter your full name")
       );
       return;
     }
     if (!cName) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic ? "الرجاء إدخال اسم الشركة" : "Please enter company name"
+        t("register.validation.companyNameRequired") || (isArabic ? "الرجاء إدخال اسم الشركة" : "Please enter company name")
       );
       return;
     }
+    if (!cleanPhone) {
+      Alert.alert(
+        t("register.alertErrorTitle") || "خطأ",
+        isArabic ? "الرجاء إدخال رقم هاتف الشركة أو المسؤول" : "Please enter company phone number"
+      );
+      return;
+    }
+    if (cleanPhone.length < marketInfo.minLen || cleanPhone.length > marketInfo.maxLen) {
+      Alert.alert(
+        t("register.alertErrorTitle") || "خطأ",
+        isArabic
+          ? `رقم الهاتف غير صحيح. يجب أن يتكون من ${marketInfo.minLen === marketInfo.maxLen ? marketInfo.minLen : `${marketInfo.minLen}-${marketInfo.maxLen}`} أرقام.`
+          : `Invalid phone number. It must be ${marketInfo.minLen === marketInfo.maxLen ? marketInfo.minLen : `${marketInfo.minLen}-${marketInfo.maxLen}`} digits.`
+      );
+      return;
+    }
+    const fullPhone = `${marketInfo.dial}${cleanPhone}`;
+
     if (!e) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic ? "الرجاء إدخال البريد الإلكتروني" : "Please enter email address"
+        t("register.validation.emailRequired") || (isArabic ? "الرجاء إدخال البريد الإلكتروني" : "Please enter email address")
       );
       return;
     }
     if (!isEmailValid(e)) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic
+        t("register.validation.emailInvalid") || (isArabic
           ? "البريد الإلكتروني غير صحيح. تأكد من احتوائه على @ و ."
-          : "Invalid email address"
+          : "Invalid email address")
       );
       return;
     }
     if (!p) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic ? "الرجاء إدخال كلمة المرور" : "Please enter password"
+        t("register.validation.passwordRequired") || (isArabic ? "الرجاء إدخال كلمة المرور" : "Please enter password")
       );
       return;
     }
     if (!confirmPassword) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic ? "الرجاء تأكيد كلمة المرور" : "Please confirm password"
+        t("register.validation.confirmPasswordRequired") || (isArabic ? "الرجاء تأكيد كلمة المرور" : "Please confirm password")
       );
       return;
     }
@@ -158,9 +197,9 @@ export default function CompanyRegisterScreen() {
     if (!acceptedTerms) {
       Alert.alert(
         t("register.alertErrorTitle") || "تنبيه",
-        isArabic
+        t("register.mustAcceptTerms") || (isArabic
           ? "يجب الموافقة على الشروط والأحكام قبل إنشاء الحساب."
-          : "You must accept the terms & conditions before creating an account."
+          : "You must accept the terms & conditions before creating an account.")
       );
       return;
     }
@@ -168,9 +207,9 @@ export default function CompanyRegisterScreen() {
     if (p.length < 8) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic
+        t("register.alertPasswordTooShort") || (isArabic
           ? "كلمة المرور قصيرة جدًا (8 أحرف على الأقل)."
-          : "Password is too short (at least 8 characters)."
+          : "Password is too short (at least 8 characters).")
       );
       return;
     }
@@ -178,9 +217,9 @@ export default function CompanyRegisterScreen() {
     if (p !== confirmPassword) {
       Alert.alert(
         t("register.alertErrorTitle") || "خطأ",
-        isArabic
+        t("register.alertPasswordMismatch") || (isArabic
           ? "تأكيد كلمة المرور غير مطابق."
-          : "Passwords do not match."
+          : "Passwords do not match.")
       );
       return;
     }
@@ -189,7 +228,7 @@ export default function CompanyRegisterScreen() {
     if (now - lastRegisterAtRef.current < REGISTER_COOLDOWN_MS) {
       Alert.alert(
         t("register.alertErrorTitle") || "تنبيه",
-        isArabic ? "انتظر قليلًا ثم حاول مجددًا." : "Please wait before trying again."
+        t("register.cooldownMsg") || (isArabic ? "انتظر قليلًا ثم حاول مجددًا." : "Please wait before trying again.")
       );
       return;
     }
@@ -207,6 +246,8 @@ export default function CompanyRegisterScreen() {
             role: "employer",
             full_name: fName,
             company_name: cName,
+            phone: fullPhone,
+            market_code: currentMarketCode,
           },
         },
       });
@@ -223,11 +264,22 @@ export default function CompanyRegisterScreen() {
           full_name: fName,
           company_name: cName,
           email: e,
+          phone: fullPhone,
         });
 
         if (upsertErr) {
           console.warn("Failed to insert into employer_profiles:", upsertErr);
         }
+      }
+
+      // 3. Log App Event for successful registration
+      try {
+        AppEventsLogger.logEvent('fb_mobile_complete_registration', {
+          registration_method: "Email",
+          role: "employer"
+        });
+      } catch (e) {
+        console.warn("FB SDK Event Log Error:", e);
       }
 
       // 3. Reload user session state and navigate
@@ -320,6 +372,41 @@ export default function CompanyRegisterScreen() {
                     onChangeText={setCompanyName}
                     autoCorrect={false}
                     maxLength={150}
+                  />
+                </View>
+
+                {/* ── Phone Number (Mandatory & Locked to Market) ────────── */}
+                <Text style={[styles.inputLabel, dirText, F.bold]}>
+                  {isArabic ? "رقم هاتف الشركة / المسؤول *" : "Company Phone Number *"}
+                </Text>
+                <View style={[styles.inputContainer, dirRow]}>
+                  <Feather name="phone" size={20} color="#9CA3AF" style={styles.fieldIcon} />
+
+                  {/* Locked Market Dial Badge */}
+                  <View
+                    style={[
+                      styles.phoneCodeLockedBadge,
+                      dirRow,
+                      { [isRTL ? "borderLeftWidth" : "borderRightWidth"]: 1 },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 16 }}>{marketInfo.flag}</Text>
+                    <Text style={[styles.phoneCodeText, F.bold]}>{marketInfo.dial}</Text>
+                    <Feather name="lock" size={12} color="#9CA3AF" style={{ opacity: 0.8 }} />
+                  </View>
+
+                  <TextInput
+                    style={[styles.input, dirText, F.regular]}
+                    placeholder={
+                      isArabic
+                        ? `أدخل ${marketInfo.minLen} أرقام`
+                        : `Enter ${marketInfo.minLen} digits`
+                    }
+                    placeholderTextColor="#9CA3AF"
+                    value={phone}
+                    onChangeText={(val) => setPhone(val.replace(/\D/g, ""))}
+                    keyboardType="phone-pad"
+                    maxLength={marketInfo.maxLen + 2}
                   />
                 </View>
 
@@ -495,6 +582,20 @@ const styles = StyleSheet.create({
   eyeIconContainer: {
     padding: 4,
     marginHorizontal: 4,
+  },
+  phoneCodeLockedBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderColor: "#E5E7EB",
+    marginHorizontal: 4,
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 8,
+    gap: 5,
+  },
+  phoneCodeText: {
+    fontSize: 14,
+    color: "#374151",
   },
   input: {
     flex: 1,

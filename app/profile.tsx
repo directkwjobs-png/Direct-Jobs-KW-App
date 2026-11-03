@@ -15,11 +15,11 @@ import {
   Linking,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useI18n } from "@/i18n/I18nProvider";
+import { useI18n, getLocalizedProfessionName } from "@/i18n/I18nProvider";
 import { supabase } from "@/src/lib/supabase";
 import { ENABLE_SERVICES_MARKETPLACE } from "@/src/constants/featureFlags";
 
@@ -59,6 +59,7 @@ export default function ProfileScreen() {
   const [appCount, setAppCount] = useState(0);
   const [chatCount, setChatCount] = useState(0);
   const [professionLabel, setProfessionLabel] = useState("");
+  const [applicationPhoto, setApplicationPhoto] = useState<string | null>(null);
   const [loadingData, setLoadingData] = useState(true);
 
   // Redirect if not authenticated
@@ -68,7 +69,7 @@ export default function ProfileScreen() {
     }
   }, [user, router]);
 
-  // Load stats dynamically
+  // Load stats & photo dynamically
   const loadProfileData = useCallback(async () => {
     if (!user?.id) return;
     try {
@@ -96,16 +97,61 @@ export default function ProfileScreen() {
       // 3) Fetch profession from last application/ad
       const { data: lastAd, error: errAd } = await supabase
         .from("app_applications")
-        .select("profession:app_professions(name_key)")
+        .select("id, profession:app_professions(id,name_key,profession_code,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta)")
         .eq("applicant_user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
       if (!errAd && lastAd) {
-        const key = (lastAd as any)?.profession?.name_key;
-        if (key) {
-          setProfessionLabel(t(key));
+        const prof = (lastAd as any)?.profession;
+        const loc = getLocalizedProfessionName(prof, lang);
+        if (loc) {
+          setProfessionLabel(loc);
+        } else if (prof?.name_key) {
+          setProfessionLabel(t(prof.name_key));
+        }
+      }
+
+      // 4) Fetch the applicant's uploaded photo from their application attachments
+      const { data: userApps } = await supabase
+        .from("app_applications")
+        .select("id")
+        .eq("applicant_user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      if (userApps && userApps.length > 0) {
+        const appIds = userApps.map((a: any) => a.id);
+        const { data: attachData } = await supabase
+          .from("app_application_attachments")
+          .select("application_id, storage_bucket, storage_path, kind, created_at")
+          .in("application_id", appIds)
+          .order("created_at", { ascending: false });
+
+        if (Array.isArray(attachData) && attachData.length > 0) {
+          const photoRow =
+            attachData.find((a: any) => a.kind === "photo") ||
+            attachData.find((a: any) => a.kind === "ai_avatar") ||
+            attachData.find(
+              (a: any) =>
+                (a.kind || "").toLowerCase().includes("photo") ||
+                (a.storage_path || "").toLowerCase().includes("/photo/")
+            );
+
+          if (photoRow?.storage_bucket && photoRow?.storage_path) {
+            const { data: signed } = await supabase.storage
+              .from(photoRow.storage_bucket)
+              .createSignedUrl(photoRow.storage_path, 86400 * 7);
+
+            const resolvedUrl =
+              signed?.signedUrl ||
+              supabase.storage.from(photoRow.storage_bucket).getPublicUrl(photoRow.storage_path).data?.publicUrl;
+
+            if (resolvedUrl) {
+              setApplicationPhoto(resolvedUrl);
+            }
+          }
         }
       }
     } catch (e) {
@@ -113,11 +159,17 @@ export default function ProfileScreen() {
     } finally {
       setLoadingData(false);
     }
-  }, [user?.id, user?.role, t]);
+  }, [user?.id, user?.role, t, lang]);
 
   useEffect(() => {
     loadProfileData();
   }, [loadProfileData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProfileData();
+    }, [loadProfileData])
+  );
 
   /** ===================== CALL SUPPORT ===================== */
   const callNumber = useCallback(
@@ -166,6 +218,7 @@ export default function ProfileScreen() {
   const firstChar = userName.trim().charAt(0) || "•";
 
   const avatarUri: string | undefined =
+    applicationPhoto ||
     (user as any)?.avatar ||
     (user as any)?.photoURL ||
     (user as any)?.image ||
@@ -308,32 +361,9 @@ export default function ProfileScreen() {
           <View style={[styles.userDetails, dirAlign]}>
             <Text style={styles.userName}>{userName}</Text>
             <Text style={styles.userProfession}>{professionText}</Text>
-            <View style={[styles.locationRow, dirRow]}>
-              <Feather name="map-pin" size={14} color="#6F747A" />
-              <Text style={styles.userLocation}>
-                {t("profile.location.default") || (isRTL ? "العاصمة، الكويت" : "Capital, Kuwait")}
-              </Text>
-            </View>
           </View>
         </View>
 
-        {/* Progress Bar Container */}
-        <View style={styles.progressContainer}>
-          <View style={styles.progressBarTrack}>
-            <View
-              style={[
-                styles.progressBarFill,
-                {
-                  width: `${completionScore}%`,
-                  alignSelf: isRTL ? "flex-end" : "flex-start",
-                },
-              ]}
-            />
-          </View>
-          <Text style={[styles.progressText, dirText]}>
-            {t("profile.progress.completed")} {completionScore}% _ {tipText}
-          </Text>
-        </View>
 
         {/* Statistics Block */}
         <View style={[styles.statsRow, dirRow]}>

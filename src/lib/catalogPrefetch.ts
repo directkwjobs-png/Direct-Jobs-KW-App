@@ -3,11 +3,25 @@ import { Image as ExpoImage } from "expo-image";
 
 import { supabase } from "./supabase";
 import { isOtherProfession } from "@/constants/types";
+export {
+  getLocalizedProfessionName,
+  getLocalizedProfessionLabel,
+  getLocalizedGroupName,
+  getLocalizedGroupLabel,
+  getLocalizedSectorName,
+  getLocalizedSectorLabel,
+  getLocalizedSectorBannerUrl,
+  getLocalizedSectorImageUrls,
+  buildPublicSectorImageUrl,
+  getDbLanguageSuffix,
+  APP_SECTORS_SELECT_FIELDS,
+} from "@/i18n/I18nProvider";
+import { APP_SECTORS_SELECT_FIELDS, buildPublicSectorImageUrl } from "@/src/utils/sectorImages";
 
-export const JOBSEEKER_SECTORS_CACHE_KEY = "@jobseeker_sectors_dbnames_cache_v3_fast";
-const JOBSEEKER_PROF_CACHE_VERSION = 8;
-export const COMPANY_SECTORS_CACHE_KEY = "@companies_sectors_dbnames_cache_v3";
-const COMPANY_PROF_CACHE_VERSION = 8;
+export const JOBSEEKER_SECTORS_CACHE_KEY = "@jobseeker_sectors_dbnames_cache_v4_multilang";
+const JOBSEEKER_PROF_CACHE_VERSION = 10;
+export const COMPANY_SECTORS_CACHE_KEY = "@companies_sectors_dbnames_cache_v4_multilang";
+const COMPANY_PROF_CACHE_VERSION = 10;
 export const CATALOG_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
 const MAX_PREFETCH_IMAGE_URLS = 80;
@@ -18,11 +32,49 @@ export type CatalogSectorCacheRow = {
   code: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   is_active: boolean;
   image_url?: string | null;
   image_bucket?: string | null;
   image_path?: string | null;
+  image_url_ar?: string | null;
+  image_bucket_ar?: string | null;
+  image_path_ar?: string | null;
+  image_url_en?: string | null;
+  image_bucket_en?: string | null;
+  image_path_en?: string | null;
+  image_url_hi?: string | null;
+  image_bucket_hi?: string | null;
+  image_path_hi?: string | null;
+  image_url_ur?: string | null;
+  image_bucket_ur?: string | null;
+  image_path_ur?: string | null;
+  image_url_bn?: string | null;
+  image_bucket_bn?: string | null;
+  image_path_bn?: string | null;
+  image_url_tl?: string | null;
+  image_bucket_tl?: string | null;
+  image_path_tl?: string | null;
+  image_url_in?: string | null;
+  image_bucket_in?: string | null;
+  image_path_in?: string | null;
+  image_url_ml?: string | null;
+  image_bucket_ml?: string | null;
+  image_path_ml?: string | null;
+  image_url_te?: string | null;
+  image_bucket_te?: string | null;
+  image_path_te?: string | null;
+  image_url_ta?: string | null;
+  image_bucket_ta?: string | null;
+  image_path_ta?: string | null;
 };
 
 type DbProfession = {
@@ -31,6 +83,14 @@ type DbProfession = {
   name_key: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   is_active: boolean;
   sector_code: string;
@@ -44,6 +104,14 @@ type DbGroupRow = {
   id: number;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   sort_order: number;
   app_group_professions?: {
     sort_order: number;
@@ -57,6 +125,14 @@ export type JobSeekerProfessionCacheItem = {
   parent_profession_id?: number | null;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   name_key?: string | null;
   imageUri?: string | null;
 };
@@ -65,6 +141,14 @@ export type CompanyProfessionCacheItem = {
   id: string;
   name_ar?: string | null;
   name_en?: string | null;
+  name_hi?: string | null;
+  name_ur?: string | null;
+  name_bn?: string | null;
+  name_tl?: string | null;
+  name_in?: string | null;
+  name_ml?: string | null;
+  name_te?: string | null;
+  name_ta?: string | null;
   parentId?: string | null;
   imageThumbUri?: string | null;
   imageOriginalUri?: string | null;
@@ -73,6 +157,14 @@ export type CompanyProfessionCacheItem = {
 export type CatalogSectionCacheBlock<T> = {
   title_ar?: string | null;
   title_en?: string | null;
+  title_hi?: string | null;
+  title_ur?: string | null;
+  title_bn?: string | null;
+  title_tl?: string | null;
+  title_in?: string | null;
+  title_ml?: string | null;
+  title_te?: string | null;
+  title_ta?: string | null;
   group_id?: number | null;
   data: T[];
 };
@@ -207,32 +299,14 @@ async function writeSectorsCaches(sectors: CatalogSectorCacheRow[]) {
       JOBSEEKER_SECTORS_CACHE_KEY,
       JSON.stringify({
         ts: now,
-        data: sectors.map((r) => ({
-          code: r.code,
-          name_ar: r.name_ar ?? null,
-          name_en: r.name_en ?? null,
-          sort_order: r.sort_order ?? 0,
-          image_url: r.image_url ?? null,
-          image_bucket: r.image_bucket ?? null,
-          image_path: r.image_path ?? null,
-          is_active: !!r.is_active,
-        })),
+        data: sectors.map((r) => ({ ...r })),
       })
     ),
     AsyncStorage.setItem(
       COMPANY_SECTORS_CACHE_KEY,
       JSON.stringify({
         ts: now,
-        rows: sectors.map((r) => ({
-          code: r.code,
-          name_ar: r.name_ar ?? null,
-          name_en: r.name_en ?? null,
-          sort_order: r.sort_order ?? 0,
-          image_url: r.image_url ?? null,
-          image_bucket: r.image_bucket ?? null,
-          image_path: r.image_path ?? null,
-          is_active: !!r.is_active,
-        })),
+        rows: sectors.map((r) => ({ ...r })),
       })
     ),
   ]);
@@ -273,6 +347,14 @@ async function writeProfessionsCachesForSector(
           parent_profession_id: p.parent_profession_id ?? null,
           name_ar: p.name_ar ?? null,
           name_en: p.name_en ?? null,
+          name_hi: p.name_hi ?? null,
+          name_ur: p.name_ur ?? null,
+          name_bn: p.name_bn ?? null,
+          name_tl: p.name_tl ?? null,
+          name_in: p.name_in ?? null,
+          name_ml: p.name_ml ?? null,
+          name_te: p.name_te ?? null,
+          name_ta: p.name_ta ?? null,
           name_key: p.name_key ?? null,
           imageUri,
         };
@@ -281,6 +363,14 @@ async function writeProfessionsCachesForSector(
       return {
         title_ar: g.name_ar ?? null,
         title_en: g.name_en ?? null,
+        title_hi: g.name_hi ?? null,
+        title_ur: g.name_ur ?? null,
+        title_bn: g.name_bn ?? null,
+        title_tl: g.name_tl ?? null,
+        title_in: g.name_in ?? null,
+        title_ml: g.name_ml ?? null,
+        title_te: g.name_te ?? null,
+        title_ta: g.name_ta ?? null,
         group_id: g.id ?? null,
         data,
       };
@@ -314,6 +404,14 @@ async function writeProfessionsCachesForSector(
           id: String(p.id),
           name_ar: p.name_ar ?? null,
           name_en: p.name_en ?? null,
+          name_hi: p.name_hi ?? null,
+          name_ur: p.name_ur ?? null,
+          name_bn: p.name_bn ?? null,
+          name_tl: p.name_tl ?? null,
+          name_in: p.name_in ?? null,
+          name_ml: p.name_ml ?? null,
+          name_te: p.name_te ?? null,
+          name_ta: p.name_ta ?? null,
           parentId: p.parent_profession_id != null ? String(p.parent_profession_id) : null,
           imageThumbUri: thumb || null,
           imageOriginalUri: original || null,
@@ -323,6 +421,14 @@ async function writeProfessionsCachesForSector(
       return {
         title_ar: g.name_ar ?? null,
         title_en: g.name_en ?? null,
+        title_hi: g.name_hi ?? null,
+        title_ur: g.name_ur ?? null,
+        title_bn: g.name_bn ?? null,
+        title_tl: g.name_tl ?? null,
+        title_in: g.name_in ?? null,
+        title_ml: g.name_ml ?? null,
+        title_te: g.name_te ?? null,
+        title_ta: g.name_ta ?? null,
         group_id: g.id ?? null,
         data,
       };
@@ -361,6 +467,14 @@ async function fetchGroupsForSector(sectorCode: string) {
       id,
       name_ar,
       name_en,
+      name_hi,
+      name_ur,
+      name_bn,
+      name_tl,
+      name_in,
+      name_ml,
+      name_te,
+      name_ta,
       sort_order,
       app_group_professions(
         sort_order,
@@ -370,6 +484,14 @@ async function fetchGroupsForSector(sectorCode: string) {
           name_key,
           name_ar,
           name_en,
+          name_hi,
+          name_ur,
+          name_bn,
+          name_tl,
+          name_in,
+          name_ml,
+          name_te,
+          name_ta,
           sort_order,
           is_active,
           sector_code,
@@ -396,13 +518,13 @@ export function prefetchCatalogData() {
     try {
       const { data, error } = await supabase
         .from("app_sectors")
-        .select("code,name_ar,name_en,sort_order,is_active,image_url,image_bucket,image_path")
+        .select(APP_SECTORS_SELECT_FIELDS)
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
 
       if (error) throw error;
 
-      const sectors = ((data || []) as CatalogSectorCacheRow[]).filter((s) => s?.code && s?.is_active);
+      const sectors = (((data || []) as unknown) as CatalogSectorCacheRow[]).filter((s) => s?.code && s?.is_active);
       if (!sectors.length) return;
 
       await writeSectorsCaches(sectors);

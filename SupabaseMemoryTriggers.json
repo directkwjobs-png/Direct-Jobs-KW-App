@@ -8,6 +8,13 @@
   },
   {
     "table_name": "app_chat_messages",
+    "trigger_name": "chat_push_webhook",
+    "timing": "AFTER",
+    "event": "INSERT",
+    "trigger_logic": "EXECUTE FUNCTION supabase_functions.http_request('https://lnwwrzydfpybsecrgiay.supabase.co/functions/v1/chat_push_notification', 'POST', '{\"Content-type\":\"application/json\",\"Authorization\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxud3dyenlkZnB5YnNlY3JnaWF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU2NTY5MDEsImV4cCI6MjA4MTIzMjkwMX0.YIlTlPl8MigrQJr9shXT_neIuLSWZzRUTfk9nMg5T4g\"}', '{}', '5000')"
+  },
+  {
+    "table_name": "app_chat_messages",
     "trigger_name": "trg_update_chat_room_last_message",
     "timing": "AFTER",
     "event": "INSERT",

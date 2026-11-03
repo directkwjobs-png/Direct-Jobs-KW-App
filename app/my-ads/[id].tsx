@@ -12,13 +12,14 @@ import {
   Alert,
   ActivityIndicator,
   Modal,
+  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useT, useI18n } from "@/i18n/I18nProvider";
+import { useT, useI18n, getLocalizedProfessionName } from "@/i18n/I18nProvider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMarket } from "@/contexts/MarketContext";
 import { supabase } from "@/src/lib/supabase";
@@ -47,6 +48,7 @@ type DbApplication = {
 
   status: string | null;
   mode: string | null;
+  apply_case: string | null;
 
   ad_title: string | null;
 
@@ -60,6 +62,7 @@ type DbApplication = {
   nationality_code: string | null;
   experience_years: number | string | null;
   bio: string | null;
+  views_count: number | null;
 
   ad_duration: string | null;
   payment_amount: number | null;
@@ -72,7 +75,21 @@ type DbApplication = {
   pin_expires_at: string | null;
 
   profession_id: number | null;
-  profession?: { id: number; name_key: string; profession_code?: string | null } | null;
+  profession?: {
+    id: number;
+    name_key: string;
+    profession_code?: string | null;
+    name_ar?: string | null;
+    name_en?: string | null;
+    name_hi?: string | null;
+    name_ur?: string | null;
+    name_bn?: string | null;
+    name_tl?: string | null;
+    name_in?: string | null;
+    name_ml?: string | null;
+    name_te?: string | null;
+    name_ta?: string | null;
+  } | null;
 };
 
 // ✅ NEW: نوع الخطة من DB
@@ -109,11 +126,58 @@ function formatDurationLabel(days: number, isRTL: boolean): string {
 
 /* ========================= MAIN ========================= */
 
+function AdDetailsSkeleton() {
+  const anim = React.useRef(new Animated.Value(0.4)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(anim, { toValue: 1, duration: 800, useNativeDriver: true }),
+        Animated.timing(anim, { toValue: 0.4, duration: 800, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [anim]);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <View style={[styles.headerRow, { paddingVertical: 12 }]}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#E5E7EB" }} />
+          <View style={{ flex: 1, marginHorizontal: 12, gap: 8 }}>
+            <View style={{ height: 18, backgroundColor: "#E5E7EB", borderRadius: 4, width: "60%" }} />
+            <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "40%" }} />
+          </View>
+        </View>
+      </SafeAreaView>
+      
+      <Animated.View style={{ padding: 16, opacity: anim, gap: 16 }}>
+        <View style={[styles.card, { gap: 16 }]}>
+          <View style={{ height: 18, backgroundColor: "#E5E7EB", borderRadius: 4, width: "40%" }} />
+          <View style={{ height: 26, backgroundColor: "#E5E7EB", borderRadius: 4, width: "70%" }} />
+          <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "30%" }} />
+          <View style={styles.sep} />
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <View style={{ flex: 1, height: 40, backgroundColor: "#E5E7EB", borderRadius: 8 }} />
+            <View style={{ flex: 1, height: 40, backgroundColor: "#E5E7EB", borderRadius: 8 }} />
+          </View>
+        </View>
+        <View style={[styles.card, { gap: 16 }]}>
+          <View style={{ height: 18, backgroundColor: "#E5E7EB", borderRadius: 4, width: "35%" }} />
+          <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "100%" }} />
+          <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "80%" }} />
+          <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "90%" }} />
+          <View style={{ height: 14, backgroundColor: "#E5E7EB", borderRadius: 4, width: "60%" }} />
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
 export default function MyAdDetailsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const t = useT();
-  const { dir } = useI18n();
+  const { dir, lang } = useI18n();
   const isRTL = dir === "rtl";
 
   const { user, isAuthenticated } = useAuth();
@@ -123,6 +187,7 @@ export default function MyAdDetailsScreen() {
   const userId = useMemo(() => (user?.id ? String(user.id) : ""), [user?.id]);
 
   const [app, setApp] = useState<DbApplication | null>(null);
+  const [isLoadingApp, setIsLoadingApp] = useState(true);
   const [attachmentsCount, setAttachmentsCount] = useState<number>(0);
   const [natLabel, setNatLabel] = useState("");
 
@@ -176,31 +241,74 @@ export default function MyAdDetailsScreen() {
     }
   }, [isAuthenticated, router]);
 
-  // ✅ NEW: جلب الخطة النشطة من app_plans
+  // ✅ NEW: جلب الخطة النشطة من app_plans dynamically based on ad data
   useEffect(() => {
+    if (!app) return;
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("app_plans")
-          .select("id, name_ar, name_en, duration_days, price, is_active, sort_order")
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true })
-          .limit(1)
-          .single();
+        setLoadingPlan(true);
+        let planData: DbPlan | null = null;
+        
+        const isOutside = app.apply_case === "outside" || app.mode?.startsWith("outside_");
+        const isFree = Number(app.payment_amount ?? 0) === 0;
 
-        if (error) throw error;
-        if (!cancelled && data) {
-          setActivePlan(data as DbPlan);
+        if (isOutside) {
+          const { data } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price, is_active, sort_order")
+            .eq("is_active", true)
+            .eq("plan_key", "outside_application")
+            .limit(1)
+            .maybeSingle();
+          planData = data as DbPlan;
+        } else if (isFree) {
+          const { data } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price, is_active, sort_order, plan_key")
+            .eq("is_active", true)
+            .or("plan_key.eq.first_ad,name_en.ilike.First Ad,name_ar.ilike.%الأول%,price.eq.0")
+            .order("sort_order", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          planData = data as DbPlan;
+        } else {
+          const { data } = await supabase
+            .from("app_plans")
+            .select("id, name_ar, name_en, duration_days, price, is_active, sort_order, plan_key")
+            .eq("is_active", true)
+            .or("plan_key.eq.direct_ad_publish,name_en.ilike.Publish,name_ar.ilike.%نشر%")
+            .order("sort_order", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          planData = data as DbPlan;
+        }
+
+        if (!planData) {
+           const { data } = await supabase
+             .from("app_plans")
+             .select("id, name_ar, name_en, duration_days, price, is_active, sort_order, plan_key")
+             .eq("is_active", true)
+             .order("sort_order", { ascending: true })
+             .limit(1)
+             .maybeSingle();
+           planData = data as DbPlan;
+        }
+
+        if (!cancelled && planData) {
+          setActivePlan(planData);
         }
       } catch (e) {
         console.log("[my-ads/[id]] fetch plan error:", e);
+        if (!cancelled) {
+          setActivePlan(null);
+        }
       } finally {
         if (!cancelled) setLoadingPlan(false);
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [app?.apply_case, app?.mode, app?.payment_amount]);
 
   const fetchFromDb = useCallback(
     async (id: string) => {
@@ -213,6 +321,7 @@ export default function MyAdDetailsScreen() {
           id,
           status,
           mode,
+          apply_case,
           ad_title,
           created_at,
           expires_at,
@@ -232,8 +341,9 @@ export default function MyAdDetailsScreen() {
           pin_payment_status,
           pinned_at,
           pin_expires_at,
+          views_count,
           profession_id,
-          profession:app_professions(id,name_key,profession_code)
+          profession:app_professions(id,name_key,profession_code,name_ar,name_en,name_hi,name_ur,name_bn,name_tl,name_in,name_ml,name_te,name_ta)
         `
         )
         .eq("id", id)
@@ -271,9 +381,12 @@ export default function MyAdDetailsScreen() {
 
     (async () => {
       try {
+        setIsLoadingApp(true);
         await fetchFromDb(adId);
       } catch (e) {
         if (cancelled) return;
+      } finally {
+        if (!cancelled) setIsLoadingApp(false);
       }
     })();
 
@@ -291,16 +404,17 @@ export default function MyAdDetailsScreen() {
       rawStatus: app.status,
     });
 
-    const title = app.ad_title || (app.profession?.name_key ? t(app.profession.name_key) : "-");
+    const profName = getLocalizedProfessionName(app.profession, lang);
+    const title = app.ad_title || profName || (app.profession?.name_key ? t(app.profession.name_key) : "-");
     const paymentPending = isPendingPaymentStatus(app.payment_status);
-    const professionLabel = app.profession?.name_key ? t(app.profession.name_key) : "-";
+    const professionLabel = profName || (app.profession?.name_key ? t(app.profession.name_key) : "-");
 
     // ✅ المدة من app_plans مباشرة
     const planLabel = activePlan
       ? formatDurationLabel(activePlan.duration_days, isRTL)
       : "-";
     return { status, title, professionLabel, planLabel, paymentPending: Boolean(paymentPending) };
-  }, [app, t, isRTL, activePlan]);
+  }, [app, t, isRTL, activePlan, lang]);
 
   const onContinuePayment = useCallback(async () => {
     if (!app?.id) return;
@@ -549,6 +663,15 @@ export default function MyAdDetailsScreen() {
     );
   }
 
+  if (isLoadingApp) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" animated translucent={Platform.OS === "android"} backgroundColor="transparent" />
+        <AdDetailsSkeleton />
+      </View>
+    );
+  }
+
   // إذا ما في app أو ما إله صلاحية
   if (!app || !derived) {
     return (
@@ -672,10 +795,19 @@ export default function MyAdDetailsScreen() {
             </View>
           </View>
 
-          <View style={styles.sep} />
-
-          <Text style={[styles.miniLabel, dirText]}>{t("myAds.details.fields.attachmentsLabel")}</Text>
-          <Text style={[styles.miniValue, dirText]}>{attachmentsCount}</Text>
+          <View style={[styles.twoCols, { flexDirection: isRTL ? "row-reverse" : "row" }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.miniLabel, dirText]}>{t("myAds.details.fields.attachmentsLabel")}</Text>
+              <Text style={[styles.miniValue, dirText]}>{attachmentsCount}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.miniLabel, dirText]}>{isRTL ? "المشاهدات" : "Views"}</Text>
+              <View style={{ flexDirection: isRTL ? "row-reverse" : "row", alignItems: "center", gap: 6, marginTop: 4 }}>
+                <Feather name="eye" size={16} color="#6b7280" />
+                <Text style={[styles.miniValue, { marginTop: 0, color: "#6b7280" }]}>{app.views_count || 0}</Text>
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* Personal */}

@@ -399,9 +399,9 @@ export default function EditMyAdScreen() {
 
   const pickAvatar = useCallback(async () => {
     const r = await ImagePicker.launchImageLibraryAsync({
-      allowsEditing: false,
+      allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      quality: 0.9,
       mediaTypes,
     });
 
